@@ -1,6 +1,8 @@
 "use client";
 
-type Transaction = {
+import Link from "next/link";
+
+export type Transaction = {
   id: number;
   date: string;
   description: string;
@@ -11,11 +13,29 @@ type Transaction = {
   matched_invoice_id: number | null;
 };
 
-type Props = {
-  transactions: Transaction[];
+export type InvoiceOption = {
+  id: number;
+  supplier: string;
+  invoice_number: string | null;
+  total_amount: number;
+  paid: boolean;
 };
 
-export default function TransactionTable({ transactions }: Props) {
+type Props = {
+  transactions: Transaction[];
+  invoices: InvoiceOption[];
+  busyId: number | null;
+  onMatch: (transactionId: number, invoiceId: number) => void;
+  onUnmatch: (transactionId: number) => void;
+};
+
+export default function TransactionTable({
+  transactions,
+  invoices,
+  busyId,
+  onMatch,
+  onUnmatch,
+}: Props) {
   const formatAmount = (amount: number) =>
     new Intl.NumberFormat("sv-SE", {
       style: "currency",
@@ -24,6 +44,18 @@ export default function TransactionTable({ transactions }: Props) {
 
   const formatDate = (date: string) =>
     new Date(date).toLocaleDateString("sv-SE");
+
+  const invoiceById = new Map(invoices.map((invoice) => [invoice.id, invoice]));
+
+  // Obetalda fakturor med samma belopp som utbetalningen
+  const candidatesFor = (transaction: Transaction) =>
+    transaction.amount < 0
+      ? invoices.filter(
+          (invoice) =>
+            !invoice.paid &&
+            Math.abs(Math.abs(transaction.amount) - invoice.total_amount) <= 0.01,
+        )
+      : [];
 
   return (
     <div className="overflow-hidden rounded-3xl border border-[#EBE5DC] bg-white shadow-sm">
@@ -46,49 +78,104 @@ export default function TransactionTable({ transactions }: Props) {
               Saldo
             </th>
 
-            <th className="px-6 py-4 text-center text-sm font-semibold text-[#6B665F]">
-              Status
+            <th className="px-6 py-4 text-left text-sm font-semibold text-[#6B665F]">
+              Faktura
             </th>
           </tr>
         </thead>
 
         <tbody>
-          {transactions.map((transaction) => (
-            <tr
-              key={transaction.id}
-              className="border-b border-[#F2EEE8] transition hover:bg-[#FAF8F4]"
-            >
-              <td className="px-6 py-4">{formatDate(transaction.date)}</td>
-
-              <td className="px-6 py-4 max-w-md truncate">
-                {transaction.description}
-              </td>
-
-              <td
-                className={`px-6 py-4 text-right font-medium ${
-                  transaction.amount < 0 ? "text-red-600" : "text-green-600"
-                }`}
-              >
-                {formatAmount(transaction.amount)}
-              </td>
-
-              <td className="px-6 py-4 text-right">
-                {formatAmount(transaction.balance)}
-              </td>
-
-              <td className="px-6 py-4 text-center">
-                {transaction.status === "matched" ? (
-                  <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
-                    Matchad
-                  </span>
-                ) : (
-                  <span className="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold text-red-700">
-                    Omatchad
-                  </span>
-                )}
+          {transactions.length === 0 && (
+            <tr>
+              <td colSpan={5} className="px-6 py-10 text-center text-[#6B665F]">
+                Inga transaktioner ännu. Importera ett kontoutdrag för att komma igång.
               </td>
             </tr>
-          ))}
+          )}
+
+          {transactions.map((transaction) => {
+            const matched =
+              transaction.matched_invoice_id !== null
+                ? invoiceById.get(transaction.matched_invoice_id)
+                : undefined;
+
+            const candidates =
+              transaction.status === "unmatched" ? candidatesFor(transaction) : [];
+
+            const busy = busyId === transaction.id;
+
+            return (
+              <tr
+                key={transaction.id}
+                className="border-b border-[#F2EEE8] transition hover:bg-[#FAF8F4]"
+              >
+                <td className="px-6 py-4">{formatDate(transaction.date)}</td>
+
+                <td className="px-6 py-4 max-w-md truncate">
+                  {transaction.description}
+                </td>
+
+                <td
+                  className={`px-6 py-4 text-right font-medium ${
+                    transaction.amount < 0 ? "text-red-600" : "text-green-600"
+                  }`}
+                >
+                  {formatAmount(transaction.amount)}
+                </td>
+
+                <td className="px-6 py-4 text-right">
+                  {formatAmount(transaction.balance)}
+                </td>
+
+                <td className="px-6 py-4 text-sm">
+                  {transaction.status === "matched" ? (
+                    <div className="flex items-center gap-3">
+                      <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
+                        Matchad
+                      </span>
+
+                      {transaction.matched_invoice_id !== null && (
+                        <Link
+                          href={`/invoices/${transaction.matched_invoice_id}`}
+                          className="font-medium text-[#201C18] underline-offset-4 hover:underline"
+                        >
+                          {matched?.supplier ?? `Faktura ${transaction.matched_invoice_id}`}
+                        </Link>
+                      )}
+
+                      <button
+                        onClick={() => onUnmatch(transaction.id)}
+                        disabled={busy}
+                        className="text-[#6B665F] transition hover:text-red-600 disabled:opacity-50"
+                      >
+                        Koppla bort
+                      </button>
+                    </div>
+                  ) : candidates.length > 0 ? (
+                    <select
+                      defaultValue=""
+                      disabled={busy}
+                      onChange={(e) => onMatch(transaction.id, Number(e.target.value))}
+                      className="rounded-xl border border-[#EBE5DC] bg-white px-3 py-2 text-sm text-[#201C18] outline-none focus:border-[#201C18]"
+                    >
+                      <option value="" disabled>
+                        Matcha mot faktura…
+                      </option>
+
+                      {candidates.map((invoice) => (
+                        <option key={invoice.id} value={invoice.id}>
+                          {invoice.supplier}
+                          {invoice.invoice_number ? ` #${invoice.invoice_number}` : ""}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <span className="text-[#6B665F]">–</span>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

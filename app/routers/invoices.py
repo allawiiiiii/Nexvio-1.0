@@ -20,6 +20,7 @@ from app.services.ai import (
 )
 from app.services.ocr import extract_text_from_pdf
 from app.services.bookkeeping import validate_lines
+from app.services.matching import unlink
 
 router = APIRouter(
     prefix="/invoices",
@@ -171,6 +172,9 @@ async def delete_invoice(
             detail="Fakturan har en bokförd verifikation och kan inte tas bort.",
         )
 
+    for transaction in invoice.transactions:
+        unlink(db, transaction)
+
     for entry in invoice.journal_entries:
         db.delete(entry)
 
@@ -238,7 +242,12 @@ async def create_journal(
         )
 
     existing = (
-        db.query(JournalEntryDB).filter(JournalEntryDB.invoice_id == invoice.id).first()
+        db.query(JournalEntryDB)
+        .filter(
+            JournalEntryDB.invoice_id == invoice.id,
+            JournalEntryDB.kind == "purchase",
+        )
+        .first()
     )
 
     if existing:
@@ -282,28 +291,21 @@ async def create_journal(
 
 
 @router.get(
-    "/{invoice_id}/journal",
-    response_model=JournalEntryResponse,
+    "/{invoice_id}/journals",
+    response_model=List[JournalEntryResponse],
 )
-async def read_invoice_journal(
+async def read_invoice_journals(
     invoice_id: int,
     db: Session = Depends(get_db),
     current_user: UserDB = Depends(get_current_user),
 ):
-    entry = (
+    return (
         db.query(JournalEntryDB)
         .join(InvoiceDB, JournalEntryDB.invoice_id == InvoiceDB.id)
         .filter(
             InvoiceDB.id == invoice_id,
             InvoiceDB.user_id == current_user.id,
         )
-        .first()
+        .order_by(JournalEntryDB.created_at)
+        .all()
     )
-
-    if entry is None:
-        raise HTTPException(
-            status_code=404,
-            detail="Journal entry not found",
-        )
-
-    return entry

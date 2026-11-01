@@ -123,6 +123,17 @@ class JournalEntryDB(Base):
         default="draft",
     )
 
+    # "purchase" (leverantörsfaktura) eller "payment" (betalning från banken)
+    kind: Mapped[str] = mapped_column(
+        String,
+        default="purchase",
+    )
+
+    transaction_id: Mapped[int | None] = mapped_column(
+        ForeignKey("transactions.id"),
+        nullable=True,
+    )
+
     # Löpnummer, tilldelas när verifikationen bokförs
     verification_number: Mapped[int | None] = mapped_column(
         Integer,

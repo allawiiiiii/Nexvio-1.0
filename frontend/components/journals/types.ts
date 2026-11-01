@@ -10,6 +10,8 @@ export type JournalEntry = {
   id: number;
   invoice_id: number;
   status: string;
+  kind: "purchase" | "payment";
+  transaction_id: number | null;
   verification_number: number | null;
   created_at: string | null;
   approved_at: string | null;
@@ -20,6 +22,8 @@ export type JournalListItem = {
   id: number;
   invoice_id: number;
   status: string;
+  kind: "purchase" | "payment";
+  transaction_id: number | null;
   verification_number: number | null;
   created_at: string | null;
   approved_at: string | null;

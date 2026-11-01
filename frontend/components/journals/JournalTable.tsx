@@ -71,6 +71,7 @@ export default function JournalTable({ journals }: JournalTableProps) {
         <thead>
           <tr className="border-b border-[#EBE5DC] text-left text-sm text-[#6B665F]">
             <th className="px-6 py-4 font-medium">Ver.nr</th>
+            <th className="px-6 py-4 font-medium">Typ</th>
             <th className="px-6 py-4 font-medium">Leverantör</th>
             <th className="px-6 py-4 font-medium">Fakturadatum</th>
             <th className="px-6 py-4 font-medium">Belopp</th>
@@ -81,7 +82,7 @@ export default function JournalTable({ journals }: JournalTableProps) {
         <tbody>
           {filteredJournals.length === 0 ? (
             <tr>
-              <td colSpan={5} className="px-6 py-10 text-center text-[#6B665F]">
+              <td colSpan={6} className="px-6 py-10 text-center text-[#6B665F]">
                 Inga verifikationer att visa.
               </td>
             </tr>
@@ -94,6 +95,10 @@ export default function JournalTable({ journals }: JournalTableProps) {
               >
                 <td className="px-6 py-5 font-medium text-[#201C18]">
                   {journal.verification_number ?? "–"}
+                </td>
+
+                <td className="px-6 py-5 text-[#6B665F]">
+                  {journal.kind === "payment" ? "Betalning" : "Inköp"}
                 </td>
 
                 <td className="px-6 py-5 font-medium text-[#201C18]">

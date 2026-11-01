@@ -48,6 +48,7 @@ export default function JournalEditor({
   const [error, setError] = useState<string | null>(null);
 
   const isDraft = journal.status === "draft";
+  const isPayment = journal.kind === "payment";
 
   const totalDebit = lines.reduce((sum, l) => sum + parseAmount(l.debit), 0);
   const totalCredit = lines.reduce((sum, l) => sum + parseAmount(l.credit), 0);
@@ -122,7 +123,11 @@ export default function JournalEditor({
   }
 
   async function remove() {
-    if (!confirm("Ta bort bokföringsförslaget? Du kan skapa ett nytt efteråt.")) {
+    const question = isPayment
+      ? "Ta bort betalningsförslaget? Transaktionen kopplas bort från fakturan och fakturan markeras som obetald."
+      : "Ta bort bokföringsförslaget? Du kan skapa ett nytt efteråt.";
+
+    if (!confirm(question)) {
       return;
     }
 
@@ -156,13 +161,19 @@ export default function JournalEditor({
             className="text-2xl text-[#201C18]"
             style={{ fontFamily: "var(--font-serif)" }}
           >
-            {isDraft ? "Bokföringsförslag" : `Verifikation ${journal.verification_number}`}
+            {isDraft
+              ? isPayment
+                ? "Betalningsförslag"
+                : "Bokföringsförslag"
+              : `Verifikation ${journal.verification_number}`}
           </h2>
 
           <p className="mt-1 text-sm text-[#6B665F]">
             {isDraft
-              ? "AI-genererat förslag – granska och godkänn"
-              : `Bokförd ${journal.approved_at?.slice(0, 10) ?? ""}`}
+              ? isPayment
+                ? "Betalning matchad mot banken – granska och godkänn"
+                : "AI-genererat förslag – granska och godkänn"
+              : `${isPayment ? "Betalning bokförd" : "Bokförd"} ${journal.approved_at?.slice(0, 10) ?? ""}`}
           </p>
         </div>
 

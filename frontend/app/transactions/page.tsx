@@ -4,46 +4,82 @@ import { useCallback, useEffect, useState } from "react";
 
 import Header from "@/components/layout/Header";
 import Sidebar from "@/components/layout/Sidebar";
-import TransactionTable from "@/components/transactions/TransactionTable";
+import TransactionTable, {
+  type InvoiceOption,
+  type Transaction,
+} from "@/components/transactions/TransactionTable";
 import UploadButton from "@/components/ui/UploadButton";
 import { apiFetch } from "@/lib/api";
 
-type Transaction = {
-  id: number;
-  date: string;
-  description: string;
-  amount: number;
-  balance: number;
-  currency: string;
-  status: string;
-  matched_invoice_id: number | null;
+type Notice = {
+  kind: "success" | "error";
+  text: string;
 };
 
 export default function TransactionsPage() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [message, setMessage] = useState<string | null>(null);
+  const [invoices, setInvoices] = useState<InvoiceOption[]>([]);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [busyId, setBusyId] = useState<number | null>(null);
 
-  const loadTransactions = useCallback(async () => {
+  const loadData = useCallback(async () => {
     try {
-      const res = await apiFetch("/transactions/");
+      const [transactionsRes, invoicesRes] = await Promise.all([
+        apiFetch("/transactions/"),
+        apiFetch("/invoices/"),
+      ]);
 
-      if (!res) {
+      if (!transactionsRes || !invoicesRes) {
         return;
       }
 
-      if (!res.ok) {
+      if (!transactionsRes.ok || !invoicesRes.ok) {
         throw new Error("Failed to fetch transactions");
       }
 
-      setTransactions(await res.json());
+      setTransactions(await transactionsRes.json());
+      setInvoices(await invoicesRes.json());
     } catch (error) {
       console.error("Transaction fetch failed:", error);
     }
   }, []);
 
   useEffect(() => {
-    loadTransactions();
-  }, [loadTransactions]);
+    loadData();
+  }, [loadData]);
+
+  async function changeMatch(
+    transactionId: number,
+    path: string,
+    body: object | undefined,
+    successText: string,
+  ) {
+    setBusyId(transactionId);
+    setNotice(null);
+
+    try {
+      const res = await apiFetch(`/transactions/${transactionId}${path}`, {
+        method: "POST",
+        headers: body ? { "Content-Type": "application/json" } : undefined,
+        body: body ? JSON.stringify(body) : undefined,
+      });
+
+      if (!res) {
+        return;
+      }
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        setNotice({ kind: "error", text: data?.detail ?? "Något gick fel." });
+        return;
+      }
+
+      setNotice({ kind: "success", text: successText });
+      await loadData();
+    } finally {
+      setBusyId(null);
+    }
+  }
 
   return (
     <div className="flex min-h-screen bg-[#FAF8F4]">
@@ -71,19 +107,45 @@ export default function TransactionsPage() {
             label="Importera kontoutdrag"
             busyLabel="Importerar..."
             onUploaded={(data) => {
-              setMessage(data.message);
-              loadTransactions();
+              setNotice({ kind: "success", text: data.message });
+              loadData();
             }}
           />
         </div>
 
-        {message && (
-          <p className="mb-6 rounded-2xl border border-green-100 bg-green-50 px-5 py-4 text-sm text-green-800">
-            {message}
+        {notice && (
+          <p
+            className={`mb-6 rounded-2xl border px-5 py-4 text-sm ${
+              notice.kind === "success"
+                ? "border-green-100 bg-green-50 text-green-800"
+                : "border-red-100 bg-red-50 text-red-700"
+            }`}
+          >
+            {notice.text}
           </p>
         )}
 
-        <TransactionTable transactions={transactions} />
+        <TransactionTable
+          transactions={transactions}
+          invoices={invoices}
+          busyId={busyId}
+          onMatch={(transactionId, invoiceId) =>
+            changeMatch(
+              transactionId,
+              "/match",
+              { invoice_id: invoiceId },
+              "Transaktionen matchades. Ett betalningsförslag väntar under Bokföring.",
+            )
+          }
+          onUnmatch={(transactionId) =>
+            changeMatch(
+              transactionId,
+              "/unmatch",
+              undefined,
+              "Matchningen togs bort och fakturan är markerad som obetald.",
+            )
+          }
+        />
       </main>
     </div>
   );

@@ -20,6 +20,8 @@ type Invoice = {
   vat_amount: number;
   invoice_date: string | null;
   ai_summary: string | null;
+  paid: boolean;
+  paid_date: string | null;
 };
 
 export default function InvoicePage() {
@@ -30,6 +32,7 @@ export default function InvoicePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [journal, setJournal] = useState<JournalEntry | null>(null);
+  const [payment, setPayment] = useState<JournalEntry | null>(null);
 
   useEffect(() => {
     async function loadInvoice() {
@@ -48,10 +51,13 @@ export default function InvoicePage() {
 
         setInvoice(data);
 
-        const journalRes = await apiFetch(`/invoices/${id}/journal`);
+        const journalsRes = await apiFetch(`/invoices/${id}/journals`);
 
-        if (journalRes?.ok) {
-          setJournal(await journalRes.json());
+        if (journalsRes?.ok) {
+          const journals: JournalEntry[] = await journalsRes.json();
+
+          setJournal(journals.find((j) => j.kind === "purchase") ?? null);
+          setPayment(journals.find((j) => j.kind === "payment") ?? null);
         }
       } catch (err) {
         console.error("Invoice fetch failed:", err);
@@ -94,7 +100,12 @@ export default function InvoicePage() {
   return (
     <main className="min-h-screen bg-[#FAF8F4]">
       <div className="mx-auto max-w-7xl px-8 py-10">
-        <InvoiceHeader supplier={invoice.supplier} status={invoice.status} />
+        <InvoiceHeader
+          supplier={invoice.supplier}
+          status={invoice.status}
+          paid={invoice.paid}
+          paidDate={invoice.paid_date}
+        />
 
         <div className="mt-8 grid gap-6 xl:grid-cols-[2fr_1fr]">
           <div className="space-y-6">
@@ -116,6 +127,21 @@ export default function InvoicePage() {
                 key={`${journal.id}-${journal.status}`}
                 journal={journal}
                 onChange={setJournal}
+              />
+            )}
+
+            {payment && (
+              <JournalEditor
+                key={`${payment.id}-${payment.status}`}
+                journal={payment}
+                onChange={(updated) => {
+                  setPayment(updated);
+
+                  // Borttaget betalningsförslag = matchningen kopplades bort
+                  if (updated === null) {
+                    setInvoice({ ...invoice, paid: false, paid_date: null });
+                  }
+                }}
               />
             )}
           </div>

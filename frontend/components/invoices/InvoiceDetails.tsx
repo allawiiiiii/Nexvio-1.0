@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { apiFetch } from "@/lib/api";
+
 
 type InvoiceDetailsProps = {
   invoice: {
@@ -41,8 +43,8 @@ const [vatAmount, setVatAmount] = useState(
 const router = useRouter();
 
 async function saveInvoice() {
-  const res = await fetch(
-    `http://127.0.0.1:8000/invoices/${invoice.id}`,
+  const res = await apiFetch(
+    `/invoices/${invoice.id}`,
     {
       method: "PATCH",
       headers: {
@@ -56,6 +58,10 @@ async function saveInvoice() {
       }),
     }
   );
+
+  if (!res) {
+    return;
+  }
 
   if (!res.ok) {
     alert("Failed to save invoice.");

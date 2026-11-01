@@ -6,13 +6,14 @@ from sqlalchemy.orm import Session
 
 from app.core.security import get_current_user
 from app.database import get_db
-from app.models import InvoiceDB, JournalEntryDB, JournalLineDB, UserDB
+from app.models import InvoiceDB, JournalEntryDB, JournalLineDB, TransactionDB, UserDB
 from app.schemas import (
     JournalEntryListItem,
     JournalEntryResponse,
     JournalLinesUpdate,
 )
 from app.services.bookkeeping import next_verification_number, validate_lines
+from app.services.matching import unlink
 
 router = APIRouter(
     prefix="/journals",
@@ -63,6 +64,8 @@ async def read_journals(
             id=entry.id,
             invoice_id=entry.invoice_id,
             status=entry.status,
+            kind=entry.kind,
+            transaction_id=entry.transaction_id,
             verification_number=entry.verification_number,
             created_at=entry.created_at,
             approved_at=entry.approved_at,
@@ -162,7 +165,15 @@ async def delete_journal(
     entry = get_user_journal(db, journal_id, current_user.id)
     require_draft(entry)
 
-    db.delete(entry)
+    # Att ta bort ett betalningsförslag betyder att matchningen var fel
+    if entry.kind == "payment" and entry.transaction_id is not None:
+        transaction = db.get(TransactionDB, entry.transaction_id)
+
+        if transaction is not None:
+            unlink(db, transaction)
+    else:
+        db.delete(entry)
+
     db.commit()
 
     return {"message": "Journal entry deleted successfully"}

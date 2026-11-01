@@ -19,6 +19,9 @@ class InvoiceResponse(BaseModel):
     category: str | None
     confidence: float
 
+    paid: bool
+    paid_date: str | None
+
     class Config:
         from_attributes = True
 
@@ -58,6 +61,9 @@ class JournalEntryResponse(BaseModel):
     invoice_id: int
     status: str
 
+    kind: str
+    transaction_id: int | None
+
     verification_number: int | None
     created_at: datetime | None
     approved_at: datetime | None
@@ -73,6 +79,9 @@ class JournalEntryListItem(BaseModel):
 
     invoice_id: int
     status: str
+
+    kind: str
+    transaction_id: int | None
 
     verification_number: int | None
     created_at: datetime | None
@@ -95,6 +104,10 @@ class JournalLineInput(BaseModel):
 
 class JournalLinesUpdate(BaseModel):
     lines: list[JournalLineInput]
+
+
+class ManualMatchRequest(BaseModel):
+    invoice_id: int
 
 
 class TransactionResponse(BaseModel):
