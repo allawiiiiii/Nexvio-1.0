@@ -26,17 +26,19 @@ def register_user(
     user: UserCreate,
     db: Session = Depends(get_db),
 ):
-    existing = db.query(UserDB).filter(UserDB.email == user.email).first()
+    email = user.email.lower()
+
+    existing = db.query(UserDB).filter(UserDB.email == email).first()
 
     if existing:
         raise HTTPException(
             status_code=409,
-            detail="Email is already registered.",
+            detail="Det finns redan ett konto med den e-postadressen.",
         )
 
     new_user = UserDB(
-        name=user.name,
-        email=user.email,
+        name=user.name.strip(),
+        email=email,
         password_hash=hash_password(user.password),
     )
 
@@ -52,7 +54,11 @@ def login_user(
     form_data: OAuth2PasswordRequestForm = Depends(),
     db: Session = Depends(get_db),
 ):
-    user = db.query(UserDB).filter(UserDB.email == form_data.username).first()
+    user = (
+        db.query(UserDB)
+        .filter(UserDB.email == form_data.username.strip().lower())
+        .first()
+    )
 
     if not user:
         raise HTTPException(
@@ -74,6 +80,6 @@ def login_user(
     }
 
 
-@router.get("/me")
+@router.get("/me", response_model=UserResponse)
 def get_me(current_user: UserDB = Depends(get_current_user)):
     return current_user

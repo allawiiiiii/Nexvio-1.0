@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
@@ -107,6 +108,13 @@ export default function LoginPage() {
             {loading ? "Loggar in..." : "Logga in"}
           </button>
         </form>
+
+        <p className="mt-6 text-center text-sm text-[#6B665F]">
+          Inget konto än?{" "}
+          <Link href="/register" className="font-medium text-[#201C18] hover:underline">
+            Skapa konto
+          </Link>
+        </p>
       </div>
     </main>
   );
