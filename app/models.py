@@ -6,6 +6,7 @@ from sqlalchemy import (
     ForeignKey,
     Boolean,
     DateTime,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import relationship, Mapped, mapped_column
 from .database import Base
@@ -122,6 +123,22 @@ class JournalEntryDB(Base):
         default="draft",
     )
 
+    # Löpnummer, tilldelas när verifikationen bokförs
+    verification_number: Mapped[int | None] = mapped_column(
+        Integer,
+        nullable=True,
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        default=datetime.utcnow,
+    )
+
+    approved_at: Mapped[datetime | None] = mapped_column(
+        DateTime,
+        nullable=True,
+    )
+
     invoice: Mapped["InvoiceDB"] = relationship(
         back_populates="journal_entries",
     )
@@ -173,6 +190,9 @@ class JournalLineDB(Base):
 
 class StatementDB(Base):
     __tablename__ = "statements"
+    __table_args__ = (
+        UniqueConstraint("user_id", "file_hash", name="uq_statements_user_file_hash"),
+    )
 
     id: Mapped[int] = mapped_column(
         Integer,
@@ -191,7 +211,6 @@ class StatementDB(Base):
 
     file_hash: Mapped[str] = mapped_column(
         String,
-        unique=True,
         nullable=False,
     )
 

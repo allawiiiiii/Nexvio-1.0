@@ -5,6 +5,8 @@ from app.database import get_db
 from app.core.security import get_current_user
 from app.config import INVOICE_UPLOAD_FOLDER
 import shutil
+from pathlib import Path
+from uuid import uuid4
 from app.models import InvoiceDB, JournalEntryDB, JournalLineDB, UserDB
 from app.schemas import (
     InvoiceResponse,
@@ -17,6 +19,7 @@ from app.services.ai import (
     suggest_journal_entry,
 )
 from app.services.ocr import extract_text_from_pdf
+from app.services.bookkeeping import validate_lines
 
 router = APIRouter(
     prefix="/invoices",
@@ -62,13 +65,30 @@ async def upload_invoice(
             detail="Filnamn saknas.",
         )
 
-    filepath = INVOICE_UPLOAD_FOLDER / file.filename
+    extension = Path(file.filename).suffix.lower()
+
+    if extension != ".pdf":
+        raise HTTPException(
+            status_code=400,
+            detail="Endast PDF-fakturor stöds just nu.",
+        )
+
+    # Unikt namn på disk så att filer med samma namn inte skriver över varandra
+    filepath = INVOICE_UPLOAD_FOLDER / f"{uuid4().hex}{extension}"
 
     with open(filepath, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
 
     raw_text = extract_text_from_pdf(str(filepath))
-    invoice_data = extract_invoice_data(raw_text)
+
+    try:
+        invoice_data = extract_invoice_data(raw_text)
+    except Exception as error:
+        print("Invoice extraction failed:", error)
+        raise HTTPException(
+            status_code=422,
+            detail="Nexvio kunde inte läsa fakturan. Kontrollera att PDF:en innehåller text.",
+        )
 
     invoice = InvoiceDB(
         user_id=current_user.id,
@@ -144,6 +164,15 @@ async def delete_invoice(
 
     if invoice is None:
         raise HTTPException(status_code=404, detail="Invoice not found")
+
+    if any(entry.status == "approved" for entry in invoice.journal_entries):
+        raise HTTPException(
+            status_code=400,
+            detail="Fakturan har en bokförd verifikation och kan inte tas bort.",
+        )
+
+    for entry in invoice.journal_entries:
+        db.delete(entry)
 
     db.delete(invoice)
     db.commit()
@@ -223,36 +252,58 @@ async def create_journal(
             detail="AI did not return any journal lines.",
         )
 
-    total_debit = sum(line["debit"] for line in ai_result["lines"])
-    total_credit = sum(line["credit"] for line in ai_result["lines"])
+    error = validate_lines(ai_result["lines"])
 
-    if abs(total_debit - total_credit) > 0.01:
+    if error:
         raise HTTPException(
             status_code=500,
-            detail="Journal entry is not balanced.",
+            detail=f"AI-förslaget är ogiltigt: {error}",
         )
 
     entry = JournalEntryDB(
         invoice_id=invoice.id,
         status="draft",
+        lines=[
+            JournalLineDB(
+                account=str(line["account"]).strip(),
+                description=line.get("description"),
+                debit=line["debit"],
+                credit=line["credit"],
+            )
+            for line in ai_result["lines"]
+        ],
     )
 
     db.add(entry)
     db.commit()
     db.refresh(entry)
 
-    for line in ai_result["lines"]:
-        db.add(
-            JournalLineDB(
-                journal_entry_id=entry.id,
-                account=line["account"],
-                description=line["description"],
-                debit=line["debit"],
-                credit=line["credit"],
-            )
-        )
+    return entry
 
-    db.commit()
-    db.refresh(entry)
+
+@router.get(
+    "/{invoice_id}/journal",
+    response_model=JournalEntryResponse,
+)
+async def read_invoice_journal(
+    invoice_id: int,
+    db: Session = Depends(get_db),
+    current_user: UserDB = Depends(get_current_user),
+):
+    entry = (
+        db.query(JournalEntryDB)
+        .join(InvoiceDB, JournalEntryDB.invoice_id == InvoiceDB.id)
+        .filter(
+            InvoiceDB.id == invoice_id,
+            InvoiceDB.user_id == current_user.id,
+        )
+        .first()
+    )
+
+    if entry is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Journal entry not found",
+        )
 
     return entry

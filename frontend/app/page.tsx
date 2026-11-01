@@ -9,6 +9,7 @@ import InvoiceTable from "@/components/invoices/InvoiceTable";
 import Hero from "@/components/dashboard/Hero";
 import AIInsights from "@/components/dashboard/AIInsights";
 import TodoCard from "@/components/dashboard/TodoCard";
+import { apiFetch } from "@/lib/api";
 
 type Invoice = {
   id: number;
@@ -36,53 +37,30 @@ export default function Home() {
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
 
   useEffect(() => {
-    const token = localStorage.getItem("access_token");
+    async function loadOverview() {
+      try {
+        const [invoicesRes, dashboardRes] = await Promise.all([
+          apiFetch("/invoices/"),
+          apiFetch("/dashboard/"),
+        ]);
 
-    if (!token) {
-      return;
+        if (!invoicesRes || !dashboardRes) {
+          return;
+        }
+
+        if (!invoicesRes.ok || !dashboardRes.ok) {
+          throw new Error("Failed to fetch overview");
+        }
+
+        setInvoices(await invoicesRes.json());
+        setDashboard(await dashboardRes.json());
+      } catch (error) {
+        console.error("Overview fetch failed:", error);
+      }
     }
 
-    const headers = {
-      Authorization: `Bearer ${token}`,
-    };
-
-    fetch("http://127.0.0.1:8000/invoices/", {
-      headers,
-    })
-      .then((res) => {
-        if (!res.ok) {
-          throw new Error("Failed to fetch invoices");
-        }
-
-        return res.json();
-      })
-      .then((data) => {
-        console.log("INVOICES RESPONSE:", data);
-        setInvoices(data);
-      })
-      .catch((error) => {
-        console.error("Invoice fetch failed:", error);
-      });
-
-    fetch("http://127.0.0.1:8000/dashboard", {
-      headers,
-    })
-      .then((res) => {
-        if (!res.ok) {
-          throw new Error("Failed to fetch dashboard");
-        }
-
-        return res.json();
-      })
-      .then((data) => {
-        setDashboard(data);
-      })
-      .catch((error) => {
-        console.error("Dashboard fetch failed:", error);
-      });
+    loadOverview();
   }, []);
-
-  console.log(JSON.stringify(dashboard, null, 2));
 
   return (
     <div className="flex min-h-screen bg-[#FAF8F4]">

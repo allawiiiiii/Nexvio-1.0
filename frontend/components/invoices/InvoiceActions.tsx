@@ -2,33 +2,23 @@
 
 import { useState } from "react";
 
-type JournalLine = {
-  id: number;
-  account: string;
-  description: string;
-  debit: number;
-  credit: number;
-};
-
-type JournalEntry = {
-  id: number;
-  invoice_id: number;
-  status: string;
-  lines: JournalLine[];
-};
+import type { JournalEntry } from "@/components/journals/types";
 
 type InvoiceActionsProps = {
   id: number;
   status: string;
+  hasJournal: boolean;
   onJournalCreated: (journal: JournalEntry) => void;
 };
 
 export default function InvoiceActions({
   id,
   status,
+  hasJournal,
   onJournalCreated,
 }: InvoiceActionsProps) {
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   async function approveInvoice() {
     const token = localStorage.getItem("access_token");
@@ -62,6 +52,7 @@ export default function InvoiceActions({
     }
 
     setLoading(true);
+    setError(null);
 
     try {
       const res = await fetch(`http://127.0.0.1:8000/invoices/${id}/journal`, {
@@ -72,23 +63,28 @@ export default function InvoiceActions({
       });
 
       if (!res.ok) {
-        const error = await res.text();
-        console.error("Journal creation failed:", error);
+        const body = await res.json().catch(() => null);
+        setError(body?.detail ?? "Kunde inte skapa bokföringsförslag.");
         return;
       }
 
       const data: JournalEntry = await res.json();
 
       onJournalCreated(data);
-    } catch (error) {
-      console.error("Journal creation failed:", error);
+    } catch (err) {
+      console.error("Journal creation failed:", err);
+      setError("Kunde inte nå servern.");
     } finally {
       setLoading(false);
     }
   }
 
+  if (status === "approved" && hasJournal) {
+    return null;
+  }
+
   return (
-    <div className="mt-8 flex gap-4">
+    <div className="mt-8 flex flex-wrap gap-4">
       {status !== "approved" && (
         <button
           onClick={approveInvoice}
@@ -106,6 +102,12 @@ export default function InvoiceActions({
         >
           {loading ? "Skapar..." : "Skapa bokföringsförslag"}
         </button>
+      )}
+
+      {error && (
+        <p className="w-full rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+          {error}
+        </p>
       )}
     </div>
   );

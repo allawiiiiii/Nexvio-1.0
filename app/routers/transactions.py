@@ -26,7 +26,10 @@ def read_transactions(
 
 
 @router.post("/match")
-def run_matching(db: Session = Depends(get_db)):
-    matches = match_transactions(db)
+def run_matching(
+    db: Session = Depends(get_db),
+    current_user: UserDB = Depends(get_current_user),
+):
+    matches = match_transactions(db, current_user.id)
 
     return {"matches": matches}

@@ -1,26 +1,42 @@
 from sqlalchemy.orm import Session
 
-from app.models import InvoiceDB, TransactionDB
+from app.models import InvoiceDB, StatementDB, TransactionDB
 
 
-def match_transactions(db: Session) -> int:
+def match_transactions(db: Session, user_id: int) -> int:
     """
-    Match unpaid invoices with unmatched transactions.
+    Match the user's unpaid invoices with their unmatched transactions.
     Returns the number of matches.
     """
 
     matches = 0
 
-    invoices = db.query(InvoiceDB).filter(InvoiceDB.paid == False).all()
+    invoices = (
+        db.query(InvoiceDB)
+        .filter(
+            InvoiceDB.user_id == user_id,
+            InvoiceDB.paid == False,
+        )
+        .all()
+    )
 
     transactions = (
-        db.query(TransactionDB).filter(TransactionDB.status == "unmatched").all()
+        db.query(TransactionDB)
+        .join(StatementDB, TransactionDB.statement_id == StatementDB.id)
+        .filter(
+            StatementDB.user_id == user_id,
+            TransactionDB.status == "unmatched",
+        )
+        .all()
     )
 
     for invoice in invoices:
         for transaction in transactions:
 
-            if abs(transaction.amount) != invoice.total_amount:
+            if transaction.status != "unmatched":
+                continue
+
+            if abs(abs(transaction.amount) - invoice.total_amount) > 0.01:
                 continue
 
             invoice.paid = True

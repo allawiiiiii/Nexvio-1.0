@@ -1,5 +1,6 @@
 from pydantic import BaseModel, ConfigDict, EmailStr
 from typing import Optional
+from datetime import datetime
 
 
 class InvoiceResponse(BaseModel):
@@ -57,10 +58,43 @@ class JournalEntryResponse(BaseModel):
     invoice_id: int
     status: str
 
+    verification_number: int | None
+    created_at: datetime | None
+    approved_at: datetime | None
+
     lines: list[JournalLineResponse]
 
     class Config:
         from_attributes = True
+
+
+class JournalEntryListItem(BaseModel):
+    id: int
+
+    invoice_id: int
+    status: str
+
+    verification_number: int | None
+    created_at: datetime | None
+    approved_at: datetime | None
+
+    supplier: str
+    invoice_number: str | None
+    invoice_date: str | None
+
+    total: float
+
+
+class JournalLineInput(BaseModel):
+    account: str
+    description: str | None = None
+
+    debit: float = 0
+    credit: float = 0
+
+
+class JournalLinesUpdate(BaseModel):
+    lines: list[JournalLineInput]
 
 
 class TransactionResponse(BaseModel):

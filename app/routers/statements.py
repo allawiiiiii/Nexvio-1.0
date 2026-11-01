@@ -7,6 +7,7 @@ from app.core.security import get_current_user
 from app.database import get_db
 from app.models import StatementDB, UserDB
 from app.schemas import StatementUploadResponse
+from app.services.matching import match_transactions
 from app.services.statement_parser import (
     extract_text,
     parse_transactions,
@@ -20,7 +21,7 @@ router = APIRouter(
 
 
 @router.post(
-    "upload",
+    "/upload",
     response_model=StatementUploadResponse,
 )
 async def upload_statement(
@@ -79,8 +80,13 @@ async def upload_statement(
         transactions=transactions,
     )
 
+    matches = match_transactions(db, current_user.id)
+
     return StatementUploadResponse(
         id=int(statement.id),
         filename=filename,
-        message="Kontoutdrag uppladdat.",
+        message=(
+            f"Kontoutdrag uppladdat: {len(transactions)} transaktioner, "
+            f"{matches} matchade mot fakturor."
+        ),
     )
