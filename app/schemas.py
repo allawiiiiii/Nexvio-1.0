@@ -110,6 +110,34 @@ class ManualMatchRequest(BaseModel):
     invoice_id: int
 
 
+class VatBox(BaseModel):
+    box: str
+    label: str
+    amount: float
+
+
+class VatReportEntry(BaseModel):
+    journal_id: int
+    invoice_id: int
+    verification_number: int | None
+    date: str
+    supplier: str
+    vat: float
+
+
+class VatReportResponse(BaseModel):
+    start: str
+    end: str
+
+    boxes: list[VatBox]
+    net_vat: float
+
+    entries: list[VatReportEntry]
+
+    drafts_in_period: int
+    undated_entries: int
+
+
 class TransactionResponse(BaseModel):
     id: int
 

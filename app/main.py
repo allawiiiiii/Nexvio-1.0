@@ -13,6 +13,7 @@ from app.routers import statements
 from app.routers import transactions
 from app.routers import auth
 from app.routers import journals
+from app.routers import vat
 
 # --------- LOAD ENV ---------
 load_dotenv()
@@ -50,3 +51,5 @@ app.include_router(transactions.router)
 app.include_router(auth.router)
 
 app.include_router(journals.router)
+
+app.include_router(vat.router)

@@ -8,6 +8,7 @@ import {
   Receipt,
   Building2,
   BookOpen,
+  Percent,
   Sparkles,
 } from "lucide-react";
 
@@ -36,6 +37,11 @@ const items = [
     icon: BookOpen,
     label: "Bokföring",
     href: "/journals",
+  },
+  {
+    icon: Percent,
+    label: "Moms",
+    href: "/vat",
   },
   {
     icon: Sparkles,
