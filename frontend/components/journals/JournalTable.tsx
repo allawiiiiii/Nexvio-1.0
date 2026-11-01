@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Clock3 } from "lucide-react";
 
+import { documentHref } from "@/lib/documents";
+
 import type { JournalListItem } from "./types";
 
 type Filter = "all" | "draft" | "approved";
@@ -72,7 +74,7 @@ export default function JournalTable({ journals }: JournalTableProps) {
           <tr className="border-b border-[#EBE5DC] text-left text-sm text-[#6B665F]">
             <th className="px-6 py-4 font-medium">Ver.nr</th>
             <th className="px-6 py-4 font-medium">Typ</th>
-            <th className="px-6 py-4 font-medium">Leverantör</th>
+            <th className="px-6 py-4 font-medium">Motpart</th>
             <th className="px-6 py-4 font-medium">Fakturadatum</th>
             <th className="px-6 py-4 font-medium">Belopp</th>
             <th className="px-6 py-4 font-medium">Status</th>
@@ -90,7 +92,7 @@ export default function JournalTable({ journals }: JournalTableProps) {
             filteredJournals.map((journal) => (
               <tr
                 key={journal.id}
-                onClick={() => router.push(`/invoices/${journal.invoice_id}`)}
+                onClick={() => router.push(documentHref(journal.doc_type, journal.invoice_id))}
                 className="cursor-pointer border-b border-[#F4F1EB] transition hover:bg-[#FCFBF8]"
               >
                 <td className="px-6 py-5 font-medium text-[#201C18]">
@@ -98,7 +100,13 @@ export default function JournalTable({ journals }: JournalTableProps) {
                 </td>
 
                 <td className="px-6 py-5 text-[#6B665F]">
-                  {journal.kind === "payment" ? "Betalning" : "Inköp"}
+                  {journal.kind === "payment"
+                    ? journal.doc_type === "sales_invoice"
+                      ? "Inbetalning"
+                      : "Betalning"
+                    : journal.kind === "sale"
+                      ? "Försäljning"
+                      : "Inköp"}
                 </td>
 
                 <td className="px-6 py-5 font-medium text-[#201C18]">

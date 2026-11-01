@@ -39,7 +39,10 @@ def find_anomalies(db: Session, user_id: int, today: date | None = None) -> list
     # Möjliga dubbletter: samma leverantör, typ och belopp
     seen: dict[tuple, InvoiceDB] = {}
 
-    for doc in sorted(documents, key=lambda d: d.id):
+    # Kundfakturor skapas i Nexvio och numreras löpande, så de kan inte dubbleras
+    purchases = [d for d in documents if d.doc_type != "sales_invoice"]
+
+    for doc in sorted(purchases, key=lambda d: d.id):
         key = (doc.doc_type, doc.supplier.strip().lower(), round(doc.total_amount, 2))
 
         if key in seen:
@@ -69,7 +72,7 @@ def find_anomalies(db: Session, user_id: int, today: date | None = None) -> list
     # Ovanligt höga belopp jämfört med leverantörens tidigare underlag
     by_supplier: dict[str, list[InvoiceDB]] = {}
 
-    for doc in documents:
+    for doc in purchases:
         by_supplier.setdefault(doc.supplier.strip().lower(), []).append(doc)
 
     for docs in by_supplier.values():
@@ -127,6 +130,28 @@ def find_anomalies(db: Session, user_id: int, today: date | None = None) -> list
                     ),
                     "description": "Ingen betalning har matchats. Är den betald från ett annat konto?",
                     "href": f"/invoices/{doc.id}",
+                    "document_ids": [doc.id],
+                }
+            )
+
+    # Kundfakturor som passerat förfallodagen
+    for doc in documents:
+        due = parse_date_or_none(doc.due_date)
+
+        if (
+            doc.doc_type == "sales_invoice"
+            and doc.status == "booked"
+            and not doc.paid
+            and due
+            and due < today
+        ):
+            findings.append(
+                {
+                    "type": "overdue_sales",
+                    "severity": "warning",
+                    "title": f"Kundfaktura {doc.invoice_number} till {doc.supplier} är förfallen",
+                    "description": f"{kr(doc.total_amount)} skulle ha betalats {due.isoformat()}. Dags att påminna kunden?",
+                    "href": f"/sales-invoices/{doc.id}",
                     "document_ids": [doc.id],
                 }
             )

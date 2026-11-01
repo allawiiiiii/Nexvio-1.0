@@ -14,6 +14,7 @@ export type Dashboard = {
   receipts_review_required: number;
   receipts_without_journal: number;
   unpaid_amount: number;
+  receivables_amount: number;
 
   journal_drafts: number;
   transactions_unmatched_outgoing: number;

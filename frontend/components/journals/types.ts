@@ -10,7 +10,7 @@ export type JournalEntry = {
   id: number;
   invoice_id: number;
   status: string;
-  kind: "purchase" | "payment";
+  kind: "purchase" | "payment" | "sale";
   transaction_id: number | null;
   verification_number: number | null;
   created_at: string | null;
@@ -22,7 +22,7 @@ export type JournalListItem = {
   id: number;
   invoice_id: number;
   status: string;
-  kind: "purchase" | "payment";
+  kind: "purchase" | "payment" | "sale";
   transaction_id: number | null;
   verification_number: number | null;
   created_at: string | null;
@@ -30,5 +30,6 @@ export type JournalListItem = {
   supplier: string;
   invoice_number: string | null;
   invoice_date: string | null;
+  doc_type: string;
   total: number;
 };

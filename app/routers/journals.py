@@ -75,6 +75,7 @@ async def read_journals(
             supplier=entry.invoice.supplier,
             invoice_number=entry.invoice.invoice_number,
             invoice_date=entry.invoice.invoice_date,
+            doc_type=entry.invoice.doc_type,
             total=sum(line.debit for line in entry.lines),
         )
         for entry in entries

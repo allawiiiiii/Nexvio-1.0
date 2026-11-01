@@ -9,6 +9,7 @@ import TransactionTable, {
   type Transaction,
 } from "@/components/transactions/TransactionTable";
 import UploadButton from "@/components/ui/UploadButton";
+import type { SalesInvoiceListItem } from "@/components/sales/types";
 import { apiFetch } from "@/lib/api";
 
 type Notice = {
@@ -24,22 +25,39 @@ export default function TransactionsPage() {
 
   const loadData = useCallback(async () => {
     try {
-      const [transactionsRes, invoicesRes, receiptsRes] = await Promise.all([
+      const [transactionsRes, invoicesRes, receiptsRes, salesRes] = await Promise.all([
         apiFetch("/transactions/"),
         apiFetch("/invoices/"),
         apiFetch("/receipts/"),
+        apiFetch("/sales-invoices/"),
       ]);
 
-      if (!transactionsRes || !invoicesRes || !receiptsRes) {
+      if (!transactionsRes || !invoicesRes || !receiptsRes || !salesRes) {
         return;
       }
 
-      if (!transactionsRes.ok || !invoicesRes.ok || !receiptsRes.ok) {
+      if (!transactionsRes.ok || !invoicesRes.ok || !receiptsRes.ok || !salesRes.ok) {
         throw new Error("Failed to fetch transactions");
       }
 
+      // Bara skickade kundfakturor kan betalas
+      const sales: SalesInvoiceListItem[] = await salesRes.json();
+
       setTransactions(await transactionsRes.json());
-      setInvoices([...(await invoicesRes.json()), ...(await receiptsRes.json())]);
+      setInvoices([
+        ...(await invoicesRes.json()),
+        ...(await receiptsRes.json()),
+        ...sales
+          .filter((invoice) => invoice.status === "booked")
+          .map((invoice) => ({
+            id: invoice.id,
+            supplier: invoice.customer_name ?? "",
+            invoice_number: invoice.invoice_number,
+            total_amount: invoice.total_amount,
+            paid: invoice.paid,
+            doc_type: "sales_invoice" as const,
+          })),
+      ]);
     } catch (error) {
       console.error("Transaction fetch failed:", error);
     }

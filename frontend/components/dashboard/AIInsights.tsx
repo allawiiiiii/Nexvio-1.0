@@ -37,6 +37,15 @@ function buildInsights(dashboard: Dashboard, anomalies: Anomaly[]): Insight[] {
     });
   }
 
+  if (dashboard.receivables_amount > 0) {
+    insights.push({
+      tone: "info",
+      title: `${formatKr(dashboard.receivables_amount)} att få in från kunder`,
+      description: "Skickade kundfakturor som inte är betalda än.",
+      href: "/sales-invoices",
+    });
+  }
+
   const vat = dashboard.vat_quarter_net;
 
   if (vat !== 0) {

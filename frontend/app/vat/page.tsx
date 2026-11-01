@@ -7,6 +7,7 @@ import { AlertTriangle } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Sidebar from "@/components/layout/Sidebar";
 import { apiFetch } from "@/lib/api";
+import { documentHref } from "@/lib/documents";
 
 type VatReport = {
   start: string;
@@ -19,6 +20,7 @@ type VatReport = {
     verification_number: number | null;
     date: string;
     supplier: string;
+    doc_type: string;
     vat: number;
   }[];
   drafts_in_period: number;
@@ -270,7 +272,7 @@ export default function VatPage() {
                   <tr className="border-b border-[#EBE5DC] text-left text-sm text-[#6B665F]">
                     <th className="px-6 py-4 font-medium">Ver.nr</th>
                     <th className="px-6 py-4 font-medium">Datum</th>
-                    <th className="px-6 py-4 font-medium">Leverantör</th>
+                    <th className="px-6 py-4 font-medium">Motpart</th>
                     <th className="px-6 py-4 text-right font-medium">Moms</th>
                   </tr>
                 </thead>
@@ -291,7 +293,7 @@ export default function VatPage() {
                         <td className="px-6 py-4 text-[#6B665F]">{entry.date}</td>
                         <td className="px-6 py-4">
                           <Link
-                            href={`/invoices/${entry.invoice_id}`}
+                            href={documentHref(entry.doc_type, entry.invoice_id)}
                             className="font-medium text-[#201C18] underline-offset-4 hover:underline"
                           >
                             {entry.supplier}

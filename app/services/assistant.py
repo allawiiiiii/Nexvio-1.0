@@ -57,10 +57,10 @@ READ_TOOLS = [
     ),
     tool(
         "search_documents",
-        "Sök bland fakturor och kvitton.",
+        "Sök bland leverantörsfakturor (invoice), kvitton (receipt) och kundfakturor (sales_invoice). Kundfakturor har status draft eller booked; supplier är då kundens namn.",
         {
-            "doc_type": {"type": "string", "enum": ["invoice", "receipt"]},
-            "status": {"type": "string", "enum": ["review_required", "approved"]},
+            "doc_type": {"type": "string", "enum": ["invoice", "receipt", "sales_invoice"]},
+            "status": {"type": "string", "enum": ["review_required", "approved", "draft", "booked"]},
             "paid": {"type": "boolean"},
             "supplier": {"type": "string", "description": "Del av leverantörens namn"},
             "date_from": DATE,
@@ -83,7 +83,7 @@ READ_TOOLS = [
         "Lista verifikationer (bokföringsförslag och bokförda).",
         {
             "status": {"type": "string", "enum": ["draft", "approved"]},
-            "kind": {"type": "string", "enum": ["purchase", "payment"]},
+            "kind": {"type": "string", "enum": ["purchase", "payment", "sale"]},
             "supplier": {"type": "string"},
             "date_from": DATE,
             "date_to": DATE,
@@ -162,8 +162,8 @@ Svara alltid på svenska, kort och tydligt.
 
 Data:
 - Använd alltid verktygen för siffror om användarens ekonomi. Hitta aldrig på belopp, datum eller leverantörer.
-- Hänvisa till underlag med markdown-länkar: fakturor och kvitton som [Telia](/invoices/12),
-  och sidorna [Bokföring](/journals), [Transaktioner](/transactions), [Moms](/vat), [Kvitton](/receipts).
+- Hänvisa till underlag med markdown-länkar: använd fältet "link" från verktygen, t.ex. [Telia](/invoices/12),
+  och sidorna [Kundfakturor](/sales-invoices), [Bokföring](/journals), [Transaktioner](/transactions), [Moms](/vat), [Kvitton](/receipts).
 - Belopp skrivs i kronor med mellanslag som tusentalsavgränsare, t.ex. 12 500 kr.
 
 Bokföringsfrågor:
@@ -225,7 +225,8 @@ def contains(text: str | None, needle: str | None) -> bool:
 def document_row(doc: InvoiceDB) -> dict:
     return {
         "id": doc.id,
-        "type": "kvitto" if doc.doc_type == "receipt" else "faktura",
+        "type": {"receipt": "kvitto", "sales_invoice": "kundfaktura"}.get(doc.doc_type, "leverantörsfaktura"),
+        "due_date": doc.due_date,
         "supplier": doc.supplier,
         "number": doc.invoice_number,
         "date": doc.invoice_date,
@@ -233,7 +234,7 @@ def document_row(doc: InvoiceDB) -> dict:
         "vat": doc.vat_amount,
         "status": doc.status,
         "paid": doc.paid,
-        "link": f"/invoices/{doc.id}",
+        "link": f"/sales-invoices/{doc.id}" if doc.doc_type == "sales_invoice" else f"/invoices/{doc.id}",
     }
 
 
@@ -398,7 +399,11 @@ def plan_action(db: Session, user: UserDB, name: str, args: dict) -> dict:
     if name == "approve_documents":
         docs = (
             user_documents(db, user.id)
-            .filter(InvoiceDB.id.in_(args["document_ids"]), InvoiceDB.status != "approved")
+            .filter(
+                InvoiceDB.id.in_(args["document_ids"]),
+                InvoiceDB.doc_type.in_(["invoice", "receipt"]),
+                InvoiceDB.status != "approved",
+            )
             .all()
         )
 

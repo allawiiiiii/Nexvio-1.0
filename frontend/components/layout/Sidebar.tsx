@@ -9,6 +9,8 @@ import {
   Building2,
   BookOpen,
   Percent,
+  Send,
+  Settings,
   Sparkles,
 } from "lucide-react";
 
@@ -19,8 +21,13 @@ const items = [
     href: "/",
   },
   {
+    icon: Send,
+    label: "Kundfakturor",
+    href: "/sales-invoices",
+  },
+  {
     icon: FileText,
-    label: "Fakturor",
+    label: "Leverantörsfakturor",
     href: "/invoices",
   },
   {
@@ -48,6 +55,11 @@ const items = [
     label: "AI-assistent",
     href: "/assistant",
   },
+  {
+    icon: Settings,
+    label: "Inställningar",
+    href: "/settings",
+  },
 ];
 
 export default function Sidebar() {
@@ -70,7 +82,7 @@ export default function Sidebar() {
 
       <nav className="space-y-2">
         {items.map(({ icon: Icon, label, href }) => {
-          const active = pathname === href;
+          const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
 
           return (
             <Link

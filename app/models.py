@@ -38,11 +38,28 @@ class InvoiceDB(Base):
         default="uploaded",
     )
 
-    # "invoice" (leverantörsfaktura, betalas senare) eller
-    # "receipt" (kvitto, redan betalt från företagskontot)
+    # "invoice" (leverantörsfaktura, betalas senare),
+    # "receipt" (kvitto, redan betalt från företagskontot) eller
+    # "sales_invoice" (kundfaktura som företaget skickar).
+    # För kundfakturor innehåller supplier kundens namn, dvs. motparten.
     doc_type: Mapped[str] = mapped_column(
         String,
         default="invoice",
+    )
+
+    customer_id: Mapped[int | None] = mapped_column(
+        ForeignKey("customers.id"),
+        nullable=True,
+    )
+
+    due_date: Mapped[str | None] = mapped_column(
+        String,
+        nullable=True,
+    )
+
+    your_reference: Mapped[str | None] = mapped_column(
+        String,
+        nullable=True,
     )
 
     supplier: Mapped[str] = mapped_column(
@@ -112,6 +129,109 @@ class InvoiceDB(Base):
 
     user: Mapped["UserDB"] = relationship(
         back_populates="invoices",
+    )
+
+    customer: Mapped["CustomerDB | None"] = relationship()
+
+    sales_lines: Mapped[list["SalesInvoiceLineDB"]] = relationship(
+        back_populates="invoice",
+        cascade="all, delete-orphan",
+        order_by="SalesInvoiceLineDB.id",
+    )
+
+
+class SalesInvoiceLineDB(Base):
+    __tablename__ = "sales_invoice_lines"
+
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+
+    invoice_id: Mapped[int] = mapped_column(
+        ForeignKey("invoices.id"),
+        nullable=False,
+    )
+
+    description: Mapped[str] = mapped_column(String, nullable=False)
+
+    quantity: Mapped[float] = mapped_column(Float, default=1)
+
+    unit: Mapped[str | None] = mapped_column(String, nullable=True)
+
+    # Pris per enhet exklusive moms
+    unit_price: Mapped[float] = mapped_column(Float, nullable=False)
+
+    # Momssats i procent: 25, 12, 6 eller 0
+    vat_rate: Mapped[float] = mapped_column(Float, default=25)
+
+    invoice: Mapped["InvoiceDB"] = relationship(
+        back_populates="sales_lines",
+    )
+
+
+class CompanyDB(Base):
+    """Företagsuppgifter. En användare har ett företag."""
+
+    __tablename__ = "companies"
+
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id"),
+        unique=True,
+        nullable=False,
+    )
+
+    # "ab" (aktiebolag) eller "ef" (enskild firma); bara AB stöds fullt ut än
+    company_form: Mapped[str] = mapped_column(String, default="ab")
+
+    name: Mapped[str] = mapped_column(String, nullable=False)
+
+    org_number: Mapped[str | None] = mapped_column(String, nullable=True)
+
+    vat_number: Mapped[str | None] = mapped_column(String, nullable=True)
+
+    # Säte (kommun), krävs på aktiebolags affärshandlingar
+    registered_office: Mapped[str | None] = mapped_column(String, nullable=True)
+
+    address: Mapped[str | None] = mapped_column(String, nullable=True)
+    postal_code: Mapped[str | None] = mapped_column(String, nullable=True)
+    city: Mapped[str | None] = mapped_column(String, nullable=True)
+
+    email: Mapped[str | None] = mapped_column(String, nullable=True)
+    phone: Mapped[str | None] = mapped_column(String, nullable=True)
+
+    bankgiro: Mapped[str | None] = mapped_column(String, nullable=True)
+    iban: Mapped[str | None] = mapped_column(String, nullable=True)
+
+    f_tax: Mapped[bool] = mapped_column(Boolean, default=True)
+
+    payment_terms_days: Mapped[int] = mapped_column(Integer, default=30)
+
+    next_invoice_number: Mapped[int] = mapped_column(Integer, default=1)
+
+
+class CustomerDB(Base):
+    __tablename__ = "customers"
+
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id"),
+        nullable=False,
+    )
+
+    name: Mapped[str] = mapped_column(String, nullable=False)
+
+    org_number: Mapped[str | None] = mapped_column(String, nullable=True)
+
+    email: Mapped[str | None] = mapped_column(String, nullable=True)
+
+    address: Mapped[str | None] = mapped_column(String, nullable=True)
+    postal_code: Mapped[str | None] = mapped_column(String, nullable=True)
+    city: Mapped[str | None] = mapped_column(String, nullable=True)
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        default=datetime.utcnow,
     )
 
 

@@ -17,6 +17,9 @@ BAS_ACCOUNT_NAMES = {
     "2641": "Debiterad ingående moms",
     "2650": "Redovisningskonto för moms",
     "3001": "Försäljning inom Sverige, 25 % moms",
+    "3002": "Försäljning inom Sverige, 12 % moms",
+    "3003": "Försäljning inom Sverige, 6 % moms",
+    "3004": "Försäljning inom Sverige, momsfri",
     "4010": "Inköp av material och varor",
     "5010": "Lokalhyra",
     "5410": "Förbrukningsinventarier",
@@ -88,6 +91,8 @@ def build_sie(db: Session, user: UserDB, year: int) -> tuple[bytes, int]:
             kind = "Betalning"
         elif entry.invoice.doc_type == "receipt":
             kind = "Kvitto"
+        elif entry.invoice.doc_type == "sales_invoice":
+            kind = "Kundfaktura"
         else:
             kind = "Leverantörsfaktura"
         text = f"{kind} {entry.invoice.supplier}"

@@ -140,6 +140,12 @@ async def update_invoice(
     if invoice is None:
         raise HTTPException(status_code=404, detail="Invoice not found")
 
+    if invoice.doc_type == "sales_invoice":
+        raise HTTPException(
+            status_code=400,
+            detail="Kundfakturor hanteras under Kundfakturor.",
+        )
+
     update_data = invoice_update.model_dump(exclude_unset=True)
 
     for key, value in update_data.items():
@@ -207,6 +213,12 @@ async def approve_invoice(
     if invoice is None:
         raise HTTPException(status_code=404, detail="Invoice not found")
 
+    if invoice.doc_type == "sales_invoice":
+        raise HTTPException(
+            status_code=400,
+            detail="Kundfakturor hanteras under Kundfakturor.",
+        )
+
     invoice.status = "approved"
 
     db.commit()
@@ -237,6 +249,12 @@ async def create_journal(
         raise HTTPException(
             status_code=404,
             detail="Invoice not found",
+        )
+
+    if invoice.doc_type == "sales_invoice":
+        raise HTTPException(
+            status_code=400,
+            detail="Kundfakturor hanteras under Kundfakturor.",
         )
 
     try:

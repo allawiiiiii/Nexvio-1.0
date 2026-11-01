@@ -12,12 +12,22 @@ from app.models import (
     TransactionDB,
 )
 
-# BAS-konton för betalning av leverantörsfaktura
+# BAS-konton för betalningar
 ACCOUNTS_PAYABLE = "2440"
+ACCOUNTS_RECEIVABLE = "1510"
 BANK_ACCOUNT = "1930"
 
 # Ord som inte säger något om vem leverantören är
 SUPPLIER_STOPWORDS = {"ab", "hb", "kb", "inc", "ltd", "sverige", "sweden", "aktiebolag"}
+
+
+def is_incoming(invoice: InvoiceDB) -> bool:
+    """Kundfakturor betalas in till banken; allt annat betalas ut."""
+    return invoice.doc_type == "sales_invoice"
+
+
+def direction_matches(invoice: InvoiceDB, transaction: TransactionDB) -> bool:
+    return transaction.amount > 0 if is_incoming(invoice) else transaction.amount < 0
 
 
 def amounts_match(invoice: InvoiceDB, transaction: TransactionDB) -> bool:
@@ -51,6 +61,10 @@ def match_score(invoice: InvoiceDB, transaction: TransactionDB) -> float:
     if any(word in description for word in supplier_words(invoice.supplier)):
         score += 10
 
+    # Kunder anger ofta fakturanumret som referens vid inbetalning
+    if is_incoming(invoice) and invoice.invoice_number and invoice.invoice_number in description:
+        score += 20
+
     invoice_date = parse_date(invoice.invoice_date)
     transaction_date = parse_date(transaction.date)
 
@@ -78,8 +92,14 @@ def manual_match_error(invoice: InvoiceDB, transaction: TransactionDB) -> str | 
     elif invoice.paid:
         return "Fakturan är redan betald."
 
-    if transaction.amount >= 0:
-        return "Endast utbetalningar kan matchas mot fakturor och kvitton."
+    if is_incoming(invoice) and invoice.status != "booked":
+        return "Kundfakturan måste skickas innan den kan matchas."
+
+    if not direction_matches(invoice, transaction):
+        if is_incoming(invoice):
+            return "Kundfakturor kan bara matchas mot inbetalningar."
+
+        return "Endast utbetalningar kan matchas mot leverantörsfakturor och kvitton."
 
     if not amounts_match(invoice, transaction):
         return "Beloppet stämmer inte med fakturans totalbelopp."
@@ -93,7 +113,14 @@ def create_payment_journal(
     transaction: TransactionDB,
 ) -> JournalEntryDB:
     amount = abs(transaction.amount)
-    description = f"Betalning {invoice.supplier}"
+
+    # Inbetalning från kund: 1930 mot 1510. Betalning till leverantör: 2440 mot 1930.
+    if is_incoming(invoice):
+        description = f"Inbetalning {invoice.supplier} faktura {invoice.invoice_number}"
+        debit_account, credit_account = BANK_ACCOUNT, ACCOUNTS_RECEIVABLE
+    else:
+        description = f"Betalning {invoice.supplier}"
+        debit_account, credit_account = ACCOUNTS_PAYABLE, BANK_ACCOUNT
 
     entry = JournalEntryDB(
         invoice_id=invoice.id,
@@ -102,13 +129,13 @@ def create_payment_journal(
         status="draft",
         lines=[
             JournalLineDB(
-                account=ACCOUNTS_PAYABLE,
+                account=debit_account,
                 description=description,
                 debit=amount,
                 credit=0,
             ),
             JournalLineDB(
-                account=BANK_ACCOUNT,
+                account=credit_account,
                 description=description,
                 debit=0,
                 credit=amount,
@@ -165,7 +192,8 @@ def unlink(db: Session, transaction: TransactionDB) -> None:
 
 def match_transactions(db: Session, user_id: int) -> int:
     """
-    Match the user's unpaid invoices with their unmatched outgoing transactions.
+    Match the user's unpaid invoices, receipts and sent sales invoices with
+    their unmatched bank transactions.
     Returns the number of matches.
     """
 
@@ -184,6 +212,8 @@ def match_transactions(db: Session, user_id: int) -> int:
                 InvoiceDB.paid == False,
                 (InvoiceDB.doc_type == "receipt") & InvoiceDB.id.not_in(linked_ids),
             ),
+            # Kundfakturor matchas först när de är skickade
+            or_(InvoiceDB.doc_type != "sales_invoice", InvoiceDB.status == "booked"),
         )
         .order_by(InvoiceDB.invoice_date)
         .all()
@@ -195,7 +225,6 @@ def match_transactions(db: Session, user_id: int) -> int:
         .filter(
             StatementDB.user_id == user_id,
             TransactionDB.status == "unmatched",
-            TransactionDB.amount < 0,
         )
         .all()
     )
@@ -204,7 +233,9 @@ def match_transactions(db: Session, user_id: int) -> int:
         candidates = [
             transaction
             for transaction in transactions
-            if transaction.status == "unmatched" and amounts_match(invoice, transaction)
+            if transaction.status == "unmatched"
+            and direction_matches(invoice, transaction)
+            and amounts_match(invoice, transaction)
         ]
 
         if not candidates:

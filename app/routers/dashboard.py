@@ -81,6 +81,19 @@ def get_dashboard(
         db.query(func.sum(InvoiceDB.total_amount))
         .filter(
             InvoiceDB.user_id == current_user.id,
+            InvoiceDB.doc_type == "invoice",
+            InvoiceDB.paid == False,
+        )
+        .scalar()
+        or 0.0
+    )
+
+    receivables_amount = (
+        db.query(func.sum(InvoiceDB.total_amount))
+        .filter(
+            InvoiceDB.user_id == current_user.id,
+            InvoiceDB.doc_type == "sales_invoice",
+            InvoiceDB.status == "booked",
             InvoiceDB.paid == False,
         )
         .scalar()
@@ -143,6 +156,7 @@ def get_dashboard(
         receipts_review_required=receipts_review_required,
         receipts_without_journal=receipts_without_journal,
         unpaid_amount=round(unpaid_amount, 2),
+        receivables_amount=round(receivables_amount, 2),
         journal_drafts=journal_drafts,
         transactions_unmatched_outgoing=transactions_unmatched_outgoing,
         statements_total=statements_total,

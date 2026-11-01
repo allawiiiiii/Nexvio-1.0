@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 
+import { documentHref } from "@/lib/documents";
+
 export type Transaction = {
   id: number;
   date: string;
@@ -19,7 +21,7 @@ export type InvoiceOption = {
   invoice_number: string | null;
   total_amount: number;
   paid: boolean;
-  doc_type: "invoice" | "receipt";
+  doc_type: "invoice" | "receipt" | "sales_invoice";
 };
 
 type Props = {
@@ -55,15 +57,18 @@ export default function TransactionTable({
       .filter((id): id is number => id !== null),
   );
 
-  // Obetalda fakturor och okopplade kvitton med samma belopp som utbetalningen
+  // Utbetalningar: obetalda leverantörsfakturor och okopplade kvitton.
+  // Inbetalningar: obetalda kundfakturor. Beloppet måste stämma.
   const candidatesFor = (transaction: Transaction) =>
-    transaction.amount < 0
-      ? invoices.filter(
-          (invoice) =>
-            (invoice.doc_type === "receipt" ? !linkedIds.has(invoice.id) : !invoice.paid) &&
-            Math.abs(Math.abs(transaction.amount) - invoice.total_amount) <= 0.01,
-        )
-      : [];
+    invoices.filter((invoice) => {
+      const incoming = invoice.doc_type === "sales_invoice";
+
+      if (incoming !== transaction.amount > 0) return false;
+
+      const open = invoice.doc_type === "receipt" ? !linkedIds.has(invoice.id) : !invoice.paid;
+
+      return open && Math.abs(Math.abs(transaction.amount) - invoice.total_amount) <= 0.01;
+    });
 
   return (
     <div className="overflow-hidden rounded-3xl border border-[#EBE5DC] bg-white shadow-sm">
@@ -144,7 +149,7 @@ export default function TransactionTable({
 
                       {transaction.matched_invoice_id !== null && (
                         <Link
-                          href={`/invoices/${transaction.matched_invoice_id}`}
+                          href={documentHref(matched?.doc_type, transaction.matched_invoice_id)}
                           className="font-medium text-[#201C18] underline-offset-4 hover:underline"
                         >
                           {matched?.supplier ?? `Faktura ${transaction.matched_invoice_id}`}
@@ -172,7 +177,11 @@ export default function TransactionTable({
 
                       {candidates.map((invoice) => (
                         <option key={invoice.id} value={invoice.id}>
-                          {invoice.doc_type === "receipt" ? "Kvitto: " : ""}
+                          {invoice.doc_type === "receipt"
+                            ? "Kvitto: "
+                            : invoice.doc_type === "sales_invoice"
+                              ? "Kundfaktura: "
+                              : ""}
                           {invoice.supplier}
                           {invoice.invoice_number ? ` #${invoice.invoice_number}` : ""}
                         </option>

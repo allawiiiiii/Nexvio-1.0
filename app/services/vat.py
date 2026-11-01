@@ -12,8 +12,12 @@ VAT_BOXES = [
     {"box": "10", "label": "Utgående moms 25 %", "accounts": ("2610", "2619"), "sign": "credit"},
     {"box": "11", "label": "Utgående moms 12 %", "accounts": ("2620", "2629"), "sign": "credit"},
     {"box": "12", "label": "Utgående moms 6 %", "accounts": ("2630", "2639"), "sign": "credit"},
+    {"box": "42", "label": "Momsfri försäljning", "accounts": ("3004", "3004"), "sign": "credit"},
     {"box": "48", "label": "Ingående moms att dra av", "accounts": ("2640", "2649"), "sign": "debit"},
 ]
+
+# Rutor med försäljning (beskattningsunderlag), inte moms
+SALES_BOXES = {"05", "42"}
 
 
 def entry_date(entry: JournalEntryDB) -> date | None:
@@ -43,7 +47,8 @@ def parse_date_or_none(value: str | None) -> date | None:
 
 
 def box_for_account(account: str) -> dict | None:
-    for box in VAT_BOXES:
+    # Smalaste intervallet först, så att 3004 hamnar i ruta 42 och inte 05
+    for box in sorted(VAT_BOXES, key=lambda b: int(b["accounts"][1]) - int(b["accounts"][0])):
         low, high = box["accounts"]
 
         if low <= account <= high:
@@ -89,7 +94,7 @@ def build_vat_report(db: Session, user_id: int, start: date, end: date) -> dict:
 
             totals[box["box"]] += amount
 
-            if box["box"] != "05":
+            if box["box"] not in SALES_BOXES:
                 entry_vat += amount
 
         if entry_vat:
@@ -100,6 +105,7 @@ def build_vat_report(db: Session, user_id: int, start: date, end: date) -> dict:
                     "verification_number": entry.verification_number,
                     "date": entry_date(entry).isoformat(),
                     "supplier": entry.invoice.supplier,
+                    "doc_type": entry.invoice.doc_type,
                     "vat": round(entry_vat, 2),
                 }
             )

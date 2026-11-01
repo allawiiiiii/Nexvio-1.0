@@ -91,6 +91,7 @@ class JournalEntryListItem(BaseModel):
     supplier: str
     invoice_number: str | None
     invoice_date: str | None
+    doc_type: str
 
     total: float
 
@@ -123,6 +124,7 @@ class VatReportEntry(BaseModel):
     verification_number: int | None
     date: str
     supplier: str
+    doc_type: str
     vat: float
 
 
@@ -197,6 +199,7 @@ class DashboardResponse(BaseModel):
     receipts_review_required: int
     receipts_without_journal: int
     unpaid_amount: float
+    receivables_amount: float
 
     journal_drafts: int
     transactions_unmatched_outgoing: int
@@ -250,3 +253,102 @@ class AssistantActionRequest(BaseModel):
 
 class AssistantActionResponse(BaseModel):
     message: str
+
+
+class CompanyBase(BaseModel):
+    company_form: Literal["ab", "ef"] = "ab"
+    name: str = Field(min_length=1, max_length=200)
+    org_number: str | None = None
+    vat_number: str | None = None
+    registered_office: str | None = None
+    address: str | None = None
+    postal_code: str | None = None
+    city: str | None = None
+    email: str | None = None
+    phone: str | None = None
+    bankgiro: str | None = None
+    iban: str | None = None
+    f_tax: bool = True
+    payment_terms_days: int = Field(default=30, ge=0, le=120)
+
+
+class CompanyResponse(CompanyBase):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    next_invoice_number: int
+    missing_fields: list[str] = []
+
+
+class CustomerBase(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    org_number: str | None = None
+    email: str | None = None
+    address: str | None = None
+    postal_code: str | None = None
+    city: str | None = None
+
+
+class CustomerResponse(CustomerBase):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+
+
+class SalesLineInput(BaseModel):
+    description: str = Field(min_length=1, max_length=500)
+    quantity: float = Field(gt=0)
+    unit: str | None = None
+    unit_price: float
+    vat_rate: Literal[25, 12, 6, 0] = 25
+
+
+class SalesLineResponse(SalesLineInput):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    vat_rate: float
+
+
+class SalesInvoiceInput(BaseModel):
+    customer_id: int | None = None
+    invoice_date: str | None = None
+    your_reference: str | None = None
+    lines: list[SalesLineInput] = []
+
+
+class VatBreakdownRow(BaseModel):
+    rate: int
+    net: float
+    vat: float
+
+
+class SalesInvoiceResponse(BaseModel):
+    id: int
+    status: str
+    invoice_number: str | None
+    invoice_date: str | None
+    due_date: str | None
+    your_reference: str | None
+
+    customer: CustomerResponse | None
+    lines: list[SalesLineResponse]
+
+    vat_breakdown: list[VatBreakdownRow]
+    net_amount: float
+    vat_amount: float
+    total_amount: float
+
+    paid: bool
+    paid_date: str | None
+
+
+class SalesInvoiceListItem(BaseModel):
+    id: int
+    status: str
+    invoice_number: str | None
+    invoice_date: str | None
+    due_date: str | None
+    customer_name: str | None
+    total_amount: float
+    paid: bool

@@ -17,6 +17,9 @@ from app.routers import vat
 from app.routers import sie
 from app.routers import receipts
 from app.routers import assistant
+from app.routers import company
+from app.routers import customers
+from app.routers import sales_invoices
 
 # --------- LOAD ENV ---------
 load_dotenv()
@@ -62,3 +65,9 @@ app.include_router(sie.router)
 app.include_router(receipts.router)
 
 app.include_router(assistant.router)
+
+app.include_router(company.router)
+
+app.include_router(customers.router)
+
+app.include_router(sales_invoices.router)
