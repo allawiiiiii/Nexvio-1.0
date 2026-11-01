@@ -2,7 +2,7 @@ from datetime import date
 
 from sqlalchemy.orm import Session
 
-from app.models import InvoiceDB, JournalEntryDB
+from app.models import JournalEntryDB
 
 # Rutor i Skatteverkets momsdeklaration och BAS-kontointervallen som hör till dem.
 # "sign" anger vilken sida som ökar beloppet: credit för försäljning och
@@ -21,7 +21,16 @@ SALES_BOXES = {"05", "42"}
 
 
 def entry_date(entry: JournalEntryDB) -> date | None:
-    """Bokföringsdatum: fakturadatum för inköp, bankdatum för betalningar."""
+    """
+    Bokföringsdatum. Importerade verifikationer har ett eget datum; Nexvios
+    egna använder fakturadatum för inköp och bankdatum för betalningar.
+    """
+    if entry.entry_date:
+        return parse_date_or_none(entry.entry_date)
+
+    if entry.invoice is None:
+        return None
+
     value = entry.invoice.invoice_date
 
     if entry.kind == "payment" and entry.transaction_id is not None:
@@ -60,8 +69,7 @@ def box_for_account(account: str) -> dict | None:
 def build_vat_report(db: Session, user_id: int, start: date, end: date) -> dict:
     entries = (
         db.query(JournalEntryDB)
-        .join(InvoiceDB, JournalEntryDB.invoice_id == InvoiceDB.id)
-        .filter(InvoiceDB.user_id == user_id)
+        .filter(JournalEntryDB.user_id == user_id)
         .all()
     )
 
@@ -104,8 +112,8 @@ def build_vat_report(db: Session, user_id: int, start: date, end: date) -> dict:
                     "invoice_id": entry.invoice_id,
                     "verification_number": entry.verification_number,
                     "date": entry_date(entry).isoformat(),
-                    "supplier": entry.invoice.supplier,
-                    "doc_type": entry.invoice.doc_type,
+                    "supplier": entry.counterparty,
+                    "doc_type": entry.doc_type,
                     "vat": round(entry_vat, 2),
                 }
             )

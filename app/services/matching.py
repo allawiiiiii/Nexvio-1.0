@@ -123,6 +123,7 @@ def create_payment_journal(
         debit_account, credit_account = ACCOUNTS_PAYABLE, BANK_ACCOUNT
 
     entry = JournalEntryDB(
+        user_id=invoice.user_id,
         invoice_id=invoice.id,
         transaction_id=transaction.id,
         kind="payment",

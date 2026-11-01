@@ -36,10 +36,13 @@ def validate_lines(lines: list[dict]) -> str | None:
 
 
 def next_verification_number(db: Session, user_id: int) -> int:
+    # Nexvio numrerar i serie A; importerade serier (B, C, ...) lämnas orörda
     current = (
         db.query(func.max(JournalEntryDB.verification_number))
-        .join(InvoiceDB, JournalEntryDB.invoice_id == InvoiceDB.id)
-        .filter(InvoiceDB.user_id == user_id)
+        .filter(
+            JournalEntryDB.user_id == user_id,
+            JournalEntryDB.series == "A",
+        )
         .scalar()
     )
 
@@ -84,6 +87,7 @@ def create_purchase_journal(db: Session, invoice: InvoiceDB) -> JournalEntryDB:
         raise BookkeepingError(f"AI-förslaget är ogiltigt: {error}")
 
     entry = JournalEntryDB(
+        user_id=invoice.user_id,
         invoice_id=invoice.id,
         status="draft",
         lines=[

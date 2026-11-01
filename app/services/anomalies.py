@@ -193,9 +193,8 @@ def find_anomalies(db: Session, user_id: int, today: date | None = None) -> list
 
     old_drafts = (
         db.query(JournalEntryDB)
-        .join(InvoiceDB, JournalEntryDB.invoice_id == InvoiceDB.id)
         .filter(
-            InvoiceDB.user_id == user_id,
+            JournalEntryDB.user_id == user_id,
             JournalEntryDB.status == "draft",
             JournalEntryDB.created_at < cutoff,
         )

@@ -187,11 +187,7 @@ def user_documents(db: Session, user_id: int):
 
 
 def user_journals(db: Session, user_id: int):
-    return (
-        db.query(JournalEntryDB)
-        .join(InvoiceDB, JournalEntryDB.invoice_id == InvoiceDB.id)
-        .filter(InvoiceDB.user_id == user_id)
-    )
+    return db.query(JournalEntryDB).filter(JournalEntryDB.user_id == user_id)
 
 
 def user_transactions(db: Session, user_id: int):
@@ -247,7 +243,10 @@ def journal_row(entry: JournalEntryDB) -> dict:
         "status": entry.status,
         "kind": entry.kind,
         "date": d.isoformat() if d else None,
-        "supplier": entry.invoice.supplier,
+        "series": entry.series,
+        "supplier": entry.counterparty,
+        "text": entry.text,
+        "imported": entry.source != "nexvio",
         "document_id": entry.invoice_id,
         "total": round(sum(line.debit for line in entry.lines), 2),
     }
@@ -289,7 +288,7 @@ def run_read_tool(db: Session, user: UserDB, name: str, args: dict):
             if not in_range(entry_date(entry), args["date_from"], args["date_to"]):
                 continue
 
-            if not contains(entry.invoice.supplier, args.get("supplier")):
+            if not contains(entry.counterparty, args.get("supplier")):
                 continue
 
             matched = False
@@ -325,7 +324,7 @@ def run_read_tool(db: Session, user: UserDB, name: str, args: dict):
             for entry in user_journals(db, user.id).order_by(JournalEntryDB.created_at.desc())
             if (not args.get("status") or entry.status == args["status"])
             and (not args.get("kind") or entry.kind == args["kind"])
-            and contains(entry.invoice.supplier, args.get("supplier"))
+            and contains(entry.counterparty, args.get("supplier"))
             and in_range(entry_date(entry), args.get("date_from"), args.get("date_to"))
         ]
 
@@ -349,10 +348,11 @@ def run_read_tool(db: Session, user: UserDB, name: str, args: dict):
                 }
                 for line in entry.lines
             ],
-            "document": {
-                **document_row(entry.invoice),
-                "summary": entry.invoice.ai_summary,
-            },
+            "document": (
+                {**document_row(entry.invoice), "summary": entry.invoice.ai_summary}
+                if entry.invoice
+                else None
+            ),
         }
 
     if name == "list_transactions":
@@ -452,7 +452,7 @@ def plan_action(db: Session, user: UserDB, name: str, args: dict) -> dict:
         return {
             "summary": f"Bokför {len(entries)} verifikationer: "
             + ", ".join(
-                f"{e.invoice.supplier} ({'betalning' if e.kind == 'payment' else 'inköp'})"
+                f"{e.counterparty} ({'betalning' if e.kind == 'payment' else 'inköp'})"
                 for e in entries
             ),
             "arguments": {"journal_ids": [e.id for e in entries]},

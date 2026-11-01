@@ -20,6 +20,7 @@ from app.routers import assistant
 from app.routers import company
 from app.routers import customers
 from app.routers import sales_invoices
+from app.routers import imports
 
 # --------- LOAD ENV ---------
 load_dotenv()
@@ -71,3 +72,5 @@ app.include_router(company.router)
 app.include_router(customers.router)
 
 app.include_router(sales_invoices.router)
+
+app.include_router(imports.router)

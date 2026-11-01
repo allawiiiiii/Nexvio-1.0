@@ -131,8 +131,7 @@ def get_dashboard(
 
     journals = (
         db.query(func.count(JournalEntryDB.id))
-        .join(InvoiceDB, JournalEntryDB.invoice_id == InvoiceDB.id)
-        .filter(InvoiceDB.user_id == current_user.id)
+        .filter(JournalEntryDB.user_id == current_user.id)
     )
 
     journal_entries_total = journals.scalar() or 0

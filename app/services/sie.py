@@ -54,12 +54,11 @@ def build_sie(db: Session, user: UserDB, year: int) -> tuple[bytes, int]:
 
     entries = (
         db.query(JournalEntryDB)
-        .join(InvoiceDB, JournalEntryDB.invoice_id == InvoiceDB.id)
         .filter(
-            InvoiceDB.user_id == user.id,
+            JournalEntryDB.user_id == user.id,
             JournalEntryDB.status == "approved",
         )
-        .order_by(JournalEntryDB.verification_number)
+        .order_by(JournalEntryDB.series, JournalEntryDB.verification_number)
         .all()
     )
 
@@ -87,21 +86,25 @@ def build_sie(db: Session, user: UserDB, year: int) -> tuple[bytes, int]:
         rows.append(f"#KONTO {account} {quote(name)}")
 
     for entry, d in dated:
-        if entry.kind == "payment":
-            kind = "Betalning"
-        elif entry.invoice.doc_type == "receipt":
-            kind = "Kvitto"
-        elif entry.invoice.doc_type == "sales_invoice":
-            kind = "Kundfaktura"
+        if entry.invoice is None:
+            text = entry.text or ""
         else:
-            kind = "Leverantörsfaktura"
-        text = f"{kind} {entry.invoice.supplier}"
+            if entry.kind == "payment":
+                kind = "Betalning"
+            elif entry.invoice.doc_type == "receipt":
+                kind = "Kvitto"
+            elif entry.invoice.doc_type == "sales_invoice":
+                kind = "Kundfaktura"
+            else:
+                kind = "Leverantörsfaktura"
 
-        if entry.invoice.invoice_number:
-            text += f" {entry.invoice.invoice_number}"
+            text = f"{kind} {entry.invoice.supplier}"
+
+            if entry.invoice.invoice_number:
+                text += f" {entry.invoice.invoice_number}"
 
         rows.append("")
-        rows.append(f"#VER A {entry.verification_number} {d:%Y%m%d} {quote(text)}")
+        rows.append(f"#VER {entry.series} {entry.verification_number} {d:%Y%m%d} {quote(text)}")
         rows.append("{")
 
         for line in entry.lines:

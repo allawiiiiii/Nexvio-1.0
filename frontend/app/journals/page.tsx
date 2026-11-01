@@ -11,11 +11,12 @@ import { apiFetch } from "@/lib/api";
 
 export default function JournalsPage() {
   const [journals, setJournals] = useState<JournalListItem[]>([]);
+  const [year, setYear] = useState(new Date().getFullYear());
 
   useEffect(() => {
     async function loadJournals() {
       try {
-        const res = await apiFetch("/journals/");
+        const res = await apiFetch(`/journals/?year=${year}`);
 
         if (!res) {
           return;
@@ -32,7 +33,7 @@ export default function JournalsPage() {
     }
 
     loadJournals();
-  }, []);
+  }, [year]);
 
   return (
     <div className="flex min-h-screen bg-[#FAF8F4]">
@@ -58,7 +59,7 @@ export default function JournalsPage() {
           <SieExportButton />
         </div>
 
-        <JournalTable journals={journals} />
+        <JournalTable journals={journals} year={year} onYearChange={setYear} />
       </main>
     </div>
   );

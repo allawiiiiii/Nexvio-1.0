@@ -16,11 +16,11 @@ type VatReport = {
   net_vat: number;
   entries: {
     journal_id: number;
-    invoice_id: number;
+    invoice_id: number | null;
     verification_number: number | null;
     date: string;
     supplier: string;
-    doc_type: string;
+    doc_type: string | null;
     vat: number;
   }[];
   drafts_in_period: number;
@@ -292,12 +292,16 @@ export default function VatPage() {
                         </td>
                         <td className="px-6 py-4 text-[#6B665F]">{entry.date}</td>
                         <td className="px-6 py-4">
-                          <Link
-                            href={documentHref(entry.doc_type, entry.invoice_id)}
-                            className="font-medium text-[#201C18] underline-offset-4 hover:underline"
-                          >
-                            {entry.supplier}
-                          </Link>
+                          {entry.invoice_id !== null ? (
+                            <Link
+                              href={documentHref(entry.doc_type ?? undefined, entry.invoice_id)}
+                              className="font-medium text-[#201C18] underline-offset-4 hover:underline"
+                            >
+                              {entry.supplier}
+                            </Link>
+                          ) : (
+                            <span className="text-[#201C18]">{entry.supplier}</span>
+                          )}
                         </td>
                         <td className="px-6 py-4 text-right font-medium text-[#201C18]">
                           {formatKr(entry.vat)}

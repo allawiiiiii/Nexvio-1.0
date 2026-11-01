@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import Link from "next/link";
 
 import Header from "@/components/layout/Header";
 import Sidebar from "@/components/layout/Sidebar";
@@ -143,6 +144,13 @@ export default function SettingsPage() {
           <p className="mt-2 text-[#6B665F]">
             Företagsuppgifterna visas på dina kundfakturor och i SIE-exporten.
           </p>
+
+          <Link
+            href="/import"
+            className="mt-4 inline-block text-sm font-medium text-[#201C18] underline underline-offset-4"
+          >
+            Byter du från Fortnox eller ett annat program? Flytta din bokföring hit →
+          </Link>
         </div>
 
         {missing.length > 0 && (

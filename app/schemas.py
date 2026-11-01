@@ -59,11 +59,16 @@ class JournalLineResponse(BaseModel):
 class JournalEntryResponse(BaseModel):
     id: int
 
-    invoice_id: int
+    invoice_id: int | None
     status: str
 
     kind: str
     transaction_id: int | None
+
+    series: str
+    entry_date: str | None
+    text: str | None
+    source: str
 
     verification_number: int | None
     created_at: datetime | None
@@ -78,20 +83,24 @@ class JournalEntryResponse(BaseModel):
 class JournalEntryListItem(BaseModel):
     id: int
 
-    invoice_id: int
+    invoice_id: int | None
     status: str
 
     kind: str
     transaction_id: int | None
 
+    series: str
     verification_number: int | None
     created_at: datetime | None
     approved_at: datetime | None
 
+    date: str | None
     supplier: str
+    text: str | None
+    source: str
     invoice_number: str | None
     invoice_date: str | None
-    doc_type: str
+    doc_type: str | None
 
     total: float
 
@@ -120,11 +129,11 @@ class VatBox(BaseModel):
 
 class VatReportEntry(BaseModel):
     journal_id: int
-    invoice_id: int
+    invoice_id: int | None
     verification_number: int | None
     date: str
     supplier: str
-    doc_type: str
+    doc_type: str | None
     vat: float
 
 

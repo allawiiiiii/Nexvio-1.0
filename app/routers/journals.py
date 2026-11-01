@@ -17,6 +17,7 @@ from app.services.bookkeeping import (
     validate_lines,
 )
 from app.services.matching import unlink
+from app.services.vat import entry_date
 
 router = APIRouter(
     prefix="/journals",
@@ -27,10 +28,9 @@ router = APIRouter(
 def get_user_journal(db: Session, journal_id: int, user_id: int) -> JournalEntryDB:
     entry = (
         db.query(JournalEntryDB)
-        .join(InvoiceDB, JournalEntryDB.invoice_id == InvoiceDB.id)
         .filter(
             JournalEntryDB.id == journal_id,
-            InvoiceDB.user_id == user_id,
+            JournalEntryDB.user_id == user_id,
         )
         .first()
     )
@@ -51,35 +51,53 @@ def require_draft(entry: JournalEntryDB):
 
 @router.get("/", response_model=List[JournalEntryListItem])
 async def read_journals(
+    year: int | None = None,
     db: Session = Depends(get_db),
     current_user: UserDB = Depends(get_current_user),
 ):
     entries = (
         db.query(JournalEntryDB)
-        .join(InvoiceDB, JournalEntryDB.invoice_id == InvoiceDB.id)
-        .filter(InvoiceDB.user_id == current_user.id)
-        .order_by(JournalEntryDB.created_at.desc())
+        .filter(JournalEntryDB.user_id == current_user.id)
         .all()
     )
 
-    return [
-        JournalEntryListItem(
-            id=entry.id,
-            invoice_id=entry.invoice_id,
-            status=entry.status,
-            kind=entry.kind,
-            transaction_id=entry.transaction_id,
-            verification_number=entry.verification_number,
-            created_at=entry.created_at,
-            approved_at=entry.approved_at,
-            supplier=entry.invoice.supplier,
-            invoice_number=entry.invoice.invoice_number,
-            invoice_date=entry.invoice.invoice_date,
-            doc_type=entry.invoice.doc_type,
-            total=sum(line.debit for line in entry.lines),
+    items = []
+
+    for entry in entries:
+        d = entry_date(entry)
+
+        # Utkast utan datum visas alltid, så att de inte glöms bort
+        if year is not None and d is not None and d.year != year:
+            continue
+
+        items.append(
+            JournalEntryListItem(
+                id=entry.id,
+                invoice_id=entry.invoice_id,
+                status=entry.status,
+                kind=entry.kind,
+                transaction_id=entry.transaction_id,
+                series=entry.series,
+                verification_number=entry.verification_number,
+                created_at=entry.created_at,
+                approved_at=entry.approved_at,
+                date=d.isoformat() if d else None,
+                supplier=entry.counterparty,
+                text=entry.text,
+                source=entry.source,
+                invoice_number=entry.invoice.invoice_number if entry.invoice else None,
+                invoice_date=entry.invoice.invoice_date if entry.invoice else None,
+                doc_type=entry.doc_type,
+                total=round(sum(line.debit for line in entry.lines), 2),
+            )
         )
-        for entry in entries
-    ]
+
+    # Utkast överst, sedan nyast först
+    return sorted(
+        items,
+        key=lambda i: (i.status == "draft", i.date or "", i.series, i.verification_number or 0),
+        reverse=True,
+    )
 
 
 @router.get("/{journal_id}", response_model=JournalEntryResponse)

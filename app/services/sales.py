@@ -148,6 +148,7 @@ def book_sales_invoice(db: Session, invoice: InvoiceDB, company: CompanyDB, user
         lines[1].credit = round(lines[1].credit + difference, 2)
 
     entry = JournalEntryDB(
+        user_id=invoice.user_id,
         invoice_id=invoice.id,
         kind="sale",
         status="draft",

@@ -240,9 +240,16 @@ class JournalEntryDB(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
 
-    invoice_id: Mapped[int] = mapped_column(
-        ForeignKey("invoices.id"),
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id"),
         nullable=False,
+        index=True,
+    )
+
+    # Underlaget verifikationen hör till. Saknas för importerad bokföring.
+    invoice_id: Mapped[int | None] = mapped_column(
+        ForeignKey("invoices.id"),
+        nullable=True,
     )
 
     status: Mapped[str] = mapped_column(
@@ -250,11 +257,25 @@ class JournalEntryDB(Base):
         default="draft",
     )
 
-    # "purchase" (leverantörsfaktura) eller "payment" (betalning från banken)
+    # "purchase", "payment", "sale" eller "imported"
     kind: Mapped[str] = mapped_column(
         String,
         default="purchase",
     )
+
+    # Bokföringsdatum och verifikationstext. Sätts alltid för importerade
+    # verifikationer; för Nexvios egna härleds de annars från underlaget.
+    entry_date: Mapped[str | None] = mapped_column(String, nullable=True)
+
+    text: Mapped[str | None] = mapped_column(String, nullable=True)
+
+    series: Mapped[str] = mapped_column(String, default="A")
+
+    # "nexvio" eller varifrån verifikationen importerades ("sie", "fortnox")
+    source: Mapped[str] = mapped_column(String, default="nexvio")
+
+    # Identitet i källsystemet, så att samma import inte läses in två gånger
+    external_id: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
 
     transaction_id: Mapped[int | None] = mapped_column(
         ForeignKey("transactions.id"),
@@ -277,7 +298,7 @@ class JournalEntryDB(Base):
         nullable=True,
     )
 
-    invoice: Mapped["InvoiceDB"] = relationship(
+    invoice: Mapped["InvoiceDB | None"] = relationship(
         back_populates="journal_entries",
     )
 
@@ -285,6 +306,60 @@ class JournalEntryDB(Base):
         back_populates="entry",
         cascade="all, delete-orphan",
     )
+
+    @property
+    def counterparty(self) -> str:
+        """Leverantör eller kund, eller verifikationstexten om underlag saknas."""
+        if self.invoice is not None:
+            return self.invoice.supplier
+
+        return self.text or ""
+
+    @property
+    def doc_type(self) -> str | None:
+        return self.invoice.doc_type if self.invoice is not None else None
+
+
+class AccountDB(Base):
+    """Kontoplan per användare, t.ex. inläst från en SIE-fil."""
+
+    __tablename__ = "accounts"
+    __table_args__ = (
+        UniqueConstraint("user_id", "number", name="uq_accounts_user_number"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
+
+    number: Mapped[str] = mapped_column(String, nullable=False)
+
+    name: Mapped[str] = mapped_column(String, nullable=False)
+
+
+class OpeningBalanceDB(Base):
+    """Ingående balans per konto och räkenskapsår."""
+
+    __tablename__ = "opening_balances"
+    __table_args__ = (
+        UniqueConstraint(
+            "user_id", "year_start", "account", name="uq_opening_balances_user_year_account"
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
+
+    # Räkenskapsårets första dag, YYYY-MM-DD
+    year_start: Mapped[str] = mapped_column(String, nullable=False)
+
+    year_end: Mapped[str] = mapped_column(String, nullable=False)
+
+    account: Mapped[str] = mapped_column(String, nullable=False)
+
+    # Debet positivt, kredit negativt (som i SIE)
+    amount: Mapped[float] = mapped_column(Float, nullable=False)
 
 
 class JournalLineDB(Base):
