@@ -1,0 +1,106 @@
+from datetime import date
+
+from sqlalchemy.orm import Session
+
+from app.models import InvoiceDB, JournalEntryDB, UserDB
+from app.services.vat import entry_date
+
+# Namn på de BAS-konton Nexvio oftast använder. Övriga konton får ett
+# generiskt namn; mottagande program använder ändå sin egen kontoplan.
+BAS_ACCOUNT_NAMES = {
+    "1510": "Kundfordringar",
+    "1930": "Företagskonto",
+    "2440": "Leverantörsskulder",
+    "2611": "Utgående moms 25 %",
+    "2621": "Utgående moms 12 %",
+    "2631": "Utgående moms 6 %",
+    "2641": "Debiterad ingående moms",
+    "2650": "Redovisningskonto för moms",
+    "3001": "Försäljning inom Sverige, 25 % moms",
+    "4010": "Inköp av material och varor",
+    "5010": "Lokalhyra",
+    "5410": "Förbrukningsinventarier",
+    "5460": "Förbrukningsmaterial",
+    "5800": "Resekostnader",
+    "6110": "Kontorsmateriel",
+    "6212": "Mobiltelefon",
+    "6230": "Datakommunikation",
+    "6540": "IT-tjänster",
+    "6570": "Bankkostnader",
+}
+
+
+def quote(text: str) -> str:
+    """SIE-strängar omges av citattecken; citattecken i texten escapas."""
+    cleaned = text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", " ")
+    return f'"{cleaned}"'
+
+
+def amount(value: float) -> str:
+    return f"{value:.2f}"
+
+
+def build_sie(db: Session, user: UserDB, year: int) -> tuple[bytes, int]:
+    """
+    Bygger en SIE 4I-fil (verifikationer för import) med alla bokförda
+    verifikationer under kalenderåret. Returnerar filinnehållet i PC8
+    (CP437) och antalet verifikationer.
+    """
+    start = date(year, 1, 1)
+    end = date(year, 12, 31)
+
+    entries = (
+        db.query(JournalEntryDB)
+        .join(InvoiceDB, JournalEntryDB.invoice_id == InvoiceDB.id)
+        .filter(
+            InvoiceDB.user_id == user.id,
+            JournalEntryDB.status == "approved",
+        )
+        .order_by(JournalEntryDB.verification_number)
+        .all()
+    )
+
+    dated = [
+        (entry, d)
+        for entry in entries
+        if (d := entry_date(entry)) is not None and start <= d <= end
+    ]
+
+    accounts = sorted({line.account for entry, _ in dated for line in entry.lines})
+
+    rows = [
+        "#FLAGGA 0",
+        '#PROGRAM "Nexvio" 1.0',
+        "#FORMAT PC8",
+        f"#GEN {date.today():%Y%m%d}",
+        "#SIETYP 4",
+        f"#FNAMN {quote(user.name)}",
+        f"#RAR 0 {start:%Y%m%d} {end:%Y%m%d}",
+        "#KPTYP BAS2014",
+    ]
+
+    for account in accounts:
+        name = BAS_ACCOUNT_NAMES.get(account, f"Konto {account}")
+        rows.append(f"#KONTO {account} {quote(name)}")
+
+    for entry, d in dated:
+        kind = "Betalning" if entry.kind == "payment" else "Leverantörsfaktura"
+        text = f"{kind} {entry.invoice.supplier}"
+
+        if entry.invoice.invoice_number:
+            text += f" {entry.invoice.invoice_number}"
+
+        rows.append("")
+        rows.append(f"#VER A {entry.verification_number} {d:%Y%m%d} {quote(text)}")
+        rows.append("{")
+
+        for line in entry.lines:
+            # Debet är positivt och kredit negativt i SIE
+            value = line.debit - line.credit
+            rows.append(f"   #TRANS {line.account} {{}} {amount(value)}")
+
+        rows.append("}")
+
+    content = "\r\n".join(rows) + "\r\n"
+
+    return content.encode("cp437", errors="replace"), len(dated)
