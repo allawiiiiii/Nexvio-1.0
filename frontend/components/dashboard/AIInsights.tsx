@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { Sparkles, AlertCircle, CheckCircle2, Info } from "lucide-react";
+import { Sparkles, AlertCircle, ArrowRight, CheckCircle2, Info } from "lucide-react";
 
-import { type Dashboard, formatKr } from "./types";
+import { type Anomaly, type Dashboard, formatKr } from "./types";
 
 type Insight = {
   tone: "warning" | "good" | "info";
@@ -10,8 +10,14 @@ type Insight = {
   href?: string;
 };
 
-function buildInsights(dashboard: Dashboard): Insight[] {
-  const insights: Insight[] = [];
+function buildInsights(dashboard: Dashboard, anomalies: Anomaly[]): Insight[] {
+  // Avvikelser är viktigast och visas först
+  const insights: Insight[] = anomalies.map((anomaly) => ({
+    tone: anomaly.severity === "warning" ? "warning" : "info",
+    title: anomaly.title,
+    description: anomaly.description,
+    href: anomaly.href,
+  }));
 
   if (dashboard.invoices_total > 0 && dashboard.statements_total === 0) {
     insights.push({
@@ -71,8 +77,14 @@ const icons = {
   info: <Info className="mt-1 shrink-0 text-[#6B665F]" size={18} />,
 };
 
-export default function AIInsights({ dashboard }: { dashboard: Dashboard | null }) {
-  const insights = dashboard ? buildInsights(dashboard) : [];
+export default function AIInsights({
+  dashboard,
+  anomalies,
+}: {
+  dashboard: Dashboard | null;
+  anomalies: Anomaly[];
+}) {
+  const insights = dashboard ? buildInsights(dashboard, anomalies) : [];
 
   return (
     <div className="rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm">
@@ -94,7 +106,7 @@ export default function AIInsights({ dashboard }: { dashboard: Dashboard | null 
       </div>
 
       <div className="space-y-4">
-        {insights.map((insight) => {
+        {insights.map((insight, index) => {
           const content = (
             <>
               {icons[insight.tone]}
@@ -107,19 +119,27 @@ export default function AIInsights({ dashboard }: { dashboard: Dashboard | null 
 
           return insight.href ? (
             <Link
-              key={insight.title}
+              key={index}
               href={insight.href}
               className="flex gap-3 rounded-2xl bg-[#FCFBF8] p-4 transition hover:bg-[#F4F1EB]"
             >
               {content}
             </Link>
           ) : (
-            <div key={insight.title} className="flex gap-3 rounded-2xl bg-[#FCFBF8] p-4">
+            <div key={index} className="flex gap-3 rounded-2xl bg-[#FCFBF8] p-4">
               {content}
             </div>
           );
         })}
       </div>
+
+      <Link
+        href="/assistant"
+        className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-[#201C18] hover:underline"
+      >
+        Fråga assistenten
+        <ArrowRight size={16} />
+      </Link>
     </div>
   );
 }

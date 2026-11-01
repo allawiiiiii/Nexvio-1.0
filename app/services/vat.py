@@ -29,6 +29,10 @@ def entry_date(entry: JournalEntryDB) -> date | None:
         if transaction is not None:
             value = transaction.date
 
+    return parse_date_or_none(value)
+
+
+def parse_date_or_none(value: str | None) -> date | None:
     if not value:
         return None
 

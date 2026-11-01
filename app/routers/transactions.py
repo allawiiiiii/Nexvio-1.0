@@ -5,7 +5,7 @@ from app.database import get_db
 from app.models import InvoiceDB, JournalEntryDB, TransactionDB, StatementDB, UserDB
 from app.core.security import get_current_user
 from app.schemas import ManualMatchRequest, TransactionResponse
-from app.services.matching import amounts_match, link, match_transactions, unlink
+from app.services.matching import link, manual_match_error, match_transactions, unlink
 
 router = APIRouter(
     prefix="/transactions",
@@ -66,12 +66,6 @@ def match_transaction(
 ):
     transaction = get_user_transaction(db, transaction_id, current_user.id)
 
-    if transaction.status != "unmatched":
-        raise HTTPException(
-            status_code=400,
-            detail="Transaktionen är redan matchad.",
-        )
-
     invoice = (
         db.query(InvoiceDB)
         .filter(
@@ -84,29 +78,10 @@ def match_transaction(
     if invoice is None:
         raise HTTPException(status_code=404, detail="Invoice not found")
 
-    if invoice.doc_type == "receipt":
-        if invoice.transactions:
-            raise HTTPException(
-                status_code=400,
-                detail="Kvittot är redan kopplat till en transaktion.",
-            )
-    elif invoice.paid:
-        raise HTTPException(
-            status_code=400,
-            detail="Fakturan är redan betald.",
-        )
+    error = manual_match_error(invoice, transaction)
 
-    if transaction.amount >= 0:
-        raise HTTPException(
-            status_code=400,
-            detail="Endast utbetalningar kan matchas mot fakturor och kvitton.",
-        )
-
-    if not amounts_match(invoice, transaction):
-        raise HTTPException(
-            status_code=400,
-            detail="Beloppet stämmer inte med fakturans totalbelopp.",
-        )
+    if error:
+        raise HTTPException(status_code=400, detail=error)
 
     link(db, invoice, transaction)
 

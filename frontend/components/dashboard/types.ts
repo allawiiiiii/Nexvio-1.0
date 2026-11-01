@@ -24,6 +24,14 @@ export type Dashboard = {
   vat_quarter_net: number;
 };
 
+export type Anomaly = {
+  type: string;
+  severity: "warning" | "info";
+  title: string;
+  description: string;
+  href: string;
+};
+
 export function formatKr(value: number) {
   return `${value.toLocaleString("sv-SE", {
     minimumFractionDigits: 0,

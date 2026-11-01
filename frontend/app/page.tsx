@@ -9,7 +9,7 @@ import InvoiceTable from "@/components/invoices/InvoiceTable";
 import Hero from "@/components/dashboard/Hero";
 import AIInsights from "@/components/dashboard/AIInsights";
 import TodoCard from "@/components/dashboard/TodoCard";
-import type { Dashboard } from "@/components/dashboard/types";
+import type { Anomaly, Dashboard } from "@/components/dashboard/types";
 import { apiFetch } from "@/lib/api";
 
 type Invoice = {
@@ -30,6 +30,7 @@ function greetingFor(hour: number) {
 export default function Home() {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
+  const [anomalies, setAnomalies] = useState<Anomaly[]>([]);
   const [greeting, setGreeting] = useState("Hej.");
 
   useEffect(() => {
@@ -38,12 +39,13 @@ export default function Home() {
 
     async function loadOverview() {
       try {
-        const [invoicesRes, dashboardRes] = await Promise.all([
+        const [invoicesRes, dashboardRes, anomaliesRes] = await Promise.all([
           apiFetch("/invoices/"),
           apiFetch("/dashboard/"),
+          apiFetch("/assistant/anomalies"),
         ]);
 
-        if (!invoicesRes || !dashboardRes) {
+        if (!invoicesRes || !dashboardRes || !anomaliesRes) {
           return;
         }
 
@@ -53,6 +55,10 @@ export default function Home() {
 
         setInvoices(await invoicesRes.json());
         setDashboard(await dashboardRes.json());
+
+        if (anomaliesRes.ok) {
+          setAnomalies(await anomaliesRes.json());
+        }
       } catch (error) {
         console.error("Overview fetch failed:", error);
       }
@@ -94,7 +100,7 @@ export default function Home() {
             <InvoiceTable invoices={invoices} />
           </div>
 
-          <AIInsights dashboard={dashboard} />
+          <AIInsights dashboard={dashboard} anomalies={anomalies} />
         </div>
       </main>
     </div>

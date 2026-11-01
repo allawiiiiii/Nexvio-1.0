@@ -1,7 +1,9 @@
+from datetime import datetime
+
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from app.models import InvoiceDB, JournalEntryDB
+from app.models import InvoiceDB, JournalEntryDB, JournalLineDB
 
 
 def validate_lines(lines: list[dict]) -> str | None:
@@ -42,3 +44,83 @@ def next_verification_number(db: Session, user_id: int) -> int:
     )
 
     return (current or 0) + 1
+
+
+class BookkeepingError(Exception):
+    """Ett regelbrott som ska visas för användaren."""
+
+
+def create_purchase_journal(db: Session, invoice: InvoiceDB) -> JournalEntryDB:
+    """
+    Skapar ett AI-genererat bokföringsförslag för en godkänd faktura eller
+    ett godkänt kvitto. Finns redan ett förslag returneras det.
+    """
+    # Importeras här så att modulen kan användas utan OpenAI-klienten
+    from app.services.ai import suggest_journal_entry
+
+    if invoice.status != "approved":
+        raise BookkeepingError("Underlaget måste godkännas först.")
+
+    existing = (
+        db.query(JournalEntryDB)
+        .filter(
+            JournalEntryDB.invoice_id == invoice.id,
+            JournalEntryDB.kind == "purchase",
+        )
+        .first()
+    )
+
+    if existing:
+        return existing
+
+    ai_result = suggest_journal_entry(invoice)
+
+    if "lines" not in ai_result:
+        raise BookkeepingError("AI:n returnerade inga verifikationsrader.")
+
+    error = validate_lines(ai_result["lines"])
+
+    if error:
+        raise BookkeepingError(f"AI-förslaget är ogiltigt: {error}")
+
+    entry = JournalEntryDB(
+        invoice_id=invoice.id,
+        status="draft",
+        lines=[
+            JournalLineDB(
+                account=str(line["account"]).strip(),
+                description=line.get("description"),
+                debit=line["debit"],
+                credit=line["credit"],
+            )
+            for line in ai_result["lines"]
+        ],
+    )
+
+    db.add(entry)
+    db.commit()
+    db.refresh(entry)
+
+    return entry
+
+
+def approve_journal_entry(db: Session, entry: JournalEntryDB, user_id: int) -> None:
+    """Bokför ett utkast och ger det nästa löpnummer."""
+    if entry.status != "draft":
+        raise BookkeepingError("Bokförda verifikationer kan inte ändras.")
+
+    error = validate_lines(
+        [
+            {"account": line.account, "debit": line.debit, "credit": line.credit}
+            for line in entry.lines
+        ]
+    )
+
+    if error:
+        raise BookkeepingError(error)
+
+    entry.status = "approved"
+    entry.approved_at = datetime.utcnow()
+    entry.verification_number = next_verification_number(db, user_id)
+
+    db.commit()

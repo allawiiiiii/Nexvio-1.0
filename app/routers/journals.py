@@ -1,4 +1,3 @@
-from datetime import datetime
 from typing import List
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -12,7 +11,11 @@ from app.schemas import (
     JournalEntryResponse,
     JournalLinesUpdate,
 )
-from app.services.bookkeeping import next_verification_number, validate_lines
+from app.services.bookkeeping import (
+    BookkeepingError,
+    approve_journal_entry,
+    validate_lines,
+)
 from app.services.matching import unlink
 
 router = APIRouter(
@@ -129,27 +132,12 @@ async def approve_journal(
     current_user: UserDB = Depends(get_current_user),
 ):
     entry = get_user_journal(db, journal_id, current_user.id)
-    require_draft(entry)
 
-    error = validate_lines(
-        [
-            {
-                "account": line.account,
-                "debit": line.debit,
-                "credit": line.credit,
-            }
-            for line in entry.lines
-        ]
-    )
+    try:
+        approve_journal_entry(db, entry, current_user.id)
+    except BookkeepingError as error:
+        raise HTTPException(status_code=400, detail=str(error))
 
-    if error:
-        raise HTTPException(status_code=400, detail=error)
-
-    entry.status = "approved"
-    entry.approved_at = datetime.utcnow()
-    entry.verification_number = next_verification_number(db, current_user.id)
-
-    db.commit()
     db.refresh(entry)
 
     return entry

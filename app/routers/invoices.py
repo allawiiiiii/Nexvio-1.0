@@ -14,12 +14,9 @@ from app.schemas import (
     InvoiceUpdate,
     JournalEntryResponse,
 )
-from app.services.ai import (
-    extract_invoice_data,
-    suggest_journal_entry,
-)
+from app.services.ai import extract_invoice_data
 from app.services.ocr import extract_text_from_pdf
-from app.services.bookkeeping import validate_lines
+from app.services.bookkeeping import BookkeepingError, create_purchase_journal
 from app.services.matching import unlink
 
 router = APIRouter(
@@ -242,59 +239,10 @@ async def create_journal(
             detail="Invoice not found",
         )
 
-    if invoice.status != "approved":
-        raise HTTPException(
-            status_code=400,
-            detail="Invoice must be approved first.",
-        )
-
-    existing = (
-        db.query(JournalEntryDB)
-        .filter(
-            JournalEntryDB.invoice_id == invoice.id,
-            JournalEntryDB.kind == "purchase",
-        )
-        .first()
-    )
-
-    if existing:
-        return existing
-
-    ai_result = suggest_journal_entry(invoice)
-
-    if "lines" not in ai_result:
-        raise HTTPException(
-            status_code=500,
-            detail="AI did not return any journal lines.",
-        )
-
-    error = validate_lines(ai_result["lines"])
-
-    if error:
-        raise HTTPException(
-            status_code=500,
-            detail=f"AI-förslaget är ogiltigt: {error}",
-        )
-
-    entry = JournalEntryDB(
-        invoice_id=invoice.id,
-        status="draft",
-        lines=[
-            JournalLineDB(
-                account=str(line["account"]).strip(),
-                description=line.get("description"),
-                debit=line["debit"],
-                credit=line["credit"],
-            )
-            for line in ai_result["lines"]
-        ],
-    )
-
-    db.add(entry)
-    db.commit()
-    db.refresh(entry)
-
-    return entry
+    try:
+        return create_purchase_journal(db, invoice)
+    except BookkeepingError as error:
+        raise HTTPException(status_code=400, detail=str(error))
 
 
 @router.get(

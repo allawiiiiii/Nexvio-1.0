@@ -67,6 +67,26 @@ def match_score(invoice: InvoiceDB, transaction: TransactionDB) -> float:
     return score
 
 
+def manual_match_error(invoice: InvoiceDB, transaction: TransactionDB) -> str | None:
+    """Returnerar ett felmeddelande om transaktionen inte får kopplas till underlaget."""
+    if transaction.status != "unmatched":
+        return "Transaktionen är redan matchad."
+
+    if invoice.doc_type == "receipt":
+        if invoice.transactions:
+            return "Kvittot är redan kopplat till en transaktion."
+    elif invoice.paid:
+        return "Fakturan är redan betald."
+
+    if transaction.amount >= 0:
+        return "Endast utbetalningar kan matchas mot fakturor och kvitton."
+
+    if not amounts_match(invoice, transaction):
+        return "Beloppet stämmer inte med fakturans totalbelopp."
+
+    return None
+
+
 def create_payment_journal(
     db: Session,
     invoice: InvoiceDB,

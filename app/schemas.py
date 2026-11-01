@@ -1,5 +1,5 @@
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
-from typing import Optional
+from typing import Literal, Optional
 from datetime import datetime
 
 
@@ -220,3 +220,33 @@ class UserResponse(BaseModel):
     name: str
     email: EmailStr
     is_active: bool
+
+
+class AssistantMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(max_length=8000)
+
+
+class AssistantChatRequest(BaseModel):
+    messages: list[AssistantMessage]
+
+
+class AssistantPendingAction(BaseModel):
+    id: str
+    tool: str
+    arguments: dict
+    summary: str
+
+
+class AssistantChatResponse(BaseModel):
+    reply: str
+    pending_actions: list[AssistantPendingAction]
+
+
+class AssistantActionRequest(BaseModel):
+    tool: str
+    arguments: dict
+
+
+class AssistantActionResponse(BaseModel):
+    message: str
