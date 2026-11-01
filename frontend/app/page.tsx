@@ -9,6 +9,7 @@ import InvoiceTable from "@/components/invoices/InvoiceTable";
 import Hero from "@/components/dashboard/Hero";
 import AIInsights from "@/components/dashboard/AIInsights";
 import TodoCard from "@/components/dashboard/TodoCard";
+import type { Dashboard } from "@/components/dashboard/types";
 import { apiFetch } from "@/lib/api";
 
 type Invoice = {
@@ -20,23 +21,21 @@ type Invoice = {
   status: string;
 };
 
-type Dashboard = {
-  invoices_total: number;
-  invoices_paid: number;
-  invoices_unpaid: number;
-
-  transactions_total: number;
-  transactions_matched: number;
-  transactions_unmatched: number;
-
-  journal_entries_total: number;
-};
+function greetingFor(hour: number) {
+  if (hour < 10) return "God morgon.";
+  if (hour < 18) return "God dag.";
+  return "God kväll.";
+}
 
 export default function Home() {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
+  const [greeting, setGreeting] = useState("Hej.");
 
   useEffect(() => {
+    // Sätts i klienten så att serverns och webbläsarens klocka inte krockar
+    setGreeting(greetingFor(new Date().getHours()));
+
     async function loadOverview() {
       try {
         const [invoicesRes, dashboardRes] = await Promise.all([
@@ -78,7 +77,7 @@ export default function Home() {
             className="text-5xl leading-tight text-[#201C18]"
             style={{ fontFamily: "var(--font-serif)" }}
           >
-            God morgon.
+            {greeting}
             <br />
             Här är din översikt.
           </h1>
@@ -86,16 +85,16 @@ export default function Home() {
 
         <Hero />
 
-        <TodoCard />
+        <TodoCard dashboard={dashboard} />
 
-        <StatsCards invoices={invoices} dashboard={dashboard} />
+        <StatsCards dashboard={dashboard} />
 
         <div className="grid grid-cols-1 gap-8 xl:grid-cols-3">
           <div className="xl:col-span-2">
             <InvoiceTable invoices={invoices} />
           </div>
 
-          <AIInsights />
+          <AIInsights dashboard={dashboard} />
         </div>
       </main>
     </div>

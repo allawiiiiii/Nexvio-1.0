@@ -1,0 +1,30 @@
+export type Dashboard = {
+  invoices_total: number;
+  invoices_paid: number;
+  invoices_unpaid: number;
+
+  transactions_total: number;
+  transactions_matched: number;
+  transactions_unmatched: number;
+
+  journal_entries_total: number;
+
+  invoices_review_required: number;
+  invoices_without_journal: number;
+  unpaid_amount: number;
+
+  journal_drafts: number;
+  transactions_unmatched_outgoing: number;
+  statements_total: number;
+
+  vat_quarter_start: string;
+  vat_quarter_end: string;
+  vat_quarter_net: number;
+};
+
+export function formatKr(value: number) {
+  return `${value.toLocaleString("sv-SE", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  })} kr`;
+}

@@ -1,9 +1,15 @@
-import { ArrowUpRight } from "lucide-react";
+"use client";
+
+import { useRouter } from "next/navigation";
+
+import UploadButton from "@/components/ui/UploadButton";
 
 export default function Hero() {
+  const router = useRouter();
+
   return (
     <section className="mb-10 rounded-3xl border border-[#EBE5DC] bg-white p-8 shadow-sm">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-6">
         <div>
           <p className="text-sm text-[#6B665F]">
             AI-driven ekonomiassistent
@@ -22,10 +28,12 @@ export default function Hero() {
           </p>
         </div>
 
-        <button className="flex items-center gap-2 rounded-2xl bg-[#201C18] px-6 py-3 text-white transition hover:bg-[#342d28]">
-          Ladda upp faktura
-          <ArrowUpRight size={18} />
-        </button>
+        <UploadButton<{ id: number }>
+          endpoint="/invoices/upload"
+          label="Ladda upp faktura"
+          busyLabel="Nexvio läser fakturan..."
+          onUploaded={(data) => router.push(`/invoices/${data.id}`)}
+        />
       </div>
     </section>
   );

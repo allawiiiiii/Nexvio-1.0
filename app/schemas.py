@@ -191,6 +191,18 @@ class DashboardResponse(BaseModel):
 
     journal_entries_total: int
 
+    invoices_review_required: int
+    invoices_without_journal: int
+    unpaid_amount: float
+
+    journal_drafts: int
+    transactions_unmatched_outgoing: int
+    statements_total: int
+
+    vat_quarter_start: str
+    vat_quarter_end: str
+    vat_quarter_net: float
+
 
 class UserCreate(BaseModel):
     name: str = Field(min_length=1, max_length=100)
