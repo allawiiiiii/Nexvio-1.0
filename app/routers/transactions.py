@@ -84,7 +84,13 @@ def match_transaction(
     if invoice is None:
         raise HTTPException(status_code=404, detail="Invoice not found")
 
-    if invoice.paid:
+    if invoice.doc_type == "receipt":
+        if invoice.transactions:
+            raise HTTPException(
+                status_code=400,
+                detail="Kvittot är redan kopplat till en transaktion.",
+            )
+    elif invoice.paid:
         raise HTTPException(
             status_code=400,
             detail="Fakturan är redan betald.",
@@ -93,7 +99,7 @@ def match_transaction(
     if transaction.amount >= 0:
         raise HTTPException(
             status_code=400,
-            detail="Endast utbetalningar kan matchas mot leverantörsfakturor.",
+            detail="Endast utbetalningar kan matchas mot fakturor och kvitton.",
         )
 
     if not amounts_match(invoice, transaction):

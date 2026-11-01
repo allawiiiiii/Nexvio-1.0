@@ -19,6 +19,7 @@ export type InvoiceOption = {
   invoice_number: string | null;
   total_amount: number;
   paid: boolean;
+  doc_type: "invoice" | "receipt";
 };
 
 type Props = {
@@ -47,12 +48,19 @@ export default function TransactionTable({
 
   const invoiceById = new Map(invoices.map((invoice) => [invoice.id, invoice]));
 
-  // Obetalda fakturor med samma belopp som utbetalningen
+  // Kvitton som redan har en banktransaktion kopplad
+  const linkedIds = new Set(
+    transactions
+      .map((transaction) => transaction.matched_invoice_id)
+      .filter((id): id is number => id !== null),
+  );
+
+  // Obetalda fakturor och okopplade kvitton med samma belopp som utbetalningen
   const candidatesFor = (transaction: Transaction) =>
     transaction.amount < 0
       ? invoices.filter(
           (invoice) =>
-            !invoice.paid &&
+            (invoice.doc_type === "receipt" ? !linkedIds.has(invoice.id) : !invoice.paid) &&
             Math.abs(Math.abs(transaction.amount) - invoice.total_amount) <= 0.01,
         )
       : [];
@@ -159,11 +167,12 @@ export default function TransactionTable({
                       className="rounded-xl border border-[#EBE5DC] bg-white px-3 py-2 text-sm text-[#201C18] outline-none focus:border-[#201C18]"
                     >
                       <option value="" disabled>
-                        Matcha mot faktura…
+                        Matcha mot faktura eller kvitto…
                       </option>
 
                       {candidates.map((invoice) => (
                         <option key={invoice.id} value={invoice.id}>
+                          {invoice.doc_type === "receipt" ? "Kvitto: " : ""}
                           {invoice.supplier}
                           {invoice.invoice_number ? ` #${invoice.invoice_number}` : ""}
                         </option>

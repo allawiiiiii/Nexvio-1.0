@@ -22,6 +22,7 @@ type Invoice = {
   ai_summary: string | null;
   paid: boolean;
   paid_date: string | null;
+  doc_type: "invoice" | "receipt";
 };
 
 export default function InvoicePage() {
@@ -73,7 +74,7 @@ export default function InvoicePage() {
   if (loading) {
     return (
       <main className="min-h-screen bg-[#FAF8F4] flex items-center justify-center">
-        <p className="text-[#6B665F]">Laddar faktura...</p>
+        <p className="text-[#6B665F]">Laddar...</p>
       </main>
     );
   }
@@ -86,11 +87,11 @@ export default function InvoicePage() {
             className="text-3xl text-[#201C18]"
             style={{ fontFamily: "var(--font-serif)" }}
           >
-            Fakturan kunde inte hittas
+            Underlaget kunde inte hittas
           </h1>
 
           <p className="mt-3 text-[#6B665F]">
-            Kontrollera att fakturan finns kvar.
+            Kontrollera att fakturan eller kvittot finns kvar.
           </p>
         </div>
       </main>
@@ -105,6 +106,7 @@ export default function InvoicePage() {
           status={invoice.status}
           paid={invoice.paid}
           paidDate={invoice.paid_date}
+          docType={invoice.doc_type}
         />
 
         <div className="mt-8 grid gap-6 xl:grid-cols-[2fr_1fr]">
@@ -118,6 +120,7 @@ export default function InvoicePage() {
             <InvoiceActions
               id={invoice.id}
               status={invoice.status}
+              docType={invoice.doc_type}
               hasJournal={journal !== null}
               onJournalCreated={setJournal}
             />

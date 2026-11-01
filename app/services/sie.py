@@ -84,7 +84,12 @@ def build_sie(db: Session, user: UserDB, year: int) -> tuple[bytes, int]:
         rows.append(f"#KONTO {account} {quote(name)}")
 
     for entry, d in dated:
-        kind = "Betalning" if entry.kind == "payment" else "Leverantörsfaktura"
+        if entry.kind == "payment":
+            kind = "Betalning"
+        elif entry.invoice.doc_type == "receipt":
+            kind = "Kvitto"
+        else:
+            kind = "Leverantörsfaktura"
         text = f"{kind} {entry.invoice.supplier}"
 
         if entry.invoice.invoice_number:

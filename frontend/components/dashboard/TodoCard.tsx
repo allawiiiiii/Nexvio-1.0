@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, CheckCircle2, Clock3, Link2 } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, Clock3, Link2, Receipt } from "lucide-react";
 
 import type { Dashboard } from "./types";
 
@@ -32,6 +32,18 @@ function buildTodos(dashboard: Dashboard): Todo[] {
       title: `Skapa bokföringsförslag för ${plural(dashboard.invoices_without_journal, "godkänd faktura", "godkända fakturor")}`,
       description: "Öppna fakturan och låt Nexvio föreslå konteringen.",
       href: "/invoices",
+    });
+  }
+
+  const receiptTodos =
+    dashboard.receipts_review_required + dashboard.receipts_without_journal;
+
+  if (receiptTodos > 0) {
+    todos.push({
+      icon: <Receipt className="text-amber-600" size={20} />,
+      title: `Hantera ${plural(receiptTodos, "kvitto", "kvitton")}`,
+      description: "Granska kvittot och skapa bokföringsförslag.",
+      href: "/receipts",
     });
   }
 

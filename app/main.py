@@ -15,6 +15,7 @@ from app.routers import auth
 from app.routers import journals
 from app.routers import vat
 from app.routers import sie
+from app.routers import receipts
 
 # --------- LOAD ENV ---------
 load_dotenv()
@@ -56,3 +57,5 @@ app.include_router(journals.router)
 app.include_router(vat.router)
 
 app.include_router(sie.router)
+
+app.include_router(receipts.router)

@@ -38,6 +38,13 @@ class InvoiceDB(Base):
         default="uploaded",
     )
 
+    # "invoice" (leverantörsfaktura, betalas senare) eller
+    # "receipt" (kvitto, redan betalt från företagskontot)
+    doc_type: Mapped[str] = mapped_column(
+        String,
+        default="invoice",
+    )
+
     supplier: Mapped[str] = mapped_column(
         String,
     )

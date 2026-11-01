@@ -24,21 +24,22 @@ export default function TransactionsPage() {
 
   const loadData = useCallback(async () => {
     try {
-      const [transactionsRes, invoicesRes] = await Promise.all([
+      const [transactionsRes, invoicesRes, receiptsRes] = await Promise.all([
         apiFetch("/transactions/"),
         apiFetch("/invoices/"),
+        apiFetch("/receipts/"),
       ]);
 
-      if (!transactionsRes || !invoicesRes) {
+      if (!transactionsRes || !invoicesRes || !receiptsRes) {
         return;
       }
 
-      if (!transactionsRes.ok || !invoicesRes.ok) {
+      if (!transactionsRes.ok || !invoicesRes.ok || !receiptsRes.ok) {
         throw new Error("Failed to fetch transactions");
       }
 
       setTransactions(await transactionsRes.json());
-      setInvoices(await invoicesRes.json());
+      setInvoices([...(await invoicesRes.json()), ...(await receiptsRes.json())]);
     } catch (error) {
       console.error("Transaction fetch failed:", error);
     }

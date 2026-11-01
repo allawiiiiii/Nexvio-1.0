@@ -8,6 +8,7 @@ class InvoiceResponse(BaseModel):
     id: int
     filename: str | None
     status: str
+    doc_type: str
 
     supplier: str
     invoice_number: str | None
@@ -193,6 +194,8 @@ class DashboardResponse(BaseModel):
 
     invoices_review_required: int
     invoices_without_journal: int
+    receipts_review_required: int
+    receipts_without_journal: int
     unpaid_amount: float
 
     journal_drafts: int

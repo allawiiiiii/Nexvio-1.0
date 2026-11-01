@@ -1,4 +1,5 @@
 from openai import OpenAI
+import base64
 import os
 import json
 
@@ -55,16 +56,24 @@ Invoice:
 
 
 def suggest_journal_entry(invoice):
+    if invoice.doc_type == "receipt":
+        document = "receipt for a purchase that is already paid from the company bank account"
+        credit_rule = "- Credit the full amount to 1930 (Företagskonto), not 2440."
+    else:
+        document = "supplier invoice"
+        credit_rule = "- Credit the full amount to 2440 (Leverantörsskulder)."
+
     response = client.responses.create(
         model="gpt-5.5",
         input=f"""
 You are a certified Swedish accountant.
 
-Create a Swedish BAS journal entry for this supplier invoice.
+Create a Swedish BAS journal entry for this {document}.
 
 Rules:
 - Use BAS account numbers.
 - Separate VAT.
+{credit_rule}
 - Debit and credit must balance exactly.
 - Return ONLY valid JSON.
 
@@ -113,6 +122,47 @@ VAT:
 Summary:
 {invoice.ai_summary}
 """,
+    )
+
+    return json.loads(response.output_text)
+
+
+def extract_receipt_data(raw_text: str | None, image: tuple[bytes, str] | None = None):
+    """
+    Läser ett kvitto, antingen som text (PDF med textlager) eller som bild
+    (foto eller skannad PDF). image är (bytes, mime-typ).
+    """
+    instructions = """
+You are an expert accounting assistant.
+
+Extract the following fields from this Swedish receipt.
+
+Return ONLY valid JSON with these fields:
+- supplier: string (the store or company that sold the goods)
+- invoice_number: string or null (receipt or transaction number)
+- invoice_date: YYYY-MM-DD
+- total_amount: number (total paid including VAT)
+- vat_amount: number (total VAT, 0 if none is shown)
+- ai_summary: string (maximum 2 short sentences: where, what and how much)
+
+Do not include currency symbols or spaces in numbers.
+"""
+
+    content = [{"type": "input_text", "text": instructions}]
+
+    if raw_text:
+        content.append({"type": "input_text", "text": f"Receipt:\n\n{raw_text}"})
+
+    if image is not None:
+        data, mime = image
+        encoded = base64.b64encode(data).decode("ascii")
+        content.append(
+            {"type": "input_image", "image_url": f"data:{mime};base64,{encoded}"}
+        )
+
+    response = client.responses.create(
+        model="gpt-5.5",
+        input=[{"role": "user", "content": content}],
     )
 
     return json.loads(response.output_text)

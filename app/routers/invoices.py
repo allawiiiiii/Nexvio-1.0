@@ -33,7 +33,14 @@ async def read_invoices(
     db: Session = Depends(get_db),
     current_user: UserDB = Depends(get_current_user),
 ):
-    return db.query(InvoiceDB).filter(InvoiceDB.user_id == current_user.id).all()
+    return (
+        db.query(InvoiceDB)
+        .filter(
+            InvoiceDB.user_id == current_user.id,
+            InvoiceDB.doc_type == "invoice",
+        )
+        .all()
+    )
 
 
 @router.get("/{invoice_id}", response_model=InvoiceDetailResponse)

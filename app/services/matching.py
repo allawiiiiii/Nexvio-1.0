@@ -1,6 +1,7 @@
 import re
 from datetime import date
 
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.models import (
@@ -101,11 +102,16 @@ def create_payment_journal(
 
 
 def link(db: Session, invoice: InvoiceDB, transaction: TransactionDB) -> None:
-    invoice.paid = True
-    invoice.paid_date = transaction.date
-
     transaction.status = "matched"
     transaction.matched_invoice_id = invoice.id
+
+    # Ett kvitto är redan bokfört mot 1930, så banktransaktionen
+    # kopplas bara till det som underlag. En faktura får en betalning.
+    if invoice.doc_type == "receipt":
+        return
+
+    invoice.paid = True
+    invoice.paid_date = transaction.date
 
     create_payment_journal(db, invoice, transaction)
 
@@ -129,7 +135,7 @@ def unlink(db: Session, transaction: TransactionDB) -> None:
 
     invoice = transaction.invoice
 
-    if invoice is not None:
+    if invoice is not None and invoice.doc_type != "receipt":
         invoice.paid = False
         invoice.paid_date = None
 
@@ -145,11 +151,19 @@ def match_transactions(db: Session, user_id: int) -> int:
 
     matches = 0
 
+    # Obetalda fakturor, och kvitton som inte redan har en banktransaktion
+    linked_ids = db.query(TransactionDB.matched_invoice_id).filter(
+        TransactionDB.matched_invoice_id.is_not(None)
+    )
+
     invoices = (
         db.query(InvoiceDB)
         .filter(
             InvoiceDB.user_id == user_id,
-            InvoiceDB.paid == False,
+            or_(
+                InvoiceDB.paid == False,
+                (InvoiceDB.doc_type == "receipt") & InvoiceDB.id.not_in(linked_ids),
+            ),
         )
         .order_by(InvoiceDB.invoice_date)
         .all()

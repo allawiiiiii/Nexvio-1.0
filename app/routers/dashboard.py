@@ -34,7 +34,13 @@ def get_dashboard(
     current_user: UserDB = Depends(get_current_user),
 ):
     invoices = db.query(func.count(InvoiceDB.id)).filter(
-        InvoiceDB.user_id == current_user.id
+        InvoiceDB.user_id == current_user.id,
+        InvoiceDB.doc_type == "invoice",
+    )
+
+    receipts = db.query(func.count(InvoiceDB.id)).filter(
+        InvoiceDB.user_id == current_user.id,
+        InvoiceDB.doc_type == "receipt",
     )
 
     invoices_total = invoices.scalar() or 0
@@ -53,6 +59,18 @@ def get_dashboard(
 
     invoices_without_journal = (
         invoices.filter(
+            InvoiceDB.status == "approved",
+            InvoiceDB.id.not_in(purchase_journals),
+        ).scalar()
+        or 0
+    )
+
+    receipts_review_required = (
+        receipts.filter(InvoiceDB.status != "approved").scalar() or 0
+    )
+
+    receipts_without_journal = (
+        receipts.filter(
             InvoiceDB.status == "approved",
             InvoiceDB.id.not_in(purchase_journals),
         ).scalar()
@@ -122,6 +140,8 @@ def get_dashboard(
         journal_entries_total=journal_entries_total,
         invoices_review_required=invoices_review_required,
         invoices_without_journal=invoices_without_journal,
+        receipts_review_required=receipts_review_required,
+        receipts_without_journal=receipts_without_journal,
         unpaid_amount=round(unpaid_amount, 2),
         journal_drafts=journal_drafts,
         transactions_unmatched_outgoing=transactions_unmatched_outgoing,

@@ -7,6 +7,7 @@ import type { JournalEntry } from "@/components/journals/types";
 type InvoiceActionsProps = {
   id: number;
   status: string;
+  docType: "invoice" | "receipt";
   hasJournal: boolean;
   onJournalCreated: (journal: JournalEntry) => void;
 };
@@ -14,6 +15,7 @@ type InvoiceActionsProps = {
 export default function InvoiceActions({
   id,
   status,
+  docType,
   hasJournal,
   onJournalCreated,
 }: InvoiceActionsProps) {
@@ -36,7 +38,7 @@ export default function InvoiceActions({
     });
 
     if (!res.ok) {
-      alert("Kunde inte godkänna fakturan.");
+      alert(`Kunde inte godkänna ${docType === "receipt" ? "kvittot" : "fakturan"}.`);
       return;
     }
 
@@ -90,7 +92,7 @@ export default function InvoiceActions({
           onClick={approveInvoice}
           className="rounded-lg bg-green-600 px-6 py-3 font-medium text-white transition hover:bg-green-700"
         >
-          Godkänn faktura
+          {docType === "receipt" ? "Godkänn kvitto" : "Godkänn faktura"}
         </button>
       )}
 
