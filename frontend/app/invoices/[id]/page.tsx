@@ -122,6 +122,7 @@ export default function InvoicePage() {
               status={invoice.status}
               docType={invoice.doc_type}
               hasJournal={journal !== null}
+              booked={journal?.status === "approved" || payment?.status === "approved"}
               onJournalCreated={setJournal}
             />
 

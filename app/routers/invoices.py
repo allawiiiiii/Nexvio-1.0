@@ -176,10 +176,12 @@ async def delete_invoice(
     if invoice is None:
         raise HTTPException(status_code=404, detail="Invoice not found")
 
+    # Bokföringslagen: bokförda verifikationer får inte raderas, bara rättas
     if any(entry.status == "approved" for entry in invoice.journal_entries):
+        label = "Kvittot är bokfört" if invoice.doc_type == "receipt" else "Fakturan är bokförd"
         raise HTTPException(
             status_code=400,
-            detail="Fakturan har en bokförd verifikation och kan inte tas bort.",
+            detail=f"{label} och kan inte tas bort. Bokförda verifikationer måste rättas, inte raderas.",
         )
 
     for transaction in invoice.transactions:

@@ -1,14 +1,18 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Trash2 } from "lucide-react";
 
 import type { JournalEntry } from "@/components/journals/types";
+import { apiFetch } from "@/lib/api";
 
 type InvoiceActionsProps = {
   id: number;
   status: string;
   docType: "invoice" | "receipt";
   hasJournal: boolean;
+  booked: boolean;
   onJournalCreated: (journal: JournalEntry) => void;
 };
 
@@ -17,28 +21,24 @@ export default function InvoiceActions({
   status,
   docType,
   hasJournal,
+  booked,
   onJournalCreated,
 }: InvoiceActionsProps) {
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function approveInvoice() {
-    const token = localStorage.getItem("access_token");
+  const isReceipt = docType === "receipt";
 
-    if (!token) {
-      alert("Du är inte inloggad.");
+  async function approveInvoice() {
+    const res = await apiFetch(`/invoices/${id}/approve`, { method: "POST" });
+
+    if (!res) {
       return;
     }
 
-    const res = await fetch(`http://127.0.0.1:8000/invoices/${id}/approve`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
-
     if (!res.ok) {
-      alert(`Kunde inte godkänna ${docType === "receipt" ? "kvittot" : "fakturan"}.`);
+      alert(`Kunde inte godkänna ${isReceipt ? "kvittot" : "fakturan"}.`);
       return;
     }
 
@@ -46,23 +46,15 @@ export default function InvoiceActions({
   }
 
   async function createJournal() {
-    const token = localStorage.getItem("access_token");
-
-    if (!token) {
-      alert("Du är inte inloggad.");
-      return;
-    }
-
     setLoading(true);
     setError(null);
 
     try {
-      const res = await fetch(`http://127.0.0.1:8000/invoices/${id}/journal`, {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const res = await apiFetch(`/invoices/${id}/journal`, { method: "POST" });
+
+      if (!res) {
+        return;
+      }
 
       if (!res.ok) {
         const body = await res.json().catch(() => null);
@@ -81,35 +73,84 @@ export default function InvoiceActions({
     }
   }
 
-  if (status === "approved" && hasJournal) {
-    return null;
+  async function deleteDocument() {
+    const what = isReceipt ? "kvittot" : "fakturan";
+
+    if (
+      !confirm(
+        `Ta bort ${what}? Bokföringsförslag som hör till ${what} tas också bort, och en kopplad banktransaktion blir omatchad igen.`,
+      )
+    ) {
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      const res = await apiFetch(`/invoices/${id}`, { method: "DELETE" });
+
+      if (!res) {
+        return;
+      }
+
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        setError(body?.detail ?? `Kunde inte ta bort ${what}.`);
+        return;
+      }
+
+      router.push(isReceipt ? "/receipts" : "/invoices");
+    } catch {
+      setError("Kunde inte nå servern.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
-    <div className="mt-8 flex flex-wrap gap-4">
-      {status !== "approved" && (
-        <button
-          onClick={approveInvoice}
-          className="rounded-lg bg-green-600 px-6 py-3 font-medium text-white transition hover:bg-green-700"
-        >
-          {docType === "receipt" ? "Godkänn kvitto" : "Godkänn faktura"}
-        </button>
-      )}
+    <div className="mt-8 space-y-4">
+      <div className="flex flex-wrap gap-4">
+        {status !== "approved" && (
+          <button
+            onClick={approveInvoice}
+            className="rounded-lg bg-green-600 px-6 py-3 font-medium text-white transition hover:bg-green-700"
+          >
+            {isReceipt ? "Godkänn kvitto" : "Godkänn faktura"}
+          </button>
+        )}
 
-      {status === "approved" && (
-        <button
-          onClick={createJournal}
-          disabled={loading}
-          className="rounded-lg bg-[#201C18] px-6 py-3 font-medium text-white transition hover:opacity-90 disabled:opacity-50"
-        >
-          {loading ? "Skapar..." : "Skapa bokföringsförslag"}
-        </button>
+        {status === "approved" && !hasJournal && (
+          <button
+            onClick={createJournal}
+            disabled={loading}
+            className="rounded-lg bg-[#201C18] px-6 py-3 font-medium text-white transition hover:opacity-90 disabled:opacity-50"
+          >
+            {loading ? "Skapar..." : "Skapa bokföringsförslag"}
+          </button>
+        )}
+
+        {!booked && (
+          <button
+            onClick={deleteDocument}
+            disabled={loading}
+            className="inline-flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+          >
+            <Trash2 size={16} />
+            {isReceipt ? "Ta bort kvitto" : "Ta bort faktura"}
+          </button>
+        )}
+      </div>
+
+      {booked && (
+        <p className="text-xs text-[#6B665F]">
+          {isReceipt ? "Kvittot är bokfört" : "Fakturan är bokförd"} och kan därför inte tas bort.
+          Enligt bokföringslagen ska bokförda verifikationer rättas, inte raderas.
+        </p>
       )}
 
       {error && (
-        <p className="w-full rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
-          {error}
-        </p>
+        <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>
       )}
     </div>
   );
