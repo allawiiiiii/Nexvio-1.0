@@ -1,11 +1,11 @@
 from pathlib import Path
 from typing import List
-from uuid import uuid4
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
-from app.config import RECEIPT_UPLOAD_FOLDER
+from app.config import UPLOAD_FOLDER
+from app.services.files import save_file
 from app.core.security import get_current_user
 from app.database import get_db
 from app.models import InvoiceDB, UserDB
@@ -66,8 +66,8 @@ async def upload_receipt(
     if len(data) > MAX_SIZE:
         raise HTTPException(status_code=400, detail="Filen är större än 15 MB.")
 
-    filepath = RECEIPT_UPLOAD_FOLDER / f"{uuid4().hex}{extension}"
-    filepath.write_bytes(data)
+    file_path = save_file("receipts", data, extension)
+    filepath = UPLOAD_FOLDER / file_path
 
     raw_text = None
     image = None
@@ -94,6 +94,7 @@ async def upload_receipt(
         user_id=current_user.id,
         doc_type="receipt",
         filename=file.filename,
+        file_path=file_path,
         status="review_required",
         raw_text=raw_text,
         supplier=receipt_data["supplier"],

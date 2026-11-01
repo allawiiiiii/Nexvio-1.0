@@ -2,9 +2,9 @@
 
 import { Fragment, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Clock3 } from "lucide-react";
+import { CheckCircle2, Clock3, FileText } from "lucide-react";
 
-import { apiFetch } from "@/lib/api";
+import { apiFetch, openFile } from "@/lib/api";
 import { documentHref } from "@/lib/documents";
 
 import type { JournalEntry, JournalListItem } from "./types";
@@ -192,6 +192,16 @@ export default function JournalTable({ journals, year, onYearChange }: JournalTa
                 {expanded === journal.id && (
                   <tr className="border-b border-[#F4F1EB] bg-[#FCFBF8]">
                     <td colSpan={6} className="px-6 py-4">
+                      {details[journal.id]?.has_file && (
+                        <button
+                          onClick={() => openFile(`/journals/${journal.id}/file`)}
+                          className="mb-3 inline-flex items-center gap-2 rounded-lg border border-[#EBE5DC] bg-white px-3 py-2 text-sm font-medium text-[#201C18] hover:bg-[#FAF8F4]"
+                        >
+                          <FileText size={16} />
+                          Visa underlag
+                        </button>
+                      )}
+
                       {details[journal.id] ? (
                         <table className="w-full text-sm">
                           <tbody>

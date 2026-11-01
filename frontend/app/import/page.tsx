@@ -2,10 +2,11 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, CheckCircle2, FileUp, Link2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, FileUp } from "lucide-react";
 
 import Header from "@/components/layout/Header";
 import Sidebar from "@/components/layout/Sidebar";
+import FortnoxCard from "@/components/import/FortnoxCard";
 import { apiFetch } from "@/lib/api";
 
 type Summary = {
@@ -136,27 +137,7 @@ export default function ImportPage() {
             </button>
           </section>
 
-          <section className="rounded-3xl border border-[#EBE5DC] bg-white p-8 opacity-70 shadow-sm">
-            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F4F1EB]">
-              <Link2 size={20} />
-            </div>
-
-            <h2
-              className="text-2xl text-[#201C18]"
-              style={{ fontFamily: "var(--font-serif)" }}
-            >
-              Koppla Fortnox
-            </h2>
-
-            <p className="mt-2 text-sm text-[#6B665F]">
-              Logga in med ditt Fortnox-konto och hämta även kunder, leverantörer,
-              fakturor och kvittobilder automatiskt.
-            </p>
-
-            <span className="mt-6 inline-block rounded-full bg-[#F4F1EB] px-4 py-2 text-sm font-medium text-[#6B665F]">
-              Kommer snart
-            </span>
-          </section>
+          <FortnoxCard />
         </div>
 
         {error && (

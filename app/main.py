@@ -21,6 +21,7 @@ from app.routers import company
 from app.routers import customers
 from app.routers import sales_invoices
 from app.routers import imports
+from app.routers import fortnox
 
 # --------- LOAD ENV ---------
 load_dotenv()
@@ -74,3 +75,5 @@ app.include_router(customers.router)
 app.include_router(sales_invoices.router)
 
 app.include_router(imports.router)
+
+app.include_router(fortnox.router)

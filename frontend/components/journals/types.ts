@@ -9,6 +9,7 @@ export type JournalLine = {
 export type JournalEntry = {
   id: number;
   invoice_id: number | null;
+  has_file: boolean;
   status: string;
   kind: "purchase" | "payment" | "sale" | "imported";
   transaction_id: number | null;

@@ -2,15 +2,17 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Trash2 } from "lucide-react";
+import { FileText, Trash2 } from "lucide-react";
 
 import type { JournalEntry } from "@/components/journals/types";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, openFile } from "@/lib/api";
 
 type InvoiceActionsProps = {
   id: number;
   status: string;
   docType: "invoice" | "receipt";
+  source: string;
+  hasFile: boolean;
   hasJournal: boolean;
   booked: boolean;
   onJournalCreated: (journal: JournalEntry) => void;
@@ -20,6 +22,8 @@ export default function InvoiceActions({
   id,
   status,
   docType,
+  source,
+  hasFile,
   hasJournal,
   booked,
   onJournalCreated,
@@ -29,6 +33,7 @@ export default function InvoiceActions({
   const [error, setError] = useState<string | null>(null);
 
   const isReceipt = docType === "receipt";
+  const imported = source !== "nexvio";
 
   async function approveInvoice() {
     const res = await apiFetch(`/invoices/${id}/approve`, { method: "POST" });
@@ -120,13 +125,27 @@ export default function InvoiceActions({
           </button>
         )}
 
-        {status === "approved" && !hasJournal && (
+        {status === "approved" && !hasJournal && !imported && (
           <button
             onClick={createJournal}
             disabled={loading}
             className="rounded-lg bg-[#201C18] px-6 py-3 font-medium text-white transition hover:opacity-90 disabled:opacity-50"
           >
             {loading ? "Skapar..." : "Skapa bokföringsförslag"}
+          </button>
+        )}
+
+        {hasFile && (
+          <button
+            onClick={async () => {
+              if (!(await openFile(`/invoices/${id}/file`))) {
+                setError("Originalfilen kunde inte öppnas.");
+              }
+            }}
+            className="inline-flex items-center gap-2 rounded-lg border border-[#EBE5DC] bg-white px-4 py-3 text-sm font-medium text-[#201C18] transition hover:bg-[#FAF8F4]"
+          >
+            <FileText size={16} />
+            Visa original
           </button>
         )}
 
@@ -141,6 +160,12 @@ export default function InvoiceActions({
           </button>
         )}
       </div>
+
+      {imported && (
+        <p className="text-xs text-[#6B665F]">
+          Importerad från Fortnox och redan bokförd där. Verifikationen finns under Bokföring.
+        </p>
+      )}
 
       {booked && (
         <p className="text-xs text-[#6B665F]">

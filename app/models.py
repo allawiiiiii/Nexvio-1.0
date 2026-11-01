@@ -33,6 +33,25 @@ class InvoiceDB(Base):
         nullable=True,
     )
 
+    # Var originalfilen ligger, relativt uploads-mappen
+    file_path: Mapped[str | None] = mapped_column(
+        String,
+        nullable=True,
+    )
+
+    # "nexvio" eller "fortnox". Importerade underlag är redan bokförda i
+    # källsystemet och får inget nytt bokföringsförslag.
+    source: Mapped[str] = mapped_column(
+        String,
+        default="nexvio",
+    )
+
+    external_id: Mapped[str | None] = mapped_column(
+        String,
+        nullable=True,
+        index=True,
+    )
+
     status: Mapped[str] = mapped_column(
         String,
         default="uploaded",
@@ -133,6 +152,10 @@ class InvoiceDB(Base):
 
     customer: Mapped["CustomerDB | None"] = relationship()
 
+    @property
+    def has_file(self) -> bool:
+        return bool(self.file_path)
+
     sales_lines: Mapped[list["SalesInvoiceLineDB"]] = relationship(
         back_populates="invoice",
         cascade="all, delete-orphan",
@@ -229,10 +252,43 @@ class CustomerDB(Base):
     postal_code: Mapped[str | None] = mapped_column(String, nullable=True)
     city: Mapped[str | None] = mapped_column(String, nullable=True)
 
+    # Kundnummer i källsystemet, t.ex. "fortnox:1001"
+    external_id: Mapped[str | None] = mapped_column(String, nullable=True)
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime,
         default=datetime.utcnow,
     )
+
+
+class FortnoxConnectionDB(Base):
+    """Koppling till ett Fortnox-konto. Nycklarna lagras krypterade."""
+
+    __tablename__ = "fortnox_connections"
+
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id"),
+        unique=True,
+        nullable=False,
+    )
+
+    access_token: Mapped[str] = mapped_column(Text, nullable=False)
+    refresh_token: Mapped[str] = mapped_column(Text, nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    scope: Mapped[str | None] = mapped_column(String, nullable=True)
+
+    company_name: Mapped[str | None] = mapped_column(String, nullable=True)
+
+    connected_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+    # Status för senaste importen: "idle", "running", "done" eller "failed"
+    import_status: Mapped[str] = mapped_column(String, default="idle")
+    import_step: Mapped[str | None] = mapped_column(String, nullable=True)
+    import_result: Mapped[str | None] = mapped_column(Text, nullable=True)
+    import_error: Mapped[str | None] = mapped_column(Text, nullable=True)
+    last_import_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
 
 class JournalEntryDB(Base):
@@ -277,6 +333,9 @@ class JournalEntryDB(Base):
     # Identitet i källsystemet, så att samma import inte läses in två gånger
     external_id: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
 
+    # Bifogat underlag (t.ex. kvittobild från Fortnox), relativt uploads-mappen
+    file_path: Mapped[str | None] = mapped_column(String, nullable=True)
+
     transaction_id: Mapped[int | None] = mapped_column(
         ForeignKey("transactions.id"),
         nullable=True,
@@ -306,6 +365,10 @@ class JournalEntryDB(Base):
         back_populates="entry",
         cascade="all, delete-orphan",
     )
+
+    @property
+    def has_file(self) -> bool:
+        return bool(self.file_path)
 
     @property
     def counterparty(self) -> str:

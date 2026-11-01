@@ -31,6 +31,8 @@ export type SalesInvoice = {
   total_amount: number;
   paid: boolean;
   paid_date: string | null;
+  source: string;
+  has_file: boolean;
 };
 
 export type SalesInvoiceListItem = {

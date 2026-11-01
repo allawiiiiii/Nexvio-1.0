@@ -53,11 +53,17 @@ def to_response(invoice: InvoiceDB) -> SalesInvoiceResponse:
         customer=CustomerResponse.model_validate(invoice.customer) if invoice.customer else None,
         lines=[SalesLineResponse.model_validate(line) for line in invoice.sales_lines],
         vat_breakdown=breakdown,
-        net_amount=round(sum(row["net"] for row in breakdown), 2),
+        net_amount=(
+            round(sum(row["net"] for row in breakdown), 2)
+            if invoice.sales_lines
+            else round(invoice.total_amount - invoice.vat_amount, 2)
+        ),
         vat_amount=invoice.vat_amount,
         total_amount=invoice.total_amount,
         paid=invoice.paid,
         paid_date=invoice.paid_date,
+        source=invoice.source,
+        has_file=invoice.has_file,
     )
 
 

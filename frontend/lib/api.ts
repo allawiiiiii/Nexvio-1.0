@@ -39,3 +39,28 @@ export async function apiFetch(
 
   return res;
 }
+
+/**
+ * Öppnar en skyddad fil (t.ex. en fakturas original) i en ny flik.
+ * Filen hämtas med inloggningstoken, så en vanlig länk räcker inte.
+ */
+export async function openFile(path: string): Promise<boolean> {
+  // Fliken öppnas direkt så att webbläsaren inte blockerar den som popup
+  const tab = window.open("", "_blank");
+  const res = await apiFetch(path);
+
+  if (!res?.ok) {
+    tab?.close();
+    return false;
+  }
+
+  const url = URL.createObjectURL(await res.blob());
+
+  if (tab) {
+    tab.location.href = url;
+  } else {
+    window.location.href = url;
+  }
+
+  return true;
+}

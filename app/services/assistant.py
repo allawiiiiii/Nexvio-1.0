@@ -425,6 +425,7 @@ def plan_action(db: Session, user: UserDB, name: str, args: dict) -> dict:
             .filter(
                 InvoiceDB.id.in_(args["document_ids"]),
                 InvoiceDB.status == "approved",
+                InvoiceDB.source == "nexvio",
                 InvoiceDB.id.not_in(has_journal),
             )
             .all()

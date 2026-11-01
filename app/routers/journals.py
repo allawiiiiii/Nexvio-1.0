@@ -17,6 +17,7 @@ from app.services.bookkeeping import (
     validate_lines,
 )
 from app.services.matching import unlink
+from app.services.files import file_response
 from app.services.vat import entry_date
 
 router = APIRouter(
@@ -107,6 +108,17 @@ async def read_journal(
     current_user: UserDB = Depends(get_current_user),
 ):
     return get_user_journal(db, journal_id, current_user.id)
+
+
+@router.get("/{journal_id}/file")
+async def read_journal_file(
+    journal_id: int,
+    db: Session = Depends(get_db),
+    current_user: UserDB = Depends(get_current_user),
+):
+    entry = get_user_journal(db, journal_id, current_user.id)
+
+    return file_response(entry.file_path, None)
 
 
 # --------- UPDATE LINES ---------

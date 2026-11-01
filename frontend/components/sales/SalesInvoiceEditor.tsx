@@ -7,7 +7,7 @@ import { ArrowLeft, Plus, Printer, Send, Trash2 } from "lucide-react";
 
 import Header from "@/components/layout/Header";
 import Sidebar from "@/components/layout/Sidebar";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, openFile } from "@/lib/api";
 
 import {
   type Customer,
@@ -517,7 +517,20 @@ export default function SalesInvoiceEditor({ invoiceId }: { invoiceId?: number }
             )}
 
             <div className="flex flex-col gap-3">
-              {booked && invoice ? (
+              {invoice?.source === "fortnox" ? (
+                <button
+                  onClick={async () => {
+                    if (!(await openFile(`/invoices/${invoice.id}/file`))) {
+                      setError("Originalfilen kunde inte öppnas.");
+                    }
+                  }}
+                  disabled={!invoice.has_file}
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#201C18] px-5 py-3 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+                >
+                  <Printer size={16} />
+                  Visa fakturan från Fortnox
+                </button>
+              ) : booked && invoice ? (
                 <Link
                   href={`/sales-invoices/${invoice.id}/print`}
                   target="_blank"
@@ -557,6 +570,13 @@ export default function SalesInvoiceEditor({ invoiceId }: { invoiceId?: number }
                 </>
               )}
             </div>
+
+            {invoice?.source === "fortnox" && (
+              <p className="text-xs text-[#6B665F]">
+                Importerad från Fortnox. Fakturaraderna finns i originalet; bokföringen finns
+                under Bokföring.
+              </p>
+            )}
 
             {!booked && (
               <p className="text-xs text-[#6B665F]">

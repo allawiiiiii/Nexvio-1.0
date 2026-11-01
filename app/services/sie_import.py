@@ -196,7 +196,13 @@ def is_balanced(voucher: SieVoucher) -> bool:
     return abs(sum(t.amount for t in voucher.transactions)) <= 0.01
 
 
-def import_sie(db: Session, user_id: int, data: bytes, dry_run: bool = True) -> dict:
+def import_sie(
+    db: Session,
+    user_id: int,
+    data: bytes,
+    dry_run: bool = True,
+    source: str = "sie",
+) -> dict:
     """
     Läser filen och returnerar en sammanfattning. Med dry_run=False sparas
     kontoplan, ingående balanser och verifikationer.
@@ -311,7 +317,7 @@ def import_sie(db: Session, user_id: int, data: bytes, dry_run: bool = True) -> 
                 verification_number=int(voucher.number) if voucher.number.isdigit() else None,
                 entry_date=voucher.date.isoformat(),
                 text=voucher.text,
-                source="sie",
+                source=source,
                 external_id=voucher_id(sie, voucher),
                 approved_at=now,
                 lines=[

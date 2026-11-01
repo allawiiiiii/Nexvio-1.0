@@ -12,3 +12,4 @@ email-validator
 pdfplumber
 pwdlib[argon2]
 python-jose[cryptography]
+httpx

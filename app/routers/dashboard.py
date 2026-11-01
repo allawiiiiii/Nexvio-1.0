@@ -60,6 +60,7 @@ def get_dashboard(
     invoices_without_journal = (
         invoices.filter(
             InvoiceDB.status == "approved",
+            InvoiceDB.source == "nexvio",
             InvoiceDB.id.not_in(purchase_journals),
         ).scalar()
         or 0
@@ -72,6 +73,7 @@ def get_dashboard(
     receipts_without_journal = (
         receipts.filter(
             InvoiceDB.status == "approved",
+            InvoiceDB.source == "nexvio",
             InvoiceDB.id.not_in(purchase_journals),
         ).scalar()
         or 0

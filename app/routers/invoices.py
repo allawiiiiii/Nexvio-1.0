@@ -3,10 +3,9 @@ from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.core.security import get_current_user
-from app.config import INVOICE_UPLOAD_FOLDER
-import shutil
+from app.config import UPLOAD_FOLDER
+from app.services.files import file_response, save_file
 from pathlib import Path
-from uuid import uuid4
 from app.models import InvoiceDB, JournalEntryDB, JournalLineDB, UserDB
 from app.schemas import (
     InvoiceResponse,
@@ -79,12 +78,9 @@ async def upload_invoice(
         )
 
     # Unikt namn på disk så att filer med samma namn inte skriver över varandra
-    filepath = INVOICE_UPLOAD_FOLDER / f"{uuid4().hex}{extension}"
+    file_path = save_file("invoices", await file.read(), extension)
 
-    with open(filepath, "wb") as buffer:
-        shutil.copyfileobj(file.file, buffer)
-
-    raw_text = extract_text_from_pdf(str(filepath))
+    raw_text = extract_text_from_pdf(str(UPLOAD_FOLDER / file_path))
 
     try:
         invoice_data = extract_invoice_data(raw_text)
@@ -98,6 +94,7 @@ async def upload_invoice(
     invoice = InvoiceDB(
         user_id=current_user.id,
         filename=file.filename,
+        file_path=file_path,
         status="review_required",
         raw_text=raw_text,
         supplier=invoice_data["supplier"],
@@ -118,6 +115,24 @@ async def upload_invoice(
         "filename": invoice.filename,
         "status": invoice.status,
     }
+
+
+@router.get("/{invoice_id}/file")
+async def read_invoice_file(
+    invoice_id: int,
+    db: Session = Depends(get_db),
+    current_user: UserDB = Depends(get_current_user),
+):
+    invoice = (
+        db.query(InvoiceDB)
+        .filter(InvoiceDB.id == invoice_id, InvoiceDB.user_id == current_user.id)
+        .first()
+    )
+
+    if invoice is None:
+        raise HTTPException(status_code=404, detail="Invoice not found")
+
+    return file_response(invoice.file_path, invoice.filename)
 
 
 # --------- UPDATE INVOICE ---------

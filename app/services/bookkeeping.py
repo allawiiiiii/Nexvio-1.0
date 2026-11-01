@@ -61,6 +61,9 @@ def create_purchase_journal(db: Session, invoice: InvoiceDB) -> JournalEntryDB:
     # Importeras här så att modulen kan användas utan OpenAI-klienten
     from app.services.ai import suggest_journal_entry
 
+    if invoice.source != "nexvio":
+        raise BookkeepingError("Underlaget är redan bokfört i Fortnox och bokförs inte igen.")
+
     if invoice.status != "approved":
         raise BookkeepingError("Underlaget måste godkännas först.")
 

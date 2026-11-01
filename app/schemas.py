@@ -23,6 +23,9 @@ class InvoiceResponse(BaseModel):
     paid: bool
     paid_date: str | None
 
+    source: str
+    has_file: bool = False
+
     class Config:
         from_attributes = True
 
@@ -61,6 +64,7 @@ class JournalEntryResponse(BaseModel):
 
     invoice_id: int | None
     status: str
+    has_file: bool = False
 
     kind: str
     transaction_id: int | None
@@ -350,6 +354,9 @@ class SalesInvoiceResponse(BaseModel):
 
     paid: bool
     paid_date: str | None
+
+    source: str
+    has_file: bool
 
 
 class SalesInvoiceListItem(BaseModel):
