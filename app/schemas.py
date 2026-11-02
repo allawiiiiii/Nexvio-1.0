@@ -24,6 +24,7 @@ class InvoiceResponse(BaseModel):
     paid_date: str | None
 
     source: str
+    currency: str
     has_file: bool = False
 
     class Config:
@@ -119,6 +120,10 @@ class JournalLineInput(BaseModel):
 
 class JournalLinesUpdate(BaseModel):
     lines: list[JournalLineInput]
+
+
+class CurrencyConversion(BaseModel):
+    total_sek: float = Field(gt=0)
 
 
 class ManualMatchRequest(BaseModel):

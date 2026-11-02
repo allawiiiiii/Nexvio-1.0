@@ -10,9 +10,15 @@ from app.schemas import (
     InvoiceResponse,
     InvoiceDetailResponse,
     InvoiceUpdate,
+    CurrencyConversion,
     JournalEntryResponse,
 )
-from app.services.bookkeeping import BookkeepingError, create_purchase_journal
+from app.services.bookkeeping import (
+    BookkeepingError,
+    convert_to_sek,
+    create_purchase_journal,
+)
+from app.services.documents import match_documents
 from app.services.matching import unlink
 
 router = APIRouter(
@@ -70,6 +76,40 @@ async def read_invoice_file(
         raise HTTPException(status_code=404, detail="Invoice not found")
 
     return file_response(invoice.file_path, invoice.filename)
+
+
+# --------- CONVERT FOREIGN CURRENCY ---------
+@router.post("/{invoice_id}/convert", response_model=InvoiceDetailResponse)
+async def convert_invoice_currency(
+    invoice_id: int,
+    conversion: CurrencyConversion,
+    db: Session = Depends(get_db),
+    current_user: UserDB = Depends(get_current_user),
+):
+    invoice = (
+        db.query(InvoiceDB)
+        .filter(
+            InvoiceDB.id == invoice_id,
+            InvoiceDB.user_id == current_user.id,
+            InvoiceDB.doc_type != "sales_invoice",
+        )
+        .first()
+    )
+
+    if invoice is None:
+        raise HTTPException(status_code=404, detail="Invoice not found")
+
+    try:
+        convert_to_sek(db, invoice, conversion.total_sek)
+    except BookkeepingError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+    # I kronor kan beloppet nu stämma med en bankrad
+    match_documents(db, current_user.id)
+
+    db.refresh(invoice)
+
+    return invoice
 
 
 # --------- UPDATE INVOICE ---------

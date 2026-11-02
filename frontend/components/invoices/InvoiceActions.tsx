@@ -12,6 +12,8 @@ type InvoiceActionsProps = {
   status: string;
   docType: "invoice" | "receipt";
   source: string;
+  currency: string;
+  total: number;
   hasFile: boolean;
   hasJournal: boolean;
   booked: boolean;
@@ -23,6 +25,8 @@ export default function InvoiceActions({
   status,
   docType,
   source,
+  currency,
+  total,
   hasFile,
   hasJournal,
   booked,
@@ -34,6 +38,7 @@ export default function InvoiceActions({
 
   const isReceipt = docType === "receipt";
   const imported = source !== "nexvio";
+  const [totalSek, setTotalSek] = useState("");
 
   async function approveInvoice() {
     const res = await apiFetch(`/invoices/${id}/approve`, { method: "POST" });
@@ -78,6 +83,42 @@ export default function InvoiceActions({
     }
   }
 
+  async function convertCurrency() {
+    const value = parseFloat(totalSek.replace(/\s/g, "").replace(",", "."));
+
+    if (!(value > 0)) {
+      setError("Ange beloppet i kronor.");
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      const res = await apiFetch(`/invoices/${id}/convert`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ total_sek: value }),
+      });
+
+      if (!res) {
+        return;
+      }
+
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        setError(typeof body?.detail === "string" ? body.detail : "Kunde inte räkna om beloppet.");
+        return;
+      }
+
+      window.location.reload();
+    } catch {
+      setError("Kunde inte nå servern.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function deleteDocument() {
     const what = isReceipt ? "kvittot" : "fakturan";
 
@@ -115,6 +156,37 @@ export default function InvoiceActions({
 
   return (
     <div className="mt-8 space-y-4">
+      {currency !== "SEK" && !booked && (
+        <div className="rounded-2xl border border-amber-100 bg-amber-50 p-4 text-sm text-amber-900">
+          <p className="font-medium">
+            Underlaget är i {currency} ({total.toLocaleString("sv-SE")} {currency})
+          </p>
+
+          <p className="mt-1">
+            Ange vad det kostade i kronor, till exempel från bankraden. Utländsk moms dras
+            inte av, så den blir en del av kostnaden.
+          </p>
+
+          <div className="mt-3 flex flex-wrap gap-2">
+            <input
+              value={totalSek}
+              onChange={(e) => setTotalSek(e.target.value)}
+              inputMode="decimal"
+              placeholder="Belopp i kronor"
+              className="rounded-xl border border-[#EBE5DC] bg-white px-3 py-2 text-[#201C18] outline-none focus:border-[#201C18]"
+            />
+
+            <button
+              onClick={convertCurrency}
+              disabled={loading}
+              className="rounded-xl bg-[#201C18] px-4 py-2 font-medium text-white hover:opacity-90 disabled:opacity-50"
+            >
+              Räkna om
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="flex flex-wrap gap-4">
         {status !== "approved" && (
           <button

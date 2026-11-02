@@ -203,10 +203,55 @@ def create_purchase_journal(
     return entry
 
 
+def convert_to_sek(db: Session, invoice: InvoiceDB, total_sek: float) -> None:
+    """
+    Sätter ett utländskt underlag till det belopp det kostade i kronor. Utländsk
+    moms dras inte av i den svenska momsdeklarationen, så den blir en del av
+    kostnaden. Originalbeloppet sparas i sammanfattningen.
+    """
+    if invoice.currency == "SEK":
+        raise BookkeepingError("Underlaget är redan i kronor.")
+
+    if any(entry.status == "approved" for entry in invoice.journal_entries):
+        raise BookkeepingError("Bokförda verifikationer kan inte ändras.")
+
+    original = f"Ursprungligt belopp {invoice.total_amount:.2f} {invoice.currency}."
+    total = round(total_sek, 2)
+
+    invoice.ai_summary = f"{invoice.ai_summary or ''} {original}".strip()
+    invoice.total_amount = total
+    invoice.vat_amount = 0
+    invoice.currency = "SEK"
+
+    credit_account = "1930" if invoice.doc_type == "receipt" else "2440"
+
+    for entry in invoice.journal_entries:
+        if entry.kind != "purchase":
+            continue
+
+        costs = cost_lines(entry)
+
+        # Finns inget kostnadskonto får användaren välja det i förslaget
+        account = costs[0].account if costs else "6991"
+
+        entry.lines = [
+            JournalLineDB(account=account, description=invoice.supplier, debit=total, credit=0),
+            JournalLineDB(account=credit_account, description=invoice.supplier, debit=0, credit=total),
+        ]
+
+    db.commit()
+
+
 def approve_journal_entry(db: Session, entry: JournalEntryDB, user_id: int) -> None:
     """Bokför ett utkast och ger det nästa löpnummer."""
     if entry.status != "draft":
         raise BookkeepingError("Bokförda verifikationer kan inte ändras.")
+
+    # Bokföringen är i kronor, så utländska belopp måste räknas om först
+    if entry.invoice is not None and entry.invoice.currency != "SEK":
+        raise BookkeepingError(
+            f"Underlaget är i {entry.invoice.currency}. Ange beloppet i kronor innan det bokförs."
+        )
 
     error = validate_lines(
         [

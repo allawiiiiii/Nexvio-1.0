@@ -24,6 +24,7 @@ type Invoice = {
   paid_date: string | null;
   doc_type: "invoice" | "receipt";
   source: string;
+  currency: string;
   has_file: boolean;
 };
 
@@ -124,6 +125,8 @@ export default function InvoicePage() {
               status={invoice.status}
               docType={invoice.doc_type}
               source={invoice.source}
+              currency={invoice.currency}
+              total={invoice.total_amount}
               hasFile={invoice.has_file}
               hasJournal={journal !== null}
               booked={journal?.status === "approved" || payment?.status === "approved"}

@@ -186,13 +186,17 @@ def process_document(document_id: int) -> None:
             print("Journal suggestion failed:", traceback.format_exc())
 
         try:
-            with _match_lock:
-                match_transactions(db, document.user_id)
+            match_documents(db, document.user_id)
         except Exception:
             db.rollback()
             print("Matching failed:", traceback.format_exc())
     finally:
         db.close()
+
+
+def match_documents(db: Session, user_id: int) -> None:
+    with _match_lock:
+        match_transactions(db, user_id)
 
 
 def retry_document(db: Session, document: InvoiceDB) -> None:
@@ -226,7 +230,7 @@ def review_reasons(
         return ["Inget bokföringsförslag"]
 
     if document.currency != "SEK":
-        reasons.append(f"Valutan är {document.currency}")
+        reasons.append(f"Valutan är {document.currency}: ange beloppet i kronor")
 
     invoice_date = parse_date_or_none(document.invoice_date)
 
@@ -264,6 +268,10 @@ def review_reasons(
     key = supplier_key(document.supplier)
     known = accounts.get(key) if key else None
     costs = {line.account for line in cost_lines(entry)}
+
+    # Representation gäller oavsett leverantör: avdraget beror på antal personer
+    if any(account.startswith("607") for account in costs):
+        reasons.append("Representation: momsavdraget är begränsat")
 
     if known is None:
         reasons.append("Ny leverantör: kontrollera kontot")

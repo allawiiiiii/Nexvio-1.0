@@ -13,6 +13,7 @@ type InvoiceDetailsProps = {
     invoice_date: string | null;
     total_amount: number;
     vat_amount: number;
+    currency: string;
   };
 };
 
@@ -158,7 +159,7 @@ function cancelEdit() {
   />
 ) : (
   <p className="text-lg font-medium">
-    {invoice.total_amount.toLocaleString("sv-SE")} SEK
+    {invoice.total_amount.toLocaleString("sv-SE")} {invoice.currency}
   </p>
 )}
         </div>
@@ -175,7 +176,7 @@ function cancelEdit() {
   />
 ) : (
   <p className="text-lg font-medium">
-    {invoice.vat_amount.toLocaleString("sv-SE")} SEK
+    {invoice.vat_amount.toLocaleString("sv-SE")} {invoice.currency}
   </p>
 )}
         </div>
