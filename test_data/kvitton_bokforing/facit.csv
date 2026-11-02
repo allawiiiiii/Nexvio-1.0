@@ -1,0 +1,21 @@
+﻿fil;butik;datum;kvartal;totalt;moms på kvittot;avdragsgill moms;valuta;rimligt konto;notering
+r01_stormarknad.jpg;Stormarknad Hagaberg;2026-08-04;Q3;238,80;35,23;35,23;SEK;5460;Två momssatser på samma kvitto
+r02_kontorshuset.jpg;Kontorshuset Norden;2026-08-06;Q3;628,00;125,60;125,60;SEK;6110;
+r03_drivkraft.jpg;Drivkraft Bensin;2026-08-11;Q3;824,37;164,87;164,87;SEK;5611;
+r04_taxi.jpg;Taxi Stadsresan;2026-08-13;Q3;286,00;16,19;16,19;SEK;5800;6 % moms
+r05_pensionat.jpg;Pensionat Sjöliden;2026-08-19;Q3;1 450,00;155,36;155,36;SEK;5831;12 % moms
+r06_restaurang.jpg;Restaurang Vinkällaren;2026-08-19;Q3;165,00;17,68;17,68;SEK;5831;Måltid på tjänsteresa
+r07_bokhandel.jpg;Bokhandel Läslyckan;2026-08-25;Q3;459,00;25,98;25,98;SEK;6970;6 % moms
+r08_stormarknad.jpg;Stormarknad Hagaberg;2026-09-02;Q3;168,90;25,43;25,43;SEK;5460;Känd leverantör
+r09_elektronikbolaget.jpg;Elektronikbolaget Max;2026-09-08;Q3;2 639,00;527,80;527,80;SEK;5410;Inventarie under gränsen för avskrivning
+r10_restaurang.jpg;Restaurang Vinkällaren;2026-09-15;Q3;1 048,00;136,24;92,00;SEK;6072;SVÅR: representation för 2 personer. Avdraget är begränsat, här schablon 46 kr per person. Kontrollera med revisorn
+r11_citypark.jpg;Citypark Parkering;2026-09-22;Q3;72,00;14,40;14,40;SEK;5800;
+r12_stormarknad.jpg;Stormarknad Hagaberg;2026-09-30;Q3;77,90;13,73;13,73;SEK;5460;Sista dagen i Q3
+r13_kontorshuset.jpg;Kontorshuset Norden;2026-10-01;Q4;1 295,00;259,00;259,00;SEK;6110;Första dagen i Q4
+r14_drivkraft.jpg;Drivkraft Bensin;2026-10-07;Q4;712,90;142,58;142,58;SEK;5611;
+r15_taxi.jpg;Taxi Stadsresan;2026-10-14;Q4;198,00;11,21;11,21;SEK;5800;
+r16_hotel.jpg;Hotel Am Spree;2026-10-20;Q4;129,00;8,44;0,00;EUR;5842;SVÅR: euro och tysk moms. Tysk moms dras inte av i svensk momsdeklaration. Bokför inte utan att räkna om till kronor
+r17_trygghet.jpg;Trygghet Försäkringsbyrå;2026-10-22;Q4;1 200,00;0,00;0,00;SEK;6310;Momsfritt: ska flaggas som ingen moms, men är rätt
+r18_pensionat.jpg;Pensionat Sjöliden;2026-10-27;Q4;1 180,00;126,43;126,43;SEK;5831;Känd leverantör
+r19_bokhandel.jpg;Bokhandel Läslyckan;2026-10-29;Q4;149,00;8,43;8,43;SEK;6970;Känd leverantör
+r20_kontorshuset.jpg;Kontorshuset Norden;2026-10-30;Q4;-129,00;-25,80;-25,80;SEK;6110;SVÅR: retur med negativt belopp. Minskar momsen. Nexvio bör flagga den
