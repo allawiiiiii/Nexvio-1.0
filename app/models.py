@@ -57,6 +57,25 @@ class InvoiceDB(Base):
         default="uploaded",
     )
 
+    # Filens innehåll som hash, så att samma foto inte läses in två gånger
+    file_hash: Mapped[str | None] = mapped_column(
+        String,
+        nullable=True,
+        index=True,
+    )
+
+    # Valutan på underlaget. Allt utom SEK granskas manuellt.
+    currency: Mapped[str] = mapped_column(
+        String,
+        default="SEK",
+    )
+
+    # Varför inläsningen misslyckades (status "failed")
+    processing_error: Mapped[str | None] = mapped_column(
+        String,
+        nullable=True,
+    )
+
     # "invoice" (leverantörsfaktura, betalas senare),
     # "receipt" (kvitto, redan betalt från företagskontot) eller
     # "sales_invoice" (kundfaktura som företaget skickar).

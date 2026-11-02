@@ -1,11 +1,10 @@
 from typing import List
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.core.security import get_current_user
 from app.config import UPLOAD_FOLDER
-from app.services.files import file_response, save_file
-from pathlib import Path
+from app.services.files import file_response
 from app.models import InvoiceDB, JournalEntryDB, JournalLineDB, UserDB
 from app.schemas import (
     InvoiceResponse,
@@ -13,8 +12,6 @@ from app.schemas import (
     InvoiceUpdate,
     JournalEntryResponse,
 )
-from app.services.ai import extract_invoice_data
-from app.services.ocr import extract_text_from_pdf
 from app.services.bookkeeping import BookkeepingError, create_purchase_journal
 from app.services.matching import unlink
 
@@ -55,66 +52,6 @@ async def read_invoice(
         raise HTTPException(status_code=404, detail="Invoice not found")
 
     return invoice
-
-
-@router.post("/upload")
-async def upload_invoice(
-    file: UploadFile = File(...),
-    db: Session = Depends(get_db),
-    current_user: UserDB = Depends(get_current_user),
-):
-    if file.filename is None:
-        raise HTTPException(
-            status_code=400,
-            detail="Filnamn saknas.",
-        )
-
-    extension = Path(file.filename).suffix.lower()
-
-    if extension != ".pdf":
-        raise HTTPException(
-            status_code=400,
-            detail="Endast PDF-fakturor stöds just nu.",
-        )
-
-    # Unikt namn på disk så att filer med samma namn inte skriver över varandra
-    file_path = save_file("invoices", await file.read(), extension)
-
-    raw_text = extract_text_from_pdf(str(UPLOAD_FOLDER / file_path))
-
-    try:
-        invoice_data = extract_invoice_data(raw_text)
-    except Exception as error:
-        print("Invoice extraction failed:", error)
-        raise HTTPException(
-            status_code=422,
-            detail="Nexvio kunde inte läsa fakturan. Kontrollera att PDF:en innehåller text.",
-        )
-
-    invoice = InvoiceDB(
-        user_id=current_user.id,
-        filename=file.filename,
-        file_path=file_path,
-        status="review_required",
-        raw_text=raw_text,
-        supplier=invoice_data["supplier"],
-        invoice_number=invoice_data["invoice_number"],
-        invoice_date=invoice_data["invoice_date"],
-        total_amount=invoice_data["total_amount"],
-        vat_amount=invoice_data["vat_amount"],
-        ai_summary=invoice_data["ai_summary"],
-    )
-
-    db.add(invoice)
-    db.commit()
-    db.refresh(invoice)
-
-    return {
-        "message": "Invoice uploaded successfully",
-        "id": invoice.id,
-        "filename": invoice.filename,
-        "status": invoice.status,
-    }
 
 
 @router.get("/{invoice_id}/file")
@@ -205,8 +142,14 @@ async def delete_invoice(
     for entry in invoice.journal_entries:
         db.delete(entry)
 
+    file_path = invoice.file_path
+
     db.delete(invoice)
     db.commit()
+
+    # Ett obokfört underlag behöver inte arkiveras
+    if file_path:
+        (UPLOAD_FOLDER / file_path).unlink(missing_ok=True)
 
     return {"message": "Invoice deleted successfully"}
 

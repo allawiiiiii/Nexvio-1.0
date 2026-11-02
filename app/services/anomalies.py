@@ -34,7 +34,14 @@ def find_anomalies(db: Session, user_id: int, today: date | None = None) -> list
     today = today or date.today()
     findings: list[dict] = []
 
-    documents = db.query(InvoiceDB).filter(InvoiceDB.user_id == user_id).all()
+    documents = (
+        db.query(InvoiceDB)
+        .filter(
+            InvoiceDB.user_id == user_id,
+            InvoiceDB.status.not_in(["processing", "failed"]),
+        )
+        .all()
+    )
 
     # Möjliga dubbletter: samma leverantör, typ och belopp
     seen: dict[tuple, InvoiceDB] = {}

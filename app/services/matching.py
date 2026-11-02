@@ -49,6 +49,11 @@ def supplier_words(supplier: str) -> set[str]:
     return {w for w in words if len(w) > 2 and w not in SUPPLIER_STOPWORDS}
 
 
+def supplier_key(supplier: str) -> frozenset[str] | None:
+    """Samma nyckel för "Clas Ohlson" och "Clas Ohlson AB"."""
+    return frozenset(supplier_words(supplier)) or None
+
+
 def match_score(invoice: InvoiceDB, transaction: TransactionDB) -> float:
     """
     Högre är bättre. Beloppet måste redan stämma; namn och datum avgör
@@ -213,6 +218,8 @@ def match_transactions(db: Session, user_id: int) -> int:
                 InvoiceDB.paid == False,
                 (InvoiceDB.doc_type == "receipt") & InvoiceDB.id.not_in(linked_ids),
             ),
+            # Underlag som inte är färdiglästa har inget belopp än
+            InvoiceDB.status.not_in(["processing", "failed"]),
             # Kundfakturor matchas först när de är skickade
             or_(InvoiceDB.doc_type != "sales_invoice", InvoiceDB.status == "booked"),
         )

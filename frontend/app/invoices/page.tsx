@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 
 import Header from "@/components/layout/Header";
 import Sidebar from "@/components/layout/Sidebar";
 import InvoiceTable from "@/components/invoices/InvoiceTable";
-import UploadButton from "@/components/ui/UploadButton";
+import BatchUpload from "@/components/ui/BatchUpload";
 import { apiFetch } from "@/lib/api";
 
 type Invoice = {
@@ -19,7 +18,6 @@ type Invoice = {
 };
 
 export default function InvoicesPage() {
-  const router = useRouter();
   const [invoices, setInvoices] = useState<Invoice[]>([]);
 
   useEffect(() => {
@@ -66,12 +64,7 @@ export default function InvoicesPage() {
             </p>
           </div>
 
-          <UploadButton<{ id: number }>
-            endpoint="/invoices/upload"
-            label="Ladda upp faktura"
-            busyLabel="Nexvio läser fakturan..."
-            onUploaded={(data) => router.push(`/invoices/${data.id}`)}
-          />
+          <BatchUpload docType="invoice" label="Ladda upp fakturor" />
         </div>
 
         <InvoiceTable invoices={invoices} />

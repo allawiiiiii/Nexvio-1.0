@@ -22,7 +22,7 @@ function buildTodos(dashboard: Dashboard): Todo[] {
       icon: <Clock3 className="text-amber-600" size={20} />,
       title: `Granska ${plural(dashboard.invoices_review_required, "faktura", "fakturor")}`,
       description: "Kontrollera AI:s tolkning och godkänn.",
-      href: "/invoices",
+      href: "/review",
     });
   }
 
@@ -43,7 +43,7 @@ function buildTodos(dashboard: Dashboard): Todo[] {
       icon: <Receipt className="text-amber-600" size={20} />,
       title: `Hantera ${plural(receiptTodos, "kvitto", "kvitton")}`,
       description: "Granska kvittot och skapa bokföringsförslag.",
-      href: "/receipts",
+      href: "/review",
     });
   }
 
@@ -52,7 +52,7 @@ function buildTodos(dashboard: Dashboard): Todo[] {
       icon: <CheckCircle2 className="text-green-600" size={20} />,
       title: `Bokför ${plural(dashboard.journal_drafts, "förslag", "förslag")}`,
       description: "Verifikationerna väntar på ditt godkännande.",
-      href: "/journals",
+      href: "/review",
     });
   }
 

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
+  ListChecks,
   FileText,
   Receipt,
   Building2,
@@ -19,6 +20,11 @@ const items = [
     icon: LayoutDashboard,
     label: "Översikt",
     href: "/",
+  },
+  {
+    icon: ListChecks,
+    label: "Granska",
+    href: "/review",
   },
   {
     icon: Send,

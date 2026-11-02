@@ -1,12 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-
-import UploadButton from "@/components/ui/UploadButton";
+import BatchUpload from "@/components/ui/BatchUpload";
 
 export default function Hero() {
-  const router = useRouter();
-
   return (
     <section className="mb-10 rounded-3xl border border-[#EBE5DC] bg-white p-8 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-6">
@@ -28,12 +24,7 @@ export default function Hero() {
           </p>
         </div>
 
-        <UploadButton<{ id: number }>
-          endpoint="/invoices/upload"
-          label="Ladda upp faktura"
-          busyLabel="Nexvio läser fakturan..."
-          onUploaded={(data) => router.push(`/invoices/${data.id}`)}
-        />
+        <BatchUpload docType="invoice" label="Ladda upp fakturor" />
       </div>
     </section>
   );

@@ -4,6 +4,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.models import InvoiceDB, JournalEntryDB, JournalLineDB
+from app.services.matching import supplier_key
 
 
 def validate_lines(lines: list[dict]) -> str | None:
@@ -53,7 +54,82 @@ class BookkeepingError(Exception):
     """Ett regelbrott som ska visas för användaren."""
 
 
-def create_purchase_journal(db: Session, invoice: InvoiceDB) -> JournalEntryDB:
+def cost_lines(entry: JournalEntryDB) -> list[JournalLineDB]:
+    """Debetrader utom moms, dvs. det som köpet konterades på."""
+    return [
+        line for line in entry.lines if line.debit > 0 and not line.account.startswith("26")
+    ]
+
+
+def remembered_accounts(db: Session, user_id: int) -> dict:
+    """
+    Kontot som senast användes per leverantör, från bokförda inköp. Är senaste
+    inköpet delat på flera konton är värdet None, och då minns vi inget.
+    """
+    entries = (
+        db.query(JournalEntryDB)
+        .filter(
+            JournalEntryDB.user_id == user_id,
+            JournalEntryDB.kind == "purchase",
+            JournalEntryDB.status == "approved",
+            JournalEntryDB.invoice_id.is_not(None),
+        )
+        .order_by(JournalEntryDB.approved_at.desc(), JournalEntryDB.id.desc())
+        .all()
+    )
+
+    accounts: dict = {}
+
+    for entry in entries:
+        key = supplier_key(entry.invoice.supplier)
+
+        if key and key not in accounts:
+            costs = {line.account for line in cost_lines(entry)}
+            accounts[key] = costs.pop() if len(costs) == 1 else None
+
+    return accounts
+
+
+def remembered_lines(db: Session, invoice: InvoiceDB) -> list[JournalLineDB] | None:
+    """Verifikationsrader utifrån leverantörens senaste konto, utan AI-anrop."""
+    key = supplier_key(invoice.supplier)
+    account = remembered_accounts(db, invoice.user_id).get(key) if key else None
+
+    if account is None:
+        return None
+
+    total = round(invoice.total_amount, 2)
+    vat = round(invoice.vat_amount, 2)
+
+    lines = [
+        JournalLineDB(
+            account=account,
+            description=invoice.supplier,
+            debit=round(total - vat, 2),
+            credit=0,
+        )
+    ]
+
+    if vat:
+        lines.append(
+            JournalLineDB(account="2641", description="Ingående moms", debit=vat, credit=0)
+        )
+
+    # Kvitton är redan betalda från företagskontot; fakturor blir en skuld
+    credit_account = "1930" if invoice.doc_type == "receipt" else "2440"
+
+    lines.append(
+        JournalLineDB(account=credit_account, description=invoice.supplier, debit=0, credit=total)
+    )
+
+    return lines
+
+
+def create_purchase_journal(
+    db: Session,
+    invoice: InvoiceDB,
+    require_approved: bool = True,
+) -> JournalEntryDB:
     """
     Skapar ett AI-genererat bokföringsförslag för en godkänd faktura eller
     ett godkänt kvitto. Finns redan ett förslag returneras det.
@@ -64,7 +140,7 @@ def create_purchase_journal(db: Session, invoice: InvoiceDB) -> JournalEntryDB:
     if invoice.source != "nexvio":
         raise BookkeepingError("Underlaget är redan bokfört i Fortnox och bokförs inte igen.")
 
-    if invoice.status != "approved":
+    if require_approved and invoice.status != "approved":
         raise BookkeepingError("Underlaget måste godkännas först.")
 
     existing = (
@@ -78,6 +154,22 @@ def create_purchase_journal(db: Session, invoice: InvoiceDB) -> JournalEntryDB:
 
     if existing:
         return existing
+
+    remembered = remembered_lines(db, invoice)
+
+    if remembered is not None:
+        entry = JournalEntryDB(
+            user_id=invoice.user_id,
+            invoice_id=invoice.id,
+            status="draft",
+            lines=remembered,
+        )
+
+        db.add(entry)
+        db.commit()
+        db.refresh(entry)
+
+        return entry
 
     ai_result = suggest_journal_entry(invoice)
 
@@ -125,6 +217,10 @@ def approve_journal_entry(db: Session, entry: JournalEntryDB, user_id: int) -> N
 
     if error:
         raise BookkeepingError(error)
+
+    # Att bokföra ett inköp godkänner också underlaget
+    if entry.kind == "purchase" and entry.invoice is not None:
+        entry.invoice.status = "approved"
 
     entry.status = "approved"
     entry.approved_at = datetime.utcnow()

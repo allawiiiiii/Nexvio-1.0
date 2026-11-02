@@ -127,23 +127,31 @@ Summary:
     return json.loads(response.output_text)
 
 
-def extract_receipt_data(raw_text: str | None, image: tuple[bytes, str] | None = None):
+def extract_document(
+    doc_type: str,
+    raw_text: str | None,
+    image: tuple[bytes, str] | None = None,
+):
     """
-    Läser ett kvitto, antingen som text (PDF med textlager) eller som bild
-    (foto eller skannad PDF). image är (bytes, mime-typ).
+    Läser en faktura eller ett kvitto, antingen som text (PDF med textlager)
+    eller som bild (foto eller skannad PDF). image är (bytes, mime-typ).
     """
-    instructions = """
+    document = "receipt" if doc_type == "receipt" else "supplier invoice"
+
+    instructions = f"""
 You are an expert accounting assistant.
 
-Extract the following fields from this Swedish receipt.
+Extract the following fields from this Swedish {document}.
 
 Return ONLY valid JSON with these fields:
-- supplier: string (the store or company that sold the goods)
-- invoice_number: string or null (receipt or transaction number)
+- supplier: string (the company that sold the goods or services)
+- invoice_number: string or null (invoice, receipt or transaction number)
 - invoice_date: YYYY-MM-DD
-- total_amount: number (total paid including VAT)
+- due_date: YYYY-MM-DD or null
+- total_amount: number (total including VAT)
 - vat_amount: number (total VAT, 0 if none is shown)
-- ai_summary: string (maximum 2 short sentences: where, what and how much)
+- currency: ISO code, e.g. SEK or EUR
+- ai_summary: string (maximum 2 short sentences: from whom, what and how much)
 
 Do not include currency symbols or spaces in numbers.
 """
@@ -151,7 +159,7 @@ Do not include currency symbols or spaces in numbers.
     content = [{"type": "input_text", "text": instructions}]
 
     if raw_text:
-        content.append({"type": "input_text", "text": f"Receipt:\n\n{raw_text}"})
+        content.append({"type": "input_text", "text": f"Document:\n\n{raw_text}"})
 
     if image is not None:
         data, mime = image
@@ -165,4 +173,7 @@ Do not include currency symbols or spaces in numbers.
         input=[{"role": "user", "content": content}],
     )
 
-    return json.loads(response.output_text)
+    # Modellen svarar ibland med JSON i ett kodblock
+    text = response.output_text.strip().removeprefix("```json").removeprefix("```").removesuffix("```")
+
+    return json.loads(text)

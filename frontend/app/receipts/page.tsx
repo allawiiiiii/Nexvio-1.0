@@ -6,7 +6,7 @@ import { CheckCircle2, Clock3 } from "lucide-react";
 
 import Header from "@/components/layout/Header";
 import Sidebar from "@/components/layout/Sidebar";
-import UploadButton from "@/components/ui/UploadButton";
+import BatchUpload from "@/components/ui/BatchUpload";
 import { apiFetch } from "@/lib/api";
 
 type Receipt = {
@@ -65,13 +65,7 @@ export default function ReceiptsPage() {
             </p>
           </div>
 
-          <UploadButton<{ id: number }>
-            endpoint="/receipts/upload"
-            label="Ladda upp kvitto"
-            busyLabel="Nexvio läser kvittot..."
-            accept="application/pdf,image/jpeg,image/png,image/webp"
-            onUploaded={(data) => router.push(`/invoices/${data.id}`)}
-          />
+          <BatchUpload docType="receipt" label="Ladda upp kvitton" />
         </div>
 
         <div className="overflow-hidden rounded-3xl border border-[#EBE5DC] bg-white shadow-sm">
@@ -90,7 +84,7 @@ export default function ReceiptsPage() {
               {receipts.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-6 py-10 text-center text-[#6B665F]">
-                    Inga kvitton ännu. Ladda upp ett foto eller en PDF av ett kvitto.
+                    Inga kvitton ännu. Ladda upp foton eller PDF:er av dina kvitton.
                   </td>
                 </tr>
               ) : (
