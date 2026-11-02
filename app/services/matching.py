@@ -1,4 +1,5 @@
 import re
+import unicodedata
 from datetime import date
 
 from sqlalchemy import or_
@@ -16,6 +17,12 @@ from app.models import (
 ACCOUNTS_PAYABLE = "2440"
 ACCOUNTS_RECEIVABLE = "1510"
 BANK_ACCOUNT = "1930"
+
+# Hur många dagar bankdatumet får skilja från underlagets datum vid automatisk
+# matchning (före, efter). Kortköp dras några dagar efter köpet, medan fakturor
+# betalas närmare förfallodagen. Utanför fönstret kan man fortfarande matcha manuellt.
+RECEIPT_DAYS = (-3, 10)
+INVOICE_DAYS = (-10, 120)
 
 # Ord som inte säger något om vem leverantören är
 SUPPLIER_STOPWORDS = {"ab", "hb", "kb", "inc", "ltd", "sverige", "sweden", "aktiebolag"}
@@ -49,6 +56,30 @@ def supplier_words(supplier: str) -> set[str]:
     return {w for w in words if len(w) > 2 and w not in SUPPLIER_STOPWORDS}
 
 
+def fold(text: str) -> str:
+    """Banker skriver ofta utan å, ä, ö och é: "CAFE LINDGARDEN"."""
+    decomposed = unicodedata.normalize("NFKD", text.lower())
+    return "".join(ch for ch in decomposed if not unicodedata.combining(ch))
+
+
+def name_matches(invoice: InvoiceDB, transaction: TransactionDB) -> bool:
+    description = fold(transaction.description)
+    return any(fold(word) in description for word in supplier_words(invoice.supplier))
+
+
+def date_fits(invoice: InvoiceDB, transaction: TransactionDB) -> bool:
+    invoice_date = parse_date(invoice.invoice_date)
+    transaction_date = parse_date(transaction.date)
+
+    # Utan datum är beloppet inte nog: då måste namnet också stämma
+    if invoice_date is None or transaction_date is None:
+        return name_matches(invoice, transaction)
+
+    earliest, latest = RECEIPT_DAYS if invoice.doc_type == "receipt" else INVOICE_DAYS
+
+    return earliest <= (transaction_date - invoice_date).days <= latest
+
+
 def supplier_key(supplier: str) -> frozenset[str] | None:
     """Samma nyckel för "Clas Ohlson" och "Clas Ohlson AB"."""
     return frozenset(supplier_words(supplier)) or None
@@ -63,7 +94,7 @@ def match_score(invoice: InvoiceDB, transaction: TransactionDB) -> float:
 
     description = transaction.description.lower()
 
-    if any(word in description for word in supplier_words(invoice.supplier)):
+    if name_matches(invoice, transaction):
         score += 10
 
     # Kunder anger ofta fakturanumret som referens vid inbetalning
@@ -244,6 +275,7 @@ def match_transactions(db: Session, user_id: int) -> int:
             if transaction.status == "unmatched"
             and direction_matches(invoice, transaction)
             and amounts_match(invoice, transaction)
+            and date_fits(invoice, transaction)
         ]
 
         if not candidates:
