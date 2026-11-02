@@ -68,7 +68,7 @@ def update_customer(
     )
 
     if customer is None:
-        raise HTTPException(status_code=404, detail="Customer not found")
+        raise HTTPException(status_code=404, detail="Kunden hittades inte.")
 
     values = clean(data)
 

@@ -56,7 +56,7 @@ function buildInsights(dashboard: Dashboard, anomalies: Anomaly[]): Insight[] {
           ? `${formatKr(-vat)} i moms att få tillbaka`
           : `${formatKr(vat)} i moms att betala`,
       description: `Baserat på bokfört ${dashboard.vat_quarter_start} – ${dashboard.vat_quarter_end}.`,
-      href: "/vat",
+      href: "/moms",
     });
   }
 

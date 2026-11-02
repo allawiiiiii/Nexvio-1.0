@@ -26,7 +26,7 @@ Rules:
 - invoice_date: YYYY-MM-DD
 - total_amount: number
 - vat_amount: number
-- ai_summary: string (maximum 2 short sentences)
+- ai_summary: string in Swedish (maximum 2 short sentences)
 
 The summary should briefly describe:
 - who sent the invoice
@@ -75,6 +75,7 @@ Rules:
 - Separate VAT.
 {credit_rule}
 - Debit and credit must balance exactly.
+- Write every description in Swedish.
 - Return ONLY valid JSON.
 
 JSON format:
@@ -83,19 +84,19 @@ JSON format:
     "lines": [
         {{
             "account": "4010",
-            "description": "Purchases",
+            "description": "Inköp",
             "debit": 10000,
             "credit": 0
         }},
         {{
             "account": "2641",
-            "description": "Input VAT",
+            "description": "Ingående moms",
             "debit": 2500,
             "credit": 0
         }},
         {{
             "account": "2440",
-            "description": "Accounts payable",
+            "description": "Leverantörsskuld",
             "debit": 0,
             "credit": 12500
         }}
@@ -151,7 +152,7 @@ Return ONLY valid JSON with these fields:
 - total_amount: number (total including VAT)
 - vat_amount: number (total VAT, 0 if none is shown)
 - currency: ISO code, e.g. SEK or EUR
-- ai_summary: string (maximum 2 short sentences: from whom, what and how much)
+- ai_summary: string in Swedish (maximum 2 short sentences: from whom, what and how much)
 
 Do not include currency symbols or spaces in numbers.
 """

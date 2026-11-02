@@ -15,7 +15,7 @@ const serif = DM_Serif_Display({
 
 export const metadata: Metadata = {
   title: "Nexvio",
-  description: "AI-powered financial assistant for small businesses",
+  description: "AI-driven ekonomi för svenska småföretag",
 };
 
 export default function RootLayout({
@@ -25,7 +25,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="sv"
       className={`${inter.variable} ${serif.variable} h-full antialiased`}
     >
       <body className="min-h-screen bg-[#FAF8F4] text-[#201C18]">

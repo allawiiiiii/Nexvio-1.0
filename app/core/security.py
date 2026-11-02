@@ -68,7 +68,7 @@ def get_current_user(
         if user_id is None:
             raise HTTPException(
                 status_code=401,
-                detail="Invalid authentication credentials.",
+                detail="Du behöver logga in igen.",
             )
 
         user = db.query(UserDB).filter(UserDB.id == int(user_id)).first()
@@ -76,7 +76,7 @@ def get_current_user(
         if user is None:
             raise HTTPException(
                 status_code=401,
-                detail="User not found.",
+                detail="Användaren hittades inte.",
             )
 
         return user
@@ -84,5 +84,5 @@ def get_current_user(
     except Exception:
         raise HTTPException(
             status_code=401,
-            detail="Invalid authentication credentials.",
+            detail="Du behöver logga in igen.",
         )

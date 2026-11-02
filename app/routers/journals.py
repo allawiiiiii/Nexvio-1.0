@@ -37,7 +37,7 @@ def get_user_journal(db: Session, journal_id: int, user_id: int) -> JournalEntry
     )
 
     if entry is None:
-        raise HTTPException(status_code=404, detail="Journal entry not found")
+        raise HTTPException(status_code=404, detail="Verifikationen hittades inte.")
 
     return entry
 
@@ -195,4 +195,4 @@ async def delete_journal(
 
     db.commit()
 
-    return {"message": "Journal entry deleted successfully"}
+    return {"message": "Verifikationen är borttagen."}

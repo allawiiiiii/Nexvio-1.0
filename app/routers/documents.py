@@ -82,7 +82,7 @@ def retry(
     )
 
     if document is None:
-        raise HTTPException(status_code=404, detail="Document not found")
+        raise HTTPException(status_code=404, detail="Underlaget hittades inte.")
 
     try:
         retry_document(db, document)

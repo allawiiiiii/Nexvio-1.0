@@ -54,7 +54,7 @@ const items = [
   {
     icon: Percent,
     label: "Moms",
-    href: "/vat",
+    href: "/moms",
   },
   {
     icon: Sparkles,

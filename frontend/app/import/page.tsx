@@ -224,7 +224,7 @@ export default function ImportPage() {
                   Bokföring
                 </Link>{" "}
                 och räknas med i{" "}
-                <Link href="/vat" className="font-medium underline">
+                <Link href="/moms" className="font-medium underline">
                   momsrapporten
                 </Link>{" "}
                 och SIE-exporten.

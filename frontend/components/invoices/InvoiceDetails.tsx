@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 
 import { apiFetch } from "@/lib/api";
 
@@ -14,6 +13,7 @@ type InvoiceDetailsProps = {
     total_amount: number;
     vat_amount: number;
     currency: string;
+    doc_type?: string;
   };
 };
 
@@ -41,7 +41,10 @@ const [vatAmount, setVatAmount] = useState(
   invoice.vat_amount
 );
 
-const router = useRouter();
+const isReceipt = invoice.doc_type === "receipt";
+
+// Svenska kronor skrivs som kr; andra valutor med sin kod
+const unit = invoice.currency === "SEK" ? "kr" : invoice.currency;
 
 async function saveInvoice() {
   const res = await apiFetch(
@@ -65,12 +68,12 @@ async function saveInvoice() {
   }
 
   if (!res.ok) {
-    alert("Failed to save invoice.");
+    alert("Uppgifterna kunde inte sparas.");
     return;
   }
 
-  setIsEditing(false);
-  router.refresh();
+  // Visa de sparade värdena
+  window.location.reload();
 }
 
 function cancelEdit() {
@@ -86,7 +89,7 @@ function cancelEdit() {
     <div className="mb-8 rounded-xl bg-white p-8 shadow">
       <div className="mb-6 flex items-center justify-between">
   <h2 className="text-2xl font-semibold text-slate-900">
-    Invoice Details
+    {isReceipt ? "Kvittouppgifter" : "Fakturauppgifter"}
   </h2>
 
   <div className="flex gap-2">
@@ -95,7 +98,7 @@ function cancelEdit() {
     onClick={saveInvoice}
     className="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700"
   >
-    Save
+    Spara
   </button>
   )}
 
@@ -109,7 +112,7 @@ function cancelEdit() {
   }}
   className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-100"
 >
-  {isEditing ? "Cancel" : "Edit"}
+  {isEditing ? "Avbryt" : "Ändra"}
 </button>
 
 </div>
@@ -117,7 +120,7 @@ function cancelEdit() {
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div>
-          <p className="text-sm text-slate-500">Invoice Number</p>
+          <p className="text-sm text-slate-500">{isReceipt ? "Kvittonummer" : "Fakturanummer"}</p>
           {isEditing ? (
   <input
     value={invoiceNumber}
@@ -126,13 +129,13 @@ function cancelEdit() {
   />
 ) : (
   <p className="text-lg font-medium">
-    {invoice.invoice_number ?? "-"}
+    {invoice.invoice_number || "-"}
   </p>
 )}
         </div>
 
         <div>
-          <p className="text-sm text-slate-500">Invoice Date</p>
+          <p className="text-sm text-slate-500">Datum</p>
           {isEditing ? (
   <input
     type="date"
@@ -142,13 +145,13 @@ function cancelEdit() {
   />
 ) : (
   <p className="text-lg font-medium">
-    {invoice.invoice_date ?? "-"}
+    {invoice.invoice_date || "-"}
   </p>
 )}
         </div>
 
         <div>
-          <p className="text-sm text-slate-500">Total Amount</p>
+          <p className="text-sm text-slate-500">Totalt</p>
           {isEditing ? (
   <input
     type="number"
@@ -159,13 +162,13 @@ function cancelEdit() {
   />
 ) : (
   <p className="text-lg font-medium">
-    {invoice.total_amount.toLocaleString("sv-SE")} {invoice.currency}
+    {invoice.total_amount.toLocaleString("sv-SE")} {unit}
   </p>
 )}
         </div>
 
         <div>
-          <p className="text-sm text-slate-500">VAT</p>
+          <p className="text-sm text-slate-500">Moms</p>
           {isEditing ? (
   <input
     type="number"
@@ -176,7 +179,7 @@ function cancelEdit() {
   />
 ) : (
   <p className="text-lg font-medium">
-    {invoice.vat_amount.toLocaleString("sv-SE")} {invoice.currency}
+    {invoice.vat_amount.toLocaleString("sv-SE")} {unit}
   </p>
 )}
         </div>

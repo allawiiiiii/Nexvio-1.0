@@ -55,7 +55,7 @@ async def read_invoice(
     )
 
     if invoice is None:
-        raise HTTPException(status_code=404, detail="Invoice not found")
+        raise HTTPException(status_code=404, detail="Underlaget hittades inte.")
 
     return invoice
 
@@ -73,7 +73,7 @@ async def read_invoice_file(
     )
 
     if invoice is None:
-        raise HTTPException(status_code=404, detail="Invoice not found")
+        raise HTTPException(status_code=404, detail="Underlaget hittades inte.")
 
     return file_response(invoice.file_path, invoice.filename)
 
@@ -97,7 +97,7 @@ async def convert_invoice_currency(
     )
 
     if invoice is None:
-        raise HTTPException(status_code=404, detail="Invoice not found")
+        raise HTTPException(status_code=404, detail="Underlaget hittades inte.")
 
     try:
         convert_to_sek(db, invoice, conversion.total_sek)
@@ -130,7 +130,7 @@ async def update_invoice(
     )
 
     if invoice is None:
-        raise HTTPException(status_code=404, detail="Invoice not found")
+        raise HTTPException(status_code=404, detail="Underlaget hittades inte.")
 
     if invoice.doc_type == "sales_invoice":
         raise HTTPException(
@@ -166,7 +166,7 @@ async def delete_invoice(
     )
 
     if invoice is None:
-        raise HTTPException(status_code=404, detail="Invoice not found")
+        raise HTTPException(status_code=404, detail="Underlaget hittades inte.")
 
     # Bokföringslagen: bokförda verifikationer får inte raderas, bara rättas
     if any(entry.status == "approved" for entry in invoice.journal_entries):
@@ -191,7 +191,7 @@ async def delete_invoice(
     if file_path:
         (UPLOAD_FOLDER / file_path).unlink(missing_ok=True)
 
-    return {"message": "Invoice deleted successfully"}
+    return {"message": "Underlaget är borttaget."}
 
 
 # --------- APPROVE INVOICE ---------
@@ -211,7 +211,7 @@ async def approve_invoice(
     )
 
     if invoice is None:
-        raise HTTPException(status_code=404, detail="Invoice not found")
+        raise HTTPException(status_code=404, detail="Underlaget hittades inte.")
 
     if invoice.doc_type == "sales_invoice":
         raise HTTPException(
@@ -248,7 +248,7 @@ async def create_journal(
     if invoice is None:
         raise HTTPException(
             status_code=404,
-            detail="Invoice not found",
+            detail="Underlaget hittades inte.",
         )
 
     if invoice.doc_type == "sales_invoice":

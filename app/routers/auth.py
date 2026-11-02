@@ -63,13 +63,13 @@ def login_user(
     if not user:
         raise HTTPException(
             status_code=401,
-            detail="Incorrect email or password.",
+            detail="Fel e-post eller lösenord.",
         )
 
     if not verify_password(form_data.password, user.password_hash):
         raise HTTPException(
             status_code=401,
-            detail="Incorrect email or password.",
+            detail="Fel e-post eller lösenord.",
         )
 
     access_token = create_access_token(data={"sub": str(user.id)})

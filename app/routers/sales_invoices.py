@@ -35,7 +35,7 @@ def get_user_sales_invoice(db: Session, invoice_id: int, user_id: int) -> Invoic
     )
 
     if invoice is None:
-        raise HTTPException(status_code=404, detail="Invoice not found")
+        raise HTTPException(status_code=404, detail="Underlaget hittades inte.")
 
     return invoice
 
@@ -76,7 +76,7 @@ def apply_input(db: Session, invoice: InvoiceDB, data: SalesInvoiceInput, user_i
         )
 
         if customer is None:
-            raise HTTPException(status_code=404, detail="Customer not found")
+            raise HTTPException(status_code=404, detail="Kunden hittades inte.")
 
         invoice.customer = customer
         invoice.supplier = customer.name
@@ -210,7 +210,7 @@ def delete_sales_invoice(
     db.delete(invoice)
     db.commit()
 
-    return {"message": "Sales invoice deleted successfully"}
+    return {"message": "Kundfakturan är borttagen."}
 
 
 # --------- FINALIZE (NUMBER + BOOK) ---------

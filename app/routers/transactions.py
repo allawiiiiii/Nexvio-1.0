@@ -27,7 +27,7 @@ def get_user_transaction(
     )
 
     if transaction is None:
-        raise HTTPException(status_code=404, detail="Transaction not found")
+        raise HTTPException(status_code=404, detail="Transaktionen hittades inte.")
 
     return transaction
 
@@ -76,7 +76,7 @@ def match_transaction(
     )
 
     if invoice is None:
-        raise HTTPException(status_code=404, detail="Invoice not found")
+        raise HTTPException(status_code=404, detail="Underlaget hittades inte.")
 
     error = manual_match_error(invoice, transaction)
 
