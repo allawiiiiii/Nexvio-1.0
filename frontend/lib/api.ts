@@ -1,4 +1,5 @@
-export const API_URL = "http://127.0.0.1:8000";
+// I produktion ligger API:t på samma adress under /api
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
 
 function redirectToLogin() {
   localStorage.removeItem("access_token");

@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { CheckCircle2, Plus, Trash2 } from "lucide-react";
 
+import { API_URL } from "@/lib/api";
+
 import type { JournalEntry } from "./types";
 
 type EditableLine = {
@@ -66,7 +68,7 @@ export default function JournalEditor({
     setError(null);
 
     try {
-      const res = await fetch(`http://127.0.0.1:8000/journals/${journal.id}${path}`, {
+      const res = await fetch(`${API_URL}/journals/${journal.id}${path}`, {
         ...init,
         headers: {
           ...init.headers,

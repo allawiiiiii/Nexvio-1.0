@@ -1,8 +1,15 @@
 .git
 .env
+.env.*
+.claude
 frontend
 uploads
+test_data
+deploy
+test_*.py
 **/__pycache__
 *.pyc
 venv
 .venv
+backups
+backups_test

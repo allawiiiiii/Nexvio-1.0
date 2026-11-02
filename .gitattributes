@@ -1,0 +1,3 @@
+# Skript och konfiguration körs på Linux och ska ha Linux-radslut
+*.sh text eol=lf
+deploy/Caddyfile text eol=lf

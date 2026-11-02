@@ -45,6 +45,11 @@ export default function RegisterPage() {
       if (!registerRes.ok) {
         const data = await registerRes.json().catch(() => null);
 
+        if (registerRes.status === 403 || registerRes.status === 429) {
+          setError(data?.detail ?? "Kontot kunde inte skapas.");
+          return;
+        }
+
         const invalidEmail =
           Array.isArray(data?.detail) &&
           data.detail.some((issue: { loc?: string[] }) => issue.loc?.includes("email"));

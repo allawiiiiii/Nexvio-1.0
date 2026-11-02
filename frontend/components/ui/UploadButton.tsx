@@ -3,6 +3,8 @@
 import { useRef, useState } from "react";
 import { Upload } from "lucide-react";
 
+import { API_URL } from "@/lib/api";
+
 type UploadButtonProps<T> = {
   endpoint: string;
   label: string;
@@ -37,7 +39,7 @@ export default function UploadButton<T>({
     setError(null);
 
     try {
-      const res = await fetch(`http://127.0.0.1:8000${endpoint}`, {
+      const res = await fetch(`${API_URL}${endpoint}`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,

@@ -13,9 +13,15 @@ from pathlib import Path
 
 from sqlalchemy.orm import Session
 
-from app.config import UPLOAD_FOLDER
+from app.config import DAILY_DOCUMENT_LIMIT, UPLOAD_FOLDER
 from app.database import SessionLocal
-from app.models import InvoiceDB, JournalEntryDB, StatementDB, TransactionDB
+from app.models import (
+    FortnoxConnectionDB,
+    InvoiceDB,
+    JournalEntryDB,
+    StatementDB,
+    TransactionDB,
+)
 from app.services import ai
 from app.services.bookkeeping import (
     BookkeepingError,
@@ -71,6 +77,23 @@ def create_document(
 
     if len(data) > MAX_SIZE:
         raise DocumentError("Filen är större än 15 MB.")
+
+    since = datetime.utcnow() - timedelta(days=1)
+
+    uploaded_today = (
+        db.query(InvoiceDB)
+        .filter(
+            InvoiceDB.user_id == user_id,
+            InvoiceDB.file_hash.is_not(None),
+            InvoiceDB.created_at >= since,
+        )
+        .count()
+    )
+
+    if uploaded_today >= DAILY_DOCUMENT_LIMIT:
+        raise DocumentError(
+            f"Gränsen på {DAILY_DOCUMENT_LIMIT} uppladdningar per dygn är nådd. Försök igen senare."
+        )
 
     file_hash = hashlib.sha256(data).hexdigest()
 
@@ -197,6 +220,39 @@ def process_document(document_id: int) -> None:
 def match_documents(db: Session, user_id: int) -> None:
     with _match_lock:
         match_transactions(db, user_id)
+
+
+def recover_interrupted() -> None:
+    """
+    Körs när servern startar. Jobb i bakgrunden försvinner vid en omstart, så
+    filer som inte hann läsas köas igen och avbrutna Fortnox-importer markeras.
+    """
+    db = SessionLocal()
+
+    try:
+        waiting = db.query(InvoiceDB.id).filter(InvoiceDB.status == "processing").all()
+
+        for (document_id,) in waiting:
+            enqueue(document_id)
+
+        interrupted = (
+            db.query(FortnoxConnectionDB)
+            .filter(FortnoxConnectionDB.import_status == "running")
+            .all()
+        )
+
+        for connection in interrupted:
+            connection.import_status = "failed"
+            connection.import_step = None
+            connection.import_error = "Importen avbröts av en omstart. Starta den igen."
+
+        db.commit()
+    except Exception:
+        # Till exempel om databasen inte är migrerad än; servern ska ändå starta
+        db.rollback()
+        print("Recovery on startup failed:", traceback.format_exc())
+    finally:
+        db.close()
 
 
 def retry_document(db: Session, document: InvoiceDB) -> None:

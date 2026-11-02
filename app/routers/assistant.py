@@ -13,6 +13,7 @@ from app.schemas import (
 from app.services.anomalies import find_anomalies
 from app.services.assistant import ACTION_NAMES, chat, execute_action
 from app.services.bookkeeping import BookkeepingError
+from app.services.limits import ASSISTANT_QUESTIONS
 
 router = APIRouter(
     prefix="/assistant",
@@ -26,6 +27,14 @@ def assistant_chat(
     db: Session = Depends(get_db),
     current_user: UserDB = Depends(get_current_user),
 ):
+    if ASSISTANT_QUESTIONS.is_blocked(str(current_user.id)):
+        raise HTTPException(
+            status_code=429,
+            detail="Du har ställt många frågor det senaste dygnet. Försök igen senare.",
+        )
+
+    ASSISTANT_QUESTIONS.add(str(current_user.id))
+
     if not request.messages or request.messages[-1].role != "user":
         raise HTTPException(status_code=400, detail="Sista meddelandet måste vara en fråga.")
 

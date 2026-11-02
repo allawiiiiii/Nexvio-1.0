@@ -3,10 +3,15 @@
 
 import os
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 from openai import OpenAI
 from dotenv import load_dotenv
+from app.config import ALLOWED_ORIGINS, IS_PRODUCTION
+from app.database import get_db
+from app.services.documents import recover_interrupted
 from app.routers import invoices
 from app.routers import dashboard
 from app.routers import statements
@@ -32,13 +37,15 @@ load_dotenv()
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
 # --------- FASTAPI APP ---------
-app = FastAPI()
+app = FastAPI(
+    docs_url=None if IS_PRODUCTION else "/docs",
+    redoc_url=None if IS_PRODUCTION else "/redoc",
+    openapi_url=None if IS_PRODUCTION else "/openapi.json",
+)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-    ],
+    allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -80,3 +87,18 @@ app.include_router(imports.router)
 app.include_router(fortnox.router)
 
 app.include_router(documents.router)
+
+
+@app.on_event("startup")
+def on_startup():
+    recover_interrupted()
+
+
+@app.get("/health")
+def health(db: Session = Depends(get_db)):
+    try:
+        db.execute(text("SELECT 1"))
+    except Exception:
+        raise HTTPException(status_code=503, detail="Databasen svarar inte.")
+
+    return {"status": "ok"}

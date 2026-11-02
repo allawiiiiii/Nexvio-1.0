@@ -14,6 +14,8 @@ from app.services.statement_parser import (
     save_transactions,
 )
 
+MAX_SIZE = 15 * 1024 * 1024
+
 router = APIRouter(
     prefix="/statements",
     tags=["Statements"],
@@ -36,6 +38,12 @@ async def upload_statement(
         )
 
     file_bytes = await file.read()
+
+    if len(file_bytes) > MAX_SIZE:
+        raise HTTPException(status_code=400, detail="Filen är större än 15 MB.")
+
+    if Path(file.filename).suffix.lower() != ".pdf":
+        raise HTTPException(status_code=400, detail="Kontoutdrag måste vara PDF.")
 
     file_hash = hashlib.sha256(file_bytes).hexdigest()
 

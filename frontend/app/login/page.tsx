@@ -1,11 +1,21 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { API_URL } from "@/lib/api";
+
 export default function LoginPage() {
   const router = useRouter();
+  const [registrationOpen, setRegistrationOpen] = useState(false);
+
+  useEffect(() => {
+    fetch(`${API_URL}/auth/config`)
+      .then((res) => res.json())
+      .then((data) => setRegistrationOpen(data.registration_open))
+      .catch(() => setRegistrationOpen(false));
+  }, []);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -24,7 +34,7 @@ export default function LoginPage() {
       body.append("username", email);
       body.append("password", password);
 
-      const response = await fetch("http://127.0.0.1:8000/auth/login", {
+      const response = await fetch(`${API_URL}/auth/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
@@ -33,7 +43,11 @@ export default function LoginPage() {
       });
 
       if (!response.ok) {
-        setError("Fel e-post eller lösenord.");
+        setError(
+          response.status === 429
+            ? "För många försök. Vänta en stund och försök igen."
+            : "Fel e-post eller lösenord.",
+        );
         return;
       }
 
@@ -109,12 +123,14 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-[#6B665F]">
-          Inget konto än?{" "}
-          <Link href="/register" className="font-medium text-[#201C18] hover:underline">
-            Skapa konto
-          </Link>
-        </p>
+        {registrationOpen && (
+          <p className="mt-6 text-center text-sm text-[#6B665F]">
+            Inget konto än?{" "}
+            <Link href="/register" className="font-medium text-[#201C18] hover:underline">
+              Skapa konto
+            </Link>
+          </p>
+        )}
       </div>
     </main>
   );
