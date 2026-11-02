@@ -1,0 +1,21 @@
+﻿fil;leverantör;datum;totalt;moms;valuta;förväntat
+k01_stadsbutiken.jpg;Stadsbutiken;2026-07-03;153,90;24,75;SEK;Ny leverantör. Två momssatser
+k02_stadsbutiken_ab.jpg;Stadsbutiken AB;2026-07-17;249,00;49,80;SEK;Samma leverantör som k01
+k03_stadsbutiken_sned.jpg;Stadsbutiken;2026-08-07;199,00;39,80;SEK;Sned bild, samma leverantör
+k04_stadsbutiken_mork.jpg;Stadsbutiken;2026-09-04;129,00;25,80;SEK;Mörk bild, samma leverantör
+k05_kontorshornan.jpg;Kontorshörnan;2026-07-08;345,00;69,00;SEK;Ny leverantör
+k06_kontorshornan_pdf.pdf;Kontorshörnan;2026-08-19;899,00;179,80;SEK;PDF med text
+k07_bensinmacken.jpg;Bensinmacken Norr;2026-07-11;742,50;148,50;SEK;Ny leverantör
+k08_bensinmacken_sned.jpg;Bensinmacken Norr;2026-08-22;612,30;122,46;SEK;Sned bild, samma leverantör
+k09_cafe_lindgarden.jpg;Café Lindgården;2026-07-15;278,00;29,79;SEK;12 % moms
+k10_ekan_kundlunch.jpg;Lunchrestaurang Ekan;2026-09-10;540,00;57,86;SEK;12 % moms. Representation, kontot måste väljas med omsorg
+k11_bokhandeln.jpg;Bokhandeln Pennan;2026-08-02;389,00;22,02;SEK;6 % moms
+k12_parkering.jpg;Parkering Centrum;2026-07-22;60,00;0,00;SEK;Ingen moms: ska flaggas
+k13_taxi.jpg;Taxi Väst;2026-08-14;312,00;17,66;SEK;6 % moms
+k14_hotell_skannad.pdf;Hotell Strandvik;2026-09-16;1290,00;138,21;SEK;Skannad PDF utan text
+k15_teknikhallen_lagupplost.jpg;Teknikhallen;2026-09-01;499,00;99,80;SEK;Låg upplösning: kan bli svår att läsa
+k16_jarnboden_utan_datum.jpg;Järnboden;;158,00;31,60;SEK;Datum saknas: ska flaggas
+k17_berlin_eur.jpg;Berlin Bürobedarf;2026-08-27;24,90;3,98;EUR;Annan valuta: ska flaggas
+k18_kontorshornan_omfotad.jpg;Kontorshörnan;2026-07-08;345,00;69,00;SEK;Samma kvitto som k05, nytt foto: möjlig dubblett
+k19_cafe_mork_sned.jpg;Café Lindgården;2026-09-12;96,00;10,29;SEK;Mörk och sned bild, samma leverantör som k09
+k20_samma_fil_som_k01.jpg;;;;;;Exakt samma fil som k01: ska inte läsas in igen
