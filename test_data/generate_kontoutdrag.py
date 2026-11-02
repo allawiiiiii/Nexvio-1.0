@@ -54,7 +54,7 @@ def money(value: float) -> str:
     return f"-{text}" if value < 0 else text
 
 
-def main():
+def write_statement(rows, output, opening_balance, period):
     document = fitz.open()
     page = document.new_page(width=595, height=842)
 
@@ -63,28 +63,28 @@ def main():
 
     write(50, "TESTKONTOUTDRAG - EJ GILTIGT", 12)
     write(70, "Testbanken  Foretagskonto 0000-0000000  Exempel AB")
-    write(84, "Period 2026-07-01 - 2026-09-30")
+    write(84, f"Period {period}")
     write(112, f"{'Bokf.datum':<11}{'Tran.datum':<11}{'Valutadatum':<12}{'Beskrivning':<31}{'Belopp':>10}{'Saldo':>12}", 8)
 
-    balance = OPENING_BALANCE
+    balance = opening_balance
     y = 130
 
     def booked(row):
         return date.fromisoformat(row[0]) + timedelta(days=row[1])
 
-    for row in sorted(ROWS, key=booked):
+    for row in sorted(rows, key=booked):
         purchased, _, text, amount = row
         balance = round(balance + amount, 2)
         book = booked(row).isoformat()
         write(y, f"{book:<11}{purchased:<11}{book:<12}{text:<31}{money(amount):>10}{money(balance):>12}", 8)
         y += 15
 
-    write(y + 15, f"Ingaende saldo {money(OPENING_BALANCE)}   Utgaende saldo {money(balance)}")
+    write(y + 15, f"Ingaende saldo {money(opening_balance)}   Utgaende saldo {money(balance)}")
     write(y + 30, "TESTKONTOUTDRAG - EJ GILTIGT", 12)
 
-    document.save(OUTPUT)
-    print(f"Klart: {OUTPUT.name}, {len(ROWS)} rader, utgående saldo {money(balance)}")
+    document.save(output)
+    print(f"Klart: {output.name}, {len(rows)} rader, utgående saldo {money(balance)}")
 
 
 if __name__ == "__main__":
-    main()
+    write_statement(ROWS, OUTPUT, OPENING_BALANCE, "2026-07-01 - 2026-09-30")
