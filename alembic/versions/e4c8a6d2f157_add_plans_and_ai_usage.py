@@ -21,7 +21,7 @@ depends_on: Union[str, Sequence[str], None] = None
 def upgrade() -> None:
     op.add_column(
         'users',
-        sa.Column('plan', sa.String(), nullable=False, server_default='free'),
+        sa.Column('plan', sa.String(), nullable=False, server_default='none'),
     )
 
     op.create_table(

@@ -4,8 +4,8 @@ registreringen är stängd och tills funktionen för glömt lösenord finns.
 
     python -m app.manage_user du@foretag.se "Ditt namn"
 
-Lösenordet frågas efter och visas inte på skärmen. Nya konton har gratispaketet.
-Paketet byts med:
+Lösenordet frågas efter och visas inte på skärmen. Nya konton har inget paket, och då är
+AI-funktionerna låsta. Paketet byts med:
 
     python -m app.manage_user du@foretag.se --plan paid
 """
@@ -44,7 +44,7 @@ def set_plan(email: str, plan: str) -> int:
 def main() -> int:
     if len(sys.argv) < 2:
         print('Användning: python -m app.manage_user e-post ["Namn"]')
-        print("            python -m app.manage_user e-post --plan free|paid")
+        print("            python -m app.manage_user e-post --plan paid|none")
         return 1
 
     email = sys.argv[1].strip().lower()

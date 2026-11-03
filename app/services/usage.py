@@ -1,6 +1,6 @@
 """
-Räknar hur många AI-tokens varje konto använder per månad och stoppar nya
-AI-anrop när paketets gräns är nådd.
+Låser AI-funktionerna för konton utan paket. För konton med paket räknas
+AI-tokens per månad, och nya AI-anrop stoppas när gränsen är nådd.
 
 Räkningen sker i ett eget databaspass, så att den sparas oavsett vad anroparen
 sedan gör med sina egna ändringar.
@@ -10,12 +10,12 @@ from datetime import datetime
 
 from sqlalchemy.exc import IntegrityError
 
-from app.config import FREE_MONTHLY_AI_TOKENS, PAID_MONTHLY_AI_TOKENS
+from app.config import PAID_MONTHLY_AI_TOKENS
 from app.database import SessionLocal
 from app.models import AiUsageDB, UserDB
 
 PLAN_LIMITS = {
-    "free": FREE_MONTHLY_AI_TOKENS,
+    "none": 0,
     "paid": PAID_MONTHLY_AI_TOKENS,
 }
 
@@ -33,7 +33,7 @@ def usage_for(user_id: int) -> dict:
 
     try:
         user = db.get(UserDB, user_id)
-        plan = user.plan if user is not None else "free"
+        plan = user.plan if user is not None else "none"
 
         row = (
             db.query(AiUsageDB)
@@ -44,7 +44,7 @@ def usage_for(user_id: int) -> dict:
         return {
             "plan": plan,
             "used": row.tokens if row is not None else 0,
-            "limit": PLAN_LIMITS.get(plan, FREE_MONTHLY_AI_TOKENS),
+            "limit": PLAN_LIMITS.get(plan, 0),
         }
     finally:
         db.close()
@@ -53,12 +53,11 @@ def usage_for(user_id: int) -> dict:
 def check_ai_quota(user_id: int) -> None:
     usage = usage_for(user_id)
 
-    if usage["used"] >= usage["limit"]:
-        package = "Gratispaketets AI-gräns" if usage["plan"] == "free" else "Månadens AI-gräns"
+    if usage["limit"] <= 0:
+        raise AiLimitReached("Ditt konto har inget paket, så AI-funktionerna är låsta.")
 
-        raise AiLimitReached(
-            f"{package} är nådd. Den återställs den 1:a nästa månad."
-        )
+    if usage["used"] >= usage["limit"]:
+        raise AiLimitReached("Månadens AI-gräns är nådd. Den återställs den 1:a nästa månad.")
 
 
 def record_usage(user_id: int, response) -> None:

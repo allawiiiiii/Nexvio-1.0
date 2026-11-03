@@ -636,11 +636,11 @@ class UserDB(Base):
         nullable=False,
     )
 
-    # "free" eller "paid"; styr månadens AI-gräns
+    # "none" eller "paid"; utan paket är AI-funktionerna låsta
     plan: Mapped[str] = mapped_column(
         String,
-        default="free",
-        server_default="free",
+        default="none",
+        server_default="none",
         nullable=False,
     )
 

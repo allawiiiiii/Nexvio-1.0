@@ -29,14 +29,25 @@ export default function AiUsageCard() {
     return null;
   }
 
+  if (usage.limit <= 0) {
+    return (
+      <section className="mb-6 max-w-3xl rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm">
+        <h2 className="font-medium text-[#201C18]">Inget paket</h2>
+
+        <p className="mt-2 text-sm text-[#6B665F]">
+          AI-funktionerna är låsta: att läsa underlag, föreslå bokföring och svara i
+          assistenten. De öppnas när kontot har ett paket.
+        </p>
+      </section>
+    );
+  }
+
   const percent = Math.min(100, Math.round((usage.used / usage.limit) * 100));
 
   return (
     <section className="mb-6 max-w-3xl rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm">
       <div className="flex items-baseline justify-between gap-4">
-        <h2 className="font-medium text-[#201C18]">
-          {usage.plan === "free" ? "Gratispaket" : "Betalt paket"}
-        </h2>
+        <h2 className="font-medium text-[#201C18]">Betalt paket</h2>
 
         <p className="text-sm text-[#6B665F]">{percent} % använt</p>
       </div>
