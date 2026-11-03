@@ -33,6 +33,9 @@ export type SalesInvoice = {
   paid_date: string | null;
   source: string;
   has_file: boolean;
+  credit_for_number: string | null;
+  credited_by_id: number | null;
+  is_credit: boolean;
 };
 
 export type SalesInvoiceListItem = {
@@ -44,6 +47,8 @@ export type SalesInvoiceListItem = {
   customer_name: string | null;
   total_amount: number;
   paid: boolean;
+  is_credit: boolean;
+  credited: boolean;
 };
 
 export function formatKr(value: number) {
@@ -53,8 +58,16 @@ export function formatKr(value: number) {
   })} kr`;
 }
 
-export function invoiceState(invoice: { status: string; paid: boolean; due_date: string | null }) {
+export function invoiceState(invoice: {
+  status: string;
+  paid: boolean;
+  due_date: string | null;
+  is_credit?: boolean;
+  credited?: boolean;
+}) {
   if (invoice.status === "draft") return { label: "Utkast", className: "bg-[#F4F1EB] text-[#6B665F]" };
+  if (invoice.is_credit) return { label: "Kreditfaktura", className: "bg-[#F4F1EB] text-[#6B665F]" };
+  if (invoice.credited) return { label: "Krediterad", className: "bg-[#F4F1EB] text-[#6B665F]" };
   if (invoice.paid) return { label: "Betald", className: "bg-green-50 text-green-700" };
 
   const today = new Date().toISOString().slice(0, 10);

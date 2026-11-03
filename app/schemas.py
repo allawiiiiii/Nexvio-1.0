@@ -337,6 +337,8 @@ class SalesLineInput(BaseModel):
 
 
 class SalesLineResponse(SalesLineInput):
+    # Kreditfakturor har negativt antal
+    quantity: float
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -378,6 +380,18 @@ class SalesInvoiceResponse(BaseModel):
     source: str
     has_file: bool
 
+    credit_for_number: str | None = None
+    credited_by_id: int | None = None
+    is_credit: bool = False
+
+
+class SalesInvoiceCredit(BaseModel):
+    date: str
+
+
+class PeriodLock(BaseModel):
+    through: str | None = None
+
 
 class SalesInvoiceListItem(BaseModel):
     id: int
@@ -388,3 +402,5 @@ class SalesInvoiceListItem(BaseModel):
     customer_name: str | None
     total_amount: float
     paid: bool
+    is_credit: bool = False
+    credited: bool = False

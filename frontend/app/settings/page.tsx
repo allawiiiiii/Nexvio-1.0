@@ -6,6 +6,7 @@ import Link from "next/link";
 import Header from "@/components/layout/Header";
 import Sidebar from "@/components/layout/Sidebar";
 import AiUsageCard from "@/components/settings/AiUsageCard";
+import PeriodLockCard from "@/components/settings/PeriodLockCard";
 import { apiFetch } from "@/lib/api";
 
 type Company = {
@@ -155,6 +156,8 @@ export default function SettingsPage() {
         </div>
 
         <AiUsageCard />
+
+        <PeriodLockCard />
 
         {missing.length > 0 && (
           <p className="mb-6 max-w-3xl rounded-2xl border border-amber-100 bg-amber-50 px-5 py-4 text-sm text-amber-800">

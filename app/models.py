@@ -16,6 +16,12 @@ from datetime import datetime
 class InvoiceDB(Base):
     __tablename__ = "invoices"
 
+    # Kundfakturan som den här kreditfakturan krediterar
+    credit_for_id: Mapped[int | None] = mapped_column(
+        ForeignKey("invoices.id"),
+        nullable=True,
+    )
+
     id: Mapped[int] = mapped_column(
         Integer,
         primary_key=True,
@@ -170,6 +176,15 @@ class InvoiceDB(Base):
     )
 
     customer: Mapped["CustomerDB | None"] = relationship()
+
+    credit_for: Mapped["InvoiceDB | None"] = relationship(
+        remote_side="InvoiceDB.id",
+        back_populates="credit_notes",
+    )
+
+    credit_notes: Mapped[list["InvoiceDB"]] = relationship(
+        back_populates="credit_for",
+    )
 
     @property
     def has_file(self) -> bool:
@@ -654,6 +669,9 @@ class UserDB(Base):
         default=True,
         nullable=False,
     )
+
+    # Inget får bokföras till och med det här datumet
+    locked_through: Mapped[str | None] = mapped_column(String, nullable=True)
 
     # "none" eller "paid"; utan paket är AI-funktionerna låsta
     plan: Mapped[str] = mapped_column(

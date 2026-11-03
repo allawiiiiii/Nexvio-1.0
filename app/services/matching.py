@@ -253,6 +253,8 @@ def match_transactions(db: Session, user_id: int) -> int:
             InvoiceDB.status.not_in(["processing", "failed"]),
             # Kundfakturor matchas först när de är skickade
             or_(InvoiceDB.doc_type != "sales_invoice", InvoiceDB.status == "booked"),
+            # En kreditfaktura är ingen inbetalning att matcha
+            InvoiceDB.credit_for_id.is_(None),
         )
         .order_by(InvoiceDB.invoice_date)
         .all()

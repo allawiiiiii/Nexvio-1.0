@@ -97,7 +97,9 @@ export default function PrintSalesInvoicePage() {
           </div>
 
           <div className="text-right">
-            <p className="text-3xl font-semibold tracking-tight">Faktura</p>
+            <p className="text-3xl font-semibold tracking-tight">
+              {invoice.is_credit ? "Kreditfaktura" : "Faktura"}
+            </p>
             <table className="mt-3 ml-auto text-left">
               <tbody>
                 <tr>
@@ -108,6 +110,12 @@ export default function PrintSalesInvoicePage() {
                   <td className="pr-4 text-[#6B665F]">Fakturadatum</td>
                   <td>{invoice.invoice_date}</td>
                 </tr>
+                {invoice.is_credit && (
+                  <tr>
+                    <td className="pr-4 text-[#6B665F]">Krediterar faktura</td>
+                    <td className="font-medium">{invoice.credit_for_number}</td>
+                  </tr>
+                )}
                 <tr>
                   <td className="pr-4 text-[#6B665F]">Förfallodag</td>
                   <td className="font-medium">{invoice.due_date ?? "–"}</td>
@@ -182,19 +190,21 @@ export default function PrintSalesInvoicePage() {
           ))}
 
           <div className="mt-2 flex justify-between border-t-2 border-[#201C18] pt-2 text-base font-semibold">
-            <span>Att betala</span>
+            <span>{invoice.is_credit ? "Krediterat belopp" : "Att betala"}</span>
             <span>{formatKr(invoice.total_amount)}</span>
           </div>
         </section>
 
-        <section className="mt-10 rounded-lg bg-[#FAF8F4] p-4">
-          <p className="font-medium">Betalningsinformation</p>
-          <p className="mt-1 text-[#6B665F]">
-            {company.bankgiro && <>Bankgiro {company.bankgiro} · </>}
-            {company.iban && <>IBAN {company.iban} · </>}
-            Ange fakturanummer {invoice.invoice_number ?? "–"} som referens.
-          </p>
-        </section>
+        {!invoice.is_credit && (
+          <section className="mt-10 rounded-lg bg-[#FAF8F4] p-4">
+            <p className="font-medium">Betalningsinformation</p>
+            <p className="mt-1 text-[#6B665F]">
+              {company.bankgiro && <>Bankgiro {company.bankgiro} · </>}
+              {company.iban && <>IBAN {company.iban} · </>}
+              Ange fakturanummer {invoice.invoice_number ?? "–"} som referens.
+            </p>
+          </section>
+        )}
 
         <footer className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-3 print:grid-cols-3 border-t border-[#EBE5DC] pt-4 text-[11px] text-[#6B665F]">
           <div>

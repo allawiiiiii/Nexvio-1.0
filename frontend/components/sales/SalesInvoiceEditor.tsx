@@ -223,6 +223,32 @@ export default function SalesInvoiceEditor({ invoiceId }: { invoiceId?: number }
     }
   }
 
+  async function creditInvoice() {
+    if (!invoice) {
+      return;
+    }
+
+    const question =
+      "Kreditera hela fakturan? En kreditfaktura skapas och bokförs direkt, och den går inte att ångra.";
+
+    if (!confirm(question)) {
+      return;
+    }
+
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+
+    const data: SalesInvoice | null = await request(`/sales-invoices/${invoice.id}/credit`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ date: now.toISOString().slice(0, 10) }),
+    });
+
+    if (data) {
+      router.push(`/sales-invoices/${data.id}`);
+    }
+  }
+
   async function remove() {
     if (!invoice || !confirm("Ta bort utkastet?")) {
       return;
@@ -546,14 +572,37 @@ export default function SalesInvoiceEditor({ invoiceId }: { invoiceId?: number }
                   Visa fakturan från Fortnox
                 </button>
               ) : booked && invoice ? (
-                <Link
-                  href={`/sales-invoices/${invoice.id}/print`}
-                  target="_blank"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#201C18] px-5 py-3 text-sm font-medium text-white hover:opacity-90"
-                >
-                  <Printer size={16} />
-                  Skriv ut eller spara som PDF
-                </Link>
+                <>
+                  <Link
+                    href={`/sales-invoices/${invoice.id}/print`}
+                    target="_blank"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#201C18] px-5 py-3 text-sm font-medium text-white hover:opacity-90"
+                  >
+                    <Printer size={16} />
+                    Skriv ut eller spara som PDF
+                  </Link>
+
+                  {invoice.is_credit ? (
+                    <p className="text-sm text-[#6B665F]">
+                      Kreditfaktura för faktura {invoice.credit_for_number}.
+                    </p>
+                  ) : invoice.credited_by_id !== null ? (
+                    <Link
+                      href={`/sales-invoices/${invoice.credited_by_id}`}
+                      className="text-center text-sm font-medium text-[#201C18] underline underline-offset-4"
+                    >
+                      Fakturan är krediterad. Visa kreditfakturan
+                    </Link>
+                  ) : (
+                    <button
+                      onClick={creditInvoice}
+                      disabled={busy}
+                      className="rounded-xl border border-[#EBE5DC] bg-white px-5 py-3 text-sm font-medium text-[#201C18] hover:bg-[#FAF8F4] disabled:opacity-50"
+                    >
+                      Kreditera fakturan
+                    </button>
+                  )}
+                </>
               ) : (
                 <>
                   <button

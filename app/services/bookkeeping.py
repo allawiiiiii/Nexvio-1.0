@@ -3,9 +3,10 @@ from datetime import date, datetime
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
-from app.models import InvoiceDB, JournalEntryDB, JournalLineDB
+from app.models import InvoiceDB, JournalEntryDB, JournalLineDB, UserDB
 from app.services.matching import supplier_key
 from app.services.usage import AiLimitReached
+from app.services.vat import entry_date
 
 
 def validate_lines(lines: list[dict]) -> str | None:
@@ -53,6 +54,21 @@ def next_verification_number(db: Session, user_id: int) -> int:
 
 class BookkeepingError(Exception):
     """Ett regelbrott som ska visas för användaren."""
+
+
+def require_open_period(db: Session, user_id: int, booking_date: date | None) -> None:
+    user = db.get(UserDB, user_id)
+
+    if (
+        user is not None
+        and user.locked_through
+        and booking_date is not None
+        and booking_date.isoformat() <= user.locked_through
+    ):
+        raise BookkeepingError(
+            f"Bokföringen är låst till och med {user.locked_through}. "
+            "Lås upp under Inställningar eller använd ett senare datum."
+        )
 
 
 def cost_lines(entry: JournalEntryDB) -> list[JournalLineDB]:
@@ -271,6 +287,8 @@ def approve_journal_entry(db: Session, entry: JournalEntryDB, user_id: int) -> N
     if error:
         raise BookkeepingError(error)
 
+    require_open_period(db, user_id, entry_date(entry))
+
     # Att bokföra ett inköp godkänner också underlaget
     if entry.kind == "purchase" and entry.invoice is not None:
         entry.invoice.status = "approved"
@@ -316,6 +334,8 @@ def book_new_entry(
     corrects_id: int | None = None,
 ) -> JournalEntryDB:
     """Lägger till en bokförd verifikation. Anroparen sparar med commit."""
+    require_open_period(db, user_id, date.fromisoformat(booking_date))
+
     entry = JournalEntryDB(
         user_id=user_id,
         status="approved",

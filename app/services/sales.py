@@ -2,8 +2,12 @@ from datetime import date, timedelta
 
 from sqlalchemy.orm import Session
 
-from app.models import CompanyDB, InvoiceDB, JournalEntryDB, JournalLineDB
-from app.services.bookkeeping import BookkeepingError, approve_journal_entry
+from app.models import CompanyDB, InvoiceDB, JournalEntryDB, JournalLineDB, SalesInvoiceLineDB
+from app.services.bookkeeping import (
+    BookkeepingError,
+    approve_journal_entry,
+    parse_booking_date,
+)
 
 ACCOUNTS_RECEIVABLE = "1510"
 
@@ -161,3 +165,104 @@ def book_sales_invoice(db: Session, invoice: InvoiceDB, company: CompanyDB, user
     approve_journal_entry(db, entry, user_id)
 
     return entry
+
+
+def credit_sales_invoice(
+    db: Session,
+    invoice: InvoiceDB,
+    company: CompanyDB,
+    user_id: int,
+    credit_date: str,
+) -> InvoiceDB:
+    """
+    Skapar en kreditfaktura för hela beloppet och bokför omvända rader. En obetald
+    faktura är därmed reglerad. Är den betald ska kunden få pengarna tillbaka, så
+    kreditfakturan står kvar som obetald tills återbetalningen är bokförd.
+    """
+    if invoice.status != "booked":
+        raise BookkeepingError("Bara skickade fakturor kan krediteras.")
+
+    if invoice.source != "nexvio":
+        raise BookkeepingError("Fakturan är bokförd i Fortnox och krediteras där.")
+
+    if invoice.credit_for_id is not None:
+        raise BookkeepingError("En kreditfaktura kan inte krediteras.")
+
+    if invoice.credit_notes:
+        raise BookkeepingError("Fakturan är redan krediterad.")
+
+    original = next(
+        (
+            entry
+            for entry in invoice.journal_entries
+            if entry.kind == "sale" and entry.status == "approved"
+        ),
+        None,
+    )
+
+    if original is None:
+        raise BookkeepingError("Fakturans verifikation hittades inte.")
+
+    day = parse_booking_date(credit_date)
+    was_paid = invoice.paid
+
+    credit = InvoiceDB(
+        user_id=invoice.user_id,
+        doc_type="sales_invoice",
+        status="booked",
+        source="nexvio",
+        supplier=invoice.supplier,
+        customer_id=invoice.customer_id,
+        your_reference=invoice.your_reference,
+        invoice_date=day,
+        due_date=day,
+        invoice_number=str(company.next_invoice_number),
+        total_amount=-invoice.total_amount,
+        vat_amount=-invoice.vat_amount,
+        credit_for_id=invoice.id,
+        paid=not was_paid,
+        paid_date=day if not was_paid else None,
+        confidence=1,
+        sales_lines=[
+            SalesInvoiceLineDB(
+                description=line.description,
+                quantity=-line.quantity,
+                unit=line.unit,
+                unit_price=line.unit_price,
+                vat_rate=line.vat_rate,
+            )
+            for line in invoice.sales_lines
+        ],
+    )
+
+    company.next_invoice_number += 1
+
+    if not was_paid:
+        invoice.paid = True
+        invoice.paid_date = day
+
+    db.add(credit)
+    db.flush()
+
+    entry = JournalEntryDB(
+        user_id=invoice.user_id,
+        invoice_id=credit.id,
+        kind="sale",
+        status="draft",
+        lines=[
+            JournalLineDB(
+                account=line.account,
+                description=f"Kreditfaktura {credit.invoice_number}, krediterar {invoice.invoice_number}",
+                debit=line.credit,
+                credit=line.debit,
+            )
+            for line in original.lines
+        ],
+    )
+
+    db.add(entry)
+    db.flush()
+
+    approve_journal_entry(db, entry, user_id)
+
+    return credit

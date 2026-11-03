@@ -9,13 +9,19 @@ from app.database import get_db
 from app.models import CompanyDB, CustomerDB, InvoiceDB, SalesInvoiceLineDB, UserDB
 from app.schemas import (
     CustomerResponse,
+    SalesInvoiceCredit,
     SalesInvoiceInput,
     SalesInvoiceListItem,
     SalesInvoiceResponse,
     SalesLineResponse,
 )
 from app.services.bookkeeping import BookkeepingError
-from app.services.sales import book_sales_invoice, update_totals, vat_breakdown
+from app.services.sales import (
+    book_sales_invoice,
+    credit_sales_invoice,
+    update_totals,
+    vat_breakdown,
+)
 
 router = APIRouter(
     prefix="/sales-invoices",
@@ -64,6 +70,9 @@ def to_response(invoice: InvoiceDB) -> SalesInvoiceResponse:
         paid_date=invoice.paid_date,
         source=invoice.source,
         has_file=invoice.has_file,
+        credit_for_number=invoice.credit_for.invoice_number if invoice.credit_for else None,
+        credited_by_id=invoice.credit_notes[0].id if invoice.credit_notes else None,
+        is_credit=invoice.credit_for_id is not None,
     )
 
 
@@ -132,6 +141,8 @@ def read_sales_invoices(
             customer_name=invoice.customer.name if invoice.customer else None,
             total_amount=invoice.total_amount,
             paid=invoice.paid,
+            is_credit=invoice.credit_for_id is not None,
+            credited=bool(invoice.credit_notes),
         )
         for invoice in invoices
     ]
@@ -214,6 +225,31 @@ def delete_sales_invoice(
 
 
 # --------- FINALIZE (NUMBER + BOOK) ---------
+@router.post("/{invoice_id}/credit", response_model=SalesInvoiceResponse)
+def credit_invoice(
+    invoice_id: int,
+    request: SalesInvoiceCredit,
+    db: Session = Depends(get_db),
+    current_user: UserDB = Depends(get_current_user),
+):
+    invoice = get_user_sales_invoice(db, invoice_id, current_user.id)
+
+    company = db.query(CompanyDB).filter(CompanyDB.user_id == current_user.id).first()
+
+    if company is None:
+        raise HTTPException(status_code=400, detail="Företagsuppgifter saknas.")
+
+    try:
+        credit = credit_sales_invoice(db, invoice, company, current_user.id, request.date)
+    except BookkeepingError as error:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(error))
+
+    db.refresh(credit)
+
+    return to_response(credit)
+
+
 @router.post("/{invoice_id}/finalize", response_model=SalesInvoiceResponse)
 def finalize_sales_invoice(
     invoice_id: int,

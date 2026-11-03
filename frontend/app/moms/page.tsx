@@ -43,7 +43,16 @@ export default function VatPage() {
   const [report, setReport] = useState<VatReport | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const [lockedThrough, setLockedThrough] = useState<string | null>(null);
+
   const [start, end] = useMemo(() => periodRange(year, period), [year, period]);
+
+  useEffect(() => {
+    apiFetch("/company/lock")
+      .then((res) => (res?.ok ? res.json() : null))
+      .then((data) => setLockedThrough(data?.locked_through ?? null))
+      .catch((err) => console.error("Lock fetch failed:", err));
+  }, []);
 
   useEffect(() => {
     async function loadReport() {
@@ -74,6 +83,28 @@ export default function VatPage() {
 
 
   const net = report?.net_vat ?? 0;
+
+  async function lockPeriod() {
+    const waiting = report?.drafts_in_period ?? 0;
+    const question =
+      (waiting > 0 ? `${waiting} förslag i perioden är inte bokförda. ` : "") +
+      `Lås bokföringen till och med ${end}? Lås bara perioden när momsen är inlämnad.`;
+
+    if (!confirm(question)) {
+      return;
+    }
+
+    const res = await apiFetch("/company/lock", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ through: end }),
+    });
+
+    if (res?.ok) {
+      const data = await res.json();
+      setLockedThrough(data.locked_through);
+    }
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-[#FAF8F4] lg:flex-row">
@@ -193,6 +224,21 @@ export default function VatPage() {
                     </span>
                     <span className="font-semibold text-[#201C18]">{formatKr(net)}</span>
                   </div>
+
+                  {lockedThrough && lockedThrough >= end ? (
+                    <p className="pt-4 text-sm font-medium text-[#6B665F]">
+                      Perioden är låst. Inget kan bokföras till och med {lockedThrough}.
+                    </p>
+                  ) : (
+                    <div className="pt-4">
+                      <button
+                        onClick={lockPeriod}
+                        className="rounded-xl border border-[#EBE5DC] px-4 py-2 text-sm font-medium text-[#201C18] hover:bg-[#FAF8F4]"
+                      >
+                        Lås perioden efter inlämning
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

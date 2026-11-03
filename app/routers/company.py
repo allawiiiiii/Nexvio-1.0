@@ -4,7 +4,8 @@ from sqlalchemy.orm import Session
 from app.core.security import get_current_user
 from app.database import get_db
 from app.models import CompanyDB, UserDB
-from app.schemas import CompanyBase, CompanyResponse
+from app.schemas import CompanyBase, CompanyResponse, PeriodLock
+from app.services.bookkeeping import BookkeepingError, parse_booking_date
 from app.services.sales import missing_company_fields
 
 router = APIRouter(
@@ -56,3 +57,26 @@ def save_company(
     db.refresh(company)
 
     return to_response(company)
+
+
+@router.get("/lock")
+def read_lock(current_user: UserDB = Depends(get_current_user)):
+    return {"locked_through": current_user.locked_through}
+
+
+@router.put("/lock")
+def update_lock(
+    request: PeriodLock,
+    db: Session = Depends(get_db),
+    current_user: UserDB = Depends(get_current_user),
+):
+    try:
+        current_user.locked_through = (
+            parse_booking_date(request.through) if request.through else None
+        )
+    except BookkeepingError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+    db.commit()
+
+    return {"locked_through": current_user.locked_through}
