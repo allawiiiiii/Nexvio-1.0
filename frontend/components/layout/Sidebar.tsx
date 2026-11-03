@@ -23,6 +23,8 @@ import {
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { logout } from "@/lib/api";
 
+import NotificationBell from "./NotificationBell";
+
 const items = [
   {
     icon: LayoutDashboard,
@@ -128,13 +130,17 @@ export default function Sidebar() {
           Nexvio
         </Link>
 
-        <button
-          onClick={() => setMenuOpen(true)}
-          aria-label="Öppna menyn"
-          className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#EBE5DC] bg-white"
-        >
-          <Menu size={20} />
-        </button>
+        <div className="flex items-center gap-2">
+          <NotificationBell />
+
+          <button
+            onClick={() => setMenuOpen(true)}
+            aria-label="Öppna menyn"
+            className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#EBE5DC] bg-white"
+          >
+            <Menu size={20} />
+          </button>
+        </div>
       </div>
 
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>

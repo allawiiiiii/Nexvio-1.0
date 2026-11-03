@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 from app.config import DAILY_DOCUMENT_LIMIT, UPLOAD_FOLDER
 from app.database import SessionLocal
 from app.models import (
+    UserDB,
     FortnoxConnectionDB,
     InvoiceDB,
     JournalEntryDB,
@@ -235,6 +236,19 @@ def process_document(document_id: int) -> None:
 def match_documents(db: Session, user_id: int) -> None:
     with _match_lock:
         match_transactions(db, user_id)
+        auto_book_safe(db, user_id)
+
+
+def auto_book_safe(db: Session, user_id: int) -> None:
+    """Bokför säkra underlag och deras betalningar om användaren har valt det."""
+    user = db.get(UserDB, user_id)
+
+    if user is None or not user.auto_book:
+        return
+
+    ready = [row["id"] for row in build_inbox(db, user_id)["ready"]]
+
+    book_safe(db, user_id, ready, auto=True)
 
 
 def recover_interrupted() -> None:
@@ -496,7 +510,7 @@ def bookable_payments(db: Session, user_id: int) -> list[JournalEntryDB]:
     ]
 
 
-def book_safe(db: Session, user_id: int, document_ids: list[int]) -> dict:
+def book_safe(db: Session, user_id: int, document_ids: list[int], auto: bool = False) -> dict:
     """
     Bokför de valda underlagen om de fortfarande är säkra. Reglerna körs om här,
     så att inget bokförs utifrån en lista som hunnit bli gammal.
@@ -516,6 +530,7 @@ def book_safe(db: Session, user_id: int, document_ids: list[int]) -> dict:
         entry = db.get(JournalEntryDB, row["journal_id"])
 
         try:
+            entry.auto_booked = auto
             approve_journal_entry(db, entry, user_id)
             booked += 1
         except BookkeepingError:
@@ -526,6 +541,7 @@ def book_safe(db: Session, user_id: int, document_ids: list[int]) -> dict:
 
     for entry in bookable_payments(db, user_id):
         try:
+            entry.auto_booked = auto
             approve_journal_entry(db, entry, user_id)
             payments += 1
         except BookkeepingError:

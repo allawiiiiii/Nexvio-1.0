@@ -30,6 +30,7 @@ export type JournalListItem = {
   kind: JournalKind;
   transaction_id: number | null;
   corrected_by_id: number | null;
+  auto_booked: boolean;
   series: string;
   verification_number: number | null;
   created_at: string | null;

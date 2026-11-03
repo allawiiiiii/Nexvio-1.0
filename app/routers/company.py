@@ -4,8 +4,9 @@ from sqlalchemy.orm import Session
 from app.core.security import get_current_user
 from app.database import get_db
 from app.models import CompanyDB, UserDB
-from app.schemas import CompanyBase, CompanyResponse, PeriodLock
+from app.schemas import Automation, CompanyBase, CompanyResponse, PeriodLock
 from app.services.bookkeeping import BookkeepingError, parse_booking_date
+from app.services.documents import match_documents
 from app.services.sales import missing_company_fields
 
 router = APIRouter(
@@ -80,3 +81,23 @@ def update_lock(
     db.commit()
 
     return {"locked_through": current_user.locked_through}
+
+
+@router.get("/automation")
+def read_automation(current_user: UserDB = Depends(get_current_user)):
+    return {"auto_book": current_user.auto_book}
+
+
+@router.put("/automation")
+def update_automation(
+    request: Automation,
+    db: Session = Depends(get_db),
+    current_user: UserDB = Depends(get_current_user),
+):
+    current_user.auto_book = request.auto_book
+    db.commit()
+
+    if request.auto_book:
+        match_documents(db, current_user.id)
+
+    return {"auto_book": current_user.auto_book}

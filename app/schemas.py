@@ -96,6 +96,7 @@ class JournalEntryListItem(BaseModel):
     kind: str
     transaction_id: int | None
     corrected_by_id: int | None = None
+    auto_booked: bool = False
 
     series: str
     verification_number: int | None
@@ -398,6 +399,10 @@ class SalesInvoiceResponse(BaseModel):
 
 class SalesInvoiceCredit(BaseModel):
     date: str
+
+
+class Automation(BaseModel):
+    auto_book: bool
 
 
 class PeriodLock(BaseModel):

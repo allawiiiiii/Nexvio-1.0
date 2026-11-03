@@ -6,6 +6,7 @@ import Link from "next/link";
 import Header from "@/components/layout/Header";
 import Sidebar from "@/components/layout/Sidebar";
 import AiUsageCard from "@/components/settings/AiUsageCard";
+import AutoBookCard from "@/components/settings/AutoBookCard";
 import PasswordCard from "@/components/settings/PasswordCard";
 import PeriodLockCard from "@/components/settings/PeriodLockCard";
 import { apiFetch } from "@/lib/api";
@@ -157,6 +158,8 @@ export default function SettingsPage() {
         </div>
 
         <AiUsageCard />
+
+        <AutoBookCard />
 
         <PeriodLockCard />
 

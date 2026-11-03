@@ -15,6 +15,7 @@ from app.services.documents import (
     enqueue,
     retry_document,
 )
+from app.services.notifications import build_notifications
 
 router = APIRouter(
     prefix="/documents",
@@ -50,6 +51,14 @@ async def upload_document(
         enqueue(document.id)
 
     return {"id": document.id, "duplicate": duplicate, "status": document.status}
+
+
+@router.get("/notifications")
+def read_notifications(
+    db: Session = Depends(get_db),
+    current_user: UserDB = Depends(get_current_user),
+):
+    return build_notifications(db, current_user.id)
 
 
 @router.get("/inbox")

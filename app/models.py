@@ -382,6 +382,14 @@ class JournalEntryDB(Base):
         nullable=True,
     )
 
+    # Bokförd av Nexvio utan att användaren godkände just den
+    auto_booked: Mapped[bool] = mapped_column(
+        Boolean,
+        default=False,
+        server_default="false",
+        nullable=False,
+    )
+
     # Verifikationen som den här rättelsen tar ut
     corrects_id: Mapped[int | None] = mapped_column(
         ForeignKey("journal_entries.id"),
@@ -716,6 +724,14 @@ class UserDB(Base):
     is_active: Mapped[bool] = mapped_column(
         Boolean,
         default=True,
+        nullable=False,
+    )
+
+    # Bokför säkra underlag utan att fråga. Avstängt tills användaren väljer det.
+    auto_book: Mapped[bool] = mapped_column(
+        Boolean,
+        default=False,
+        server_default="false",
         nullable=False,
     )
 

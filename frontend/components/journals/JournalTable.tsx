@@ -185,7 +185,7 @@ export default function JournalTable({ journals, year, onYearChange }: JournalTa
                     ) : journal.status === "approved" ? (
                       <span className="inline-flex items-center gap-2 rounded-full bg-green-50 px-3 py-1 text-sm font-medium text-green-700">
                         <CheckCircle2 size={16} />
-                        Bokförd
+                        {journal.auto_booked ? "Bokförd automatiskt" : "Bokförd"}
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-2 rounded-full bg-amber-50 px-3 py-1 text-sm font-medium text-amber-700">

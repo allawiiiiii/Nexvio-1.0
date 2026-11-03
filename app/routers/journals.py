@@ -92,6 +92,7 @@ async def read_journals(
                 kind=entry.kind,
                 transaction_id=entry.transaction_id,
                 corrected_by_id=entry.corrected_by_id,
+                auto_booked=entry.auto_booked,
                 series=entry.series,
                 verification_number=entry.verification_number,
                 created_at=entry.created_at,
