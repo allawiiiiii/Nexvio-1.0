@@ -78,6 +78,13 @@ Registreringen är stängd. Samma kommando byter lösenord om kontot redan finns
 docker compose -f docker-compose.prod.yml --env-file .env.production exec backend python -m app.manage_user du@foretag.se "Ditt namn"
 ```
 
+Nya konton har gratispaketet, som har en månadsgräns för AI-användning. Ge ett
+konto det betalda paketets högre gräns med:
+
+```bash
+docker compose -f docker-compose.prod.yml --env-file .env.production exec backend python -m app.manage_user du@foretag.se --plan paid
+```
+
 Öppna sedan https://nexvio.se och logga in.
 
 ## 8. Säkerhetskopior

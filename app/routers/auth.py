@@ -12,6 +12,7 @@ from app.services.limits import (
 )
 from app.models import UserDB
 from app.schemas import UserCreate, UserResponse
+from app.services.usage import usage_for
 from app.core.security import (
     hash_password,
     verify_password,
@@ -110,3 +111,8 @@ def login_user(
 @router.get("/me", response_model=UserResponse)
 def get_me(current_user: UserDB = Depends(get_current_user)):
     return current_user
+
+
+@router.get("/usage")
+def get_usage(current_user: UserDB = Depends(get_current_user)):
+    return usage_for(current_user.id)

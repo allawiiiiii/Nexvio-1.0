@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.models import InvoiceDB, JournalEntryDB, JournalLineDB
 from app.services.matching import supplier_key
+from app.services.usage import AiLimitReached
 
 
 def validate_lines(lines: list[dict]) -> str | None:
@@ -171,7 +172,10 @@ def create_purchase_journal(
 
         return entry
 
-    ai_result = suggest_journal_entry(invoice)
+    try:
+        ai_result = suggest_journal_entry(invoice)
+    except AiLimitReached as error:
+        raise BookkeepingError(str(error))
 
     if "lines" not in ai_result:
         raise BookkeepingError("AI:n returnerade inga verifikationsrader.")

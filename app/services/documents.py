@@ -33,6 +33,7 @@ from app.services.bookkeeping import (
 from app.services.files import save_file
 from app.services.matching import match_transactions, supplier_key
 from app.services.ocr import extract_text_from_pdf, render_first_page_png
+from app.services.usage import AiLimitReached, check_ai_quota
 from app.services.vat import parse_date_or_none
 
 IMAGE_TYPES = {
@@ -105,6 +106,11 @@ def create_document(
 
     if existing:
         return existing, True
+
+    try:
+        check_ai_quota(user_id)
+    except AiLimitReached as error:
+        raise DocumentError(str(error))
 
     folder = "receipts" if doc_type == "receipt" else "invoices"
 
@@ -185,12 +191,21 @@ def process_document(document_id: int) -> None:
 
         try:
             text, image = read_file(document)
-            data = ai.extract_document(document.doc_type, text, image)
+            data = ai.extract_document(
+                document.doc_type, text, image, user_id=document.user_id
+            )
             apply_extracted(document, data)
 
             document.status = "review_required"
             document.processing_error = None
             db.commit()
+        except AiLimitReached as error:
+            db.rollback()
+
+            document.status = "failed"
+            document.processing_error = str(error)
+            db.commit()
+            return
         except Exception:
             db.rollback()
             print("Document processing failed:", traceback.format_exc())

@@ -22,6 +22,7 @@ from app.services.bookkeeping import (
 )
 from app.services.matching import link, manual_match_error, match_transactions
 from app.services.sie import BAS_ACCOUNT_NAMES
+from app.services.usage import check_ai_quota, record_usage
 from app.services.vat import build_vat_report, entry_date, parse_date_or_none
 
 MODEL = "gpt-5.5"
@@ -572,6 +573,8 @@ def chat(db: Session, user: UserDB, messages: list[dict], client=None) -> dict:
     if client is None:
         from app.services.ai import client
 
+    check_ai_quota(user.id)
+
     input_items: list = [
         {"role": m["role"], "content": m["content"]} for m in messages[-MAX_HISTORY:]
     ]
@@ -585,6 +588,8 @@ def chat(db: Session, user: UserDB, messages: list[dict], client=None) -> dict:
             input=input_items,
             tools=READ_TOOLS + ACTION_TOOLS,
         )
+
+        record_usage(user.id, response)
 
         calls = [item for item in response.output if item.type == "function_call"]
 

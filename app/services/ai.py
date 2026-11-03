@@ -5,9 +5,20 @@ import json
 
 from dotenv import load_dotenv
 
+from app.services.usage import check_ai_quota, record_usage
+
 load_dotenv()
 
 client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+
+
+def create_response(user_id: int, **kwargs):
+    """Alla AI-anrop för ett konto går hit, så att månadens gräns gäller dem."""
+    check_ai_quota(user_id)
+    response = client.responses.create(**kwargs)
+    record_usage(user_id, response)
+
+    return response
 
 
 def extract_invoice_data(raw_text: str):
@@ -63,7 +74,8 @@ def suggest_journal_entry(invoice):
         document = "supplier invoice"
         credit_rule = "- Credit the full amount to 2440 (Leverantörsskulder)."
 
-    response = client.responses.create(
+    response = create_response(
+        invoice.user_id,
         model="gpt-5.5",
         input=f"""
 You are a certified Swedish accountant.
@@ -132,6 +144,8 @@ def extract_document(
     doc_type: str,
     raw_text: str | None,
     image: tuple[bytes, str] | None = None,
+    *,
+    user_id: int,
 ):
     """
     Läser en faktura eller ett kvitto, antingen som text (PDF med textlager)
@@ -169,7 +183,8 @@ Do not include currency symbols or spaces in numbers.
             {"type": "input_image", "image_url": f"data:{mime};base64,{encoded}"}
         )
 
-    response = client.responses.create(
+    response = create_response(
+        user_id,
         model="gpt-5.5",
         input=[{"role": "user", "content": content}],
     )

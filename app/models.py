@@ -592,6 +592,29 @@ class TransactionDB(Base):
     )
 
 
+class AiUsageDB(Base):
+    """Använda AI-tokens per konto och månad."""
+
+    __tablename__ = "ai_usage"
+    __table_args__ = (
+        UniqueConstraint("user_id", "month", name="uq_ai_usage_user_month"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
+
+    # Till exempel "2026-11"
+    month: Mapped[str] = mapped_column(String, nullable=False)
+
+    tokens: Mapped[int] = mapped_column(
+        Integer,
+        default=0,
+        server_default="0",
+        nullable=False,
+    )
+
+
 class UserDB(Base):
     __tablename__ = "users"
 
@@ -610,6 +633,14 @@ class UserDB(Base):
     is_active: Mapped[bool] = mapped_column(
         Boolean,
         default=True,
+        nullable=False,
+    )
+
+    # "free" eller "paid"; styr månadens AI-gräns
+    plan: Mapped[str] = mapped_column(
+        String,
+        default="free",
+        server_default="free",
         nullable=False,
     )
 

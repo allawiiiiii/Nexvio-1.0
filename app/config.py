@@ -25,6 +25,10 @@ REGISTRATION_OPEN = os.getenv(
 # Högst så här många uppladdade underlag per konto och dygn, mot AI-kostnader
 DAILY_DOCUMENT_LIMIT = int(os.getenv("DAILY_DOCUMENT_LIMIT", "500"))
 
+# Högst så många AI-tokens per konto och månad, beroende på paket
+FREE_MONTHLY_AI_TOKENS = int(os.getenv("FREE_MONTHLY_AI_TOKENS", "200000"))
+PAID_MONTHLY_AI_TOKENS = int(os.getenv("PAID_MONTHLY_AI_TOKENS", "5000000"))
+
 UPLOAD_FOLDER = Path("uploads")
 
 INVOICE_UPLOAD_FOLDER = UPLOAD_FOLDER / "invoices"

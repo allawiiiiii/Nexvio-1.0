@@ -14,6 +14,7 @@ from app.services.anomalies import find_anomalies
 from app.services.assistant import ACTION_NAMES, chat, execute_action
 from app.services.bookkeeping import BookkeepingError
 from app.services.limits import ASSISTANT_QUESTIONS
+from app.services.usage import AiLimitReached
 
 router = APIRouter(
     prefix="/assistant",
@@ -44,6 +45,8 @@ def assistant_chat(
             current_user,
             [message.model_dump() for message in request.messages],
         )
+    except AiLimitReached as error:
+        raise HTTPException(status_code=429, detail=str(error))
     except Exception as error:
         print("Assistant chat failed:", error)
         raise HTTPException(
