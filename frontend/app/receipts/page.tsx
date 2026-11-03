@@ -45,16 +45,16 @@ export default function ReceiptsPage() {
   }, []);
 
   return (
-    <div className="flex min-h-screen bg-[#FAF8F4]">
+    <div className="flex min-h-screen flex-col bg-[#FAF8F4] lg:flex-row">
       <Sidebar />
 
-      <main className="flex-1 p-10">
+      <main className="min-w-0 flex-1 px-4 py-6 lg:p-10">
         <Header />
 
         <div className="mb-10 flex flex-wrap items-start justify-between gap-6">
           <div>
             <h1
-              className="text-5xl text-[#201C18]"
+              className="text-4xl lg:text-5xl text-[#201C18]"
               style={{ fontFamily: "var(--font-serif)" }}
             >
               Kvitton
@@ -68,8 +68,8 @@ export default function ReceiptsPage() {
           <BatchUpload docType="receipt" label="Ladda upp kvitton" />
         </div>
 
-        <div className="overflow-hidden rounded-3xl border border-[#EBE5DC] bg-white shadow-sm">
-          <table className="w-full">
+        <div className="overflow-x-auto rounded-3xl border border-[#EBE5DC] bg-white shadow-sm">
+          <table className="stack-table w-full">
             <thead>
               <tr className="border-b border-[#EBE5DC] text-left text-sm text-[#6B665F]">
                 <th className="px-6 py-4 font-medium">Butik</th>
@@ -94,7 +94,7 @@ export default function ReceiptsPage() {
                     onClick={() => router.push(`/invoices/${receipt.id}`)}
                     className="cursor-pointer border-b border-[#F4F1EB] transition hover:bg-[#FCFBF8]"
                   >
-                    <td className="px-6 py-5 font-medium text-[#201C18]">
+                    <td className="stack-main px-6 py-5 font-medium text-[#201C18]">
                       {receipt.supplier}
                     </td>
 
@@ -102,11 +102,11 @@ export default function ReceiptsPage() {
                       {receipt.invoice_date?.slice(0, 10) ?? "-"}
                     </td>
 
-                    <td className="px-6 py-5 font-medium text-[#201C18]">
+                    <td className="stack-amount px-6 py-5 font-medium text-[#201C18]">
                       {receipt.total_amount.toLocaleString("sv-SE")} kr
                     </td>
 
-                    <td className="px-6 py-5 text-[#6B665F]">
+                    <td className="stack-hide px-6 py-5 text-[#6B665F]">
                       {receipt.vat_amount.toLocaleString("sv-SE")} kr
                     </td>
 

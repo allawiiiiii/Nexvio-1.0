@@ -160,16 +160,16 @@ export default function AssistantPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#FAF8F4]">
+    <div className="flex min-h-screen flex-col bg-[#FAF8F4] lg:flex-row">
       <Sidebar />
 
-      <main className="flex flex-1 flex-col p-10">
+      <main className="flex min-w-0 flex-1 flex-col px-4 py-6 lg:p-10">
         <Header />
 
         <div className="mb-8 flex flex-wrap items-start justify-between gap-6">
           <div>
             <h1
-              className="text-5xl text-[#201C18]"
+              className="text-4xl lg:text-5xl text-[#201C18]"
               style={{ fontFamily: "var(--font-serif)" }}
             >
               AI-assistent

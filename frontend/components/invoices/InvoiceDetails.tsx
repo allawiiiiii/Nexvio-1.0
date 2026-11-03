@@ -86,7 +86,7 @@ function cancelEdit() {
 }
 
   return (
-    <div className="mb-8 rounded-xl bg-white p-8 shadow">
+    <div className="mb-8 rounded-xl bg-white p-5 shadow lg:p-8">
       <div className="mb-6 flex items-center justify-between">
   <h2 className="text-2xl font-semibold text-slate-900">
     {isReceipt ? "Kvittouppgifter" : "Fakturauppgifter"}

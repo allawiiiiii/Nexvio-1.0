@@ -77,7 +77,7 @@ export default function JournalTable({ journals, year, onYearChange }: JournalTa
   }
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-[#EBE5DC] bg-white shadow-sm">
+    <div className="overflow-x-auto rounded-3xl border border-[#EBE5DC] bg-white shadow-sm">
       <div className="flex flex-col gap-4 border-b border-[#EBE5DC] px-6 py-6 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h2
@@ -107,12 +107,12 @@ export default function JournalTable({ journals, year, onYearChange }: JournalTa
             ))}
           </select>
 
-          <div className="flex gap-2 rounded-2xl bg-[#FAF8F4] p-1">
+          <div className="flex gap-1 rounded-2xl bg-[#FAF8F4] p-1 md:gap-2">
             {filters.map(({ value, label }) => (
               <button
                 key={value}
                 onClick={() => setFilter(value)}
-                className={`rounded-xl px-4 py-2 text-sm font-medium transition ${
+                className={`rounded-xl px-3 py-2 text-sm font-medium transition md:px-4 ${
                   filter === value
                     ? "bg-white text-[#201C18] shadow-sm"
                     : "text-[#6B665F] hover:text-[#201C18]"
@@ -125,7 +125,7 @@ export default function JournalTable({ journals, year, onYearChange }: JournalTa
         </div>
       </div>
 
-      <table className="w-full">
+      <table className="stack-table w-full">
         <thead>
           <tr className="border-b border-[#EBE5DC] text-left text-sm text-[#6B665F]">
             <th className="px-6 py-4 font-medium">Ver.nr</th>
@@ -159,9 +159,9 @@ export default function JournalTable({ journals, year, onYearChange }: JournalTa
 
                   <td className="px-6 py-5 text-[#6B665F]">{journal.date ?? "-"}</td>
 
-                  <td className="px-6 py-5 text-[#6B665F]">{kindLabel(journal)}</td>
+                  <td className="stack-hide px-6 py-5 text-[#6B665F]">{kindLabel(journal)}</td>
 
-                  <td className="max-w-xs truncate px-6 py-5 font-medium text-[#201C18]">
+                  <td className="stack-main max-w-xs truncate px-6 py-5 font-medium text-[#201C18]">
                     {journal.supplier || "–"}
                     {journal.invoice_number && (
                       <span className="ml-2 text-sm font-normal text-[#6B665F]">
@@ -170,11 +170,11 @@ export default function JournalTable({ journals, year, onYearChange }: JournalTa
                     )}
                   </td>
 
-                  <td className="px-6 py-5 font-medium text-[#201C18]">
+                  <td className="stack-amount px-6 py-5 font-medium text-[#201C18]">
                     {journal.total.toLocaleString("sv-SE")} kr
                   </td>
 
-                  <td className="px-6 py-5">
+                  <td className="stack-full px-6 py-5">
                     {journal.status === "approved" ? (
                       <span className="inline-flex items-center gap-2 rounded-full bg-green-50 px-3 py-1 text-sm font-medium text-green-700">
                         <CheckCircle2 size={16} />
@@ -207,12 +207,12 @@ export default function JournalTable({ journals, year, onYearChange }: JournalTa
                           <tbody>
                             {details[journal.id].lines.map((line) => (
                               <tr key={line.id}>
-                                <td className="w-20 py-1 font-medium text-[#201C18]">{line.account}</td>
+                                <td className="w-14 py-1 font-medium text-[#201C18] md:w-20">{line.account}</td>
                                 <td className="py-1 text-[#6B665F]">{line.description}</td>
-                                <td className="w-32 py-1 text-right text-[#201C18]">
+                                <td className="w-20 py-1 text-right text-[#201C18] md:w-32">
                                   {line.debit ? line.debit.toLocaleString("sv-SE") : ""}
                                 </td>
-                                <td className="w-32 py-1 text-right text-[#201C18]">
+                                <td className="w-20 py-1 text-right text-[#201C18] md:w-32">
                                   {line.credit ? line.credit.toLocaleString("sv-SE") : ""}
                                 </td>
                               </tr>

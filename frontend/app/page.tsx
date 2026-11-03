@@ -68,10 +68,10 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="flex min-h-screen bg-[#FAF8F4]">
+    <div className="flex min-h-screen flex-col bg-[#FAF8F4] lg:flex-row">
       <Sidebar />
 
-      <main className="flex-1 p-10">
+      <main className="min-w-0 flex-1 px-4 py-6 lg:p-10">
         <Header />
 
         <div className="mb-12">
@@ -80,7 +80,7 @@ export default function Home() {
           </p>
 
           <h1
-            className="text-5xl leading-tight text-[#201C18]"
+            className="text-4xl lg:text-5xl leading-tight text-[#201C18]"
             style={{ fontFamily: "var(--font-serif)" }}
           >
             {greeting}
@@ -96,7 +96,7 @@ export default function Home() {
         <StatsCards dashboard={dashboard} />
 
         <div className="grid grid-cols-1 gap-8 xl:grid-cols-3">
-          <div className="xl:col-span-2">
+          <div className="min-w-0 xl:col-span-2">
             <InvoiceTable invoices={invoices} />
           </div>
 

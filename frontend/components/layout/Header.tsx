@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Bell, LogOut, Search } from "lucide-react";
 
-import { apiFetch } from "@/lib/api";
+import { apiFetch, logout } from "@/lib/api";
 
 type User = {
   id: number;
@@ -30,13 +30,8 @@ export default function Header() {
     loadUser();
   }, []);
 
-  function logout() {
-    localStorage.removeItem("access_token");
-    window.location.href = "/login";
-  }
-
   return (
-    <header className="mb-10 flex justify-end">
+    <header className="mb-10 hidden justify-end lg:flex">
       <div className="flex items-center gap-3">
         <button className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#EBE5DC] bg-white transition hover:shadow-sm">
           <Search size={18} />

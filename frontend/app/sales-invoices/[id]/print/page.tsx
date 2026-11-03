@@ -68,8 +68,8 @@ export default function PrintSalesInvoicePage() {
   const isDraft = invoice.status === "draft";
 
   return (
-    <div className="min-h-screen bg-[#F4F1EB] py-10 print:bg-white print:py-0">
-      <div className="mx-auto mb-6 flex max-w-[210mm] justify-end print:hidden">
+    <div className="min-h-screen bg-[#F4F1EB] py-4 sm:py-10 print:bg-white print:py-0">
+      <div className="mx-auto mb-6 flex max-w-[210mm] justify-end px-4 sm:px-0 print:hidden">
         <button
           onClick={() => window.print()}
           className="inline-flex items-center gap-2 rounded-xl bg-[#201C18] px-5 py-3 text-sm font-medium text-white hover:opacity-90"
@@ -79,14 +79,14 @@ export default function PrintSalesInvoicePage() {
         </button>
       </div>
 
-      <article className="mx-auto min-h-[297mm] max-w-[210mm] bg-white p-[18mm] text-[13px] leading-relaxed text-[#201C18] shadow-sm print:shadow-none">
+      <article className="mx-auto min-h-[297mm] max-w-[210mm] bg-white p-5 text-[13px] sm:p-[18mm] print:p-[18mm] leading-relaxed text-[#201C18] shadow-sm print:shadow-none">
         {isDraft && (
           <p className="mb-6 rounded-lg bg-amber-50 px-4 py-2 text-center font-medium text-amber-800">
             UTKAST – inte en giltig faktura
           </p>
         )}
 
-        <header className="flex items-start justify-between gap-8">
+        <header className="flex flex-wrap items-start justify-between gap-8 print:flex-nowrap">
           <div>
             <p className="text-2xl font-semibold">{company.name}</p>
             <p className="mt-1 text-[#6B665F]">
@@ -196,7 +196,7 @@ export default function PrintSalesInvoicePage() {
           </p>
         </section>
 
-        <footer className="mt-16 grid grid-cols-3 gap-6 border-t border-[#EBE5DC] pt-4 text-[11px] text-[#6B665F]">
+        <footer className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-3 print:grid-cols-3 border-t border-[#EBE5DC] pt-4 text-[11px] text-[#6B665F]">
           <div>
             <p className="font-medium text-[#201C18]">{company.name}</p>
             <p>

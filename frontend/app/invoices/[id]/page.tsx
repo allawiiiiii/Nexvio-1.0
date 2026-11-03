@@ -103,7 +103,7 @@ export default function InvoicePage() {
 
   return (
     <main className="min-h-screen bg-[#FAF8F4]">
-      <div className="mx-auto max-w-7xl px-8 py-10">
+      <div className="mx-auto max-w-7xl px-4 py-6 lg:px-8 lg:py-10">
         <InvoiceHeader
           supplier={invoice.supplier}
           status={invoice.status}
@@ -112,12 +112,12 @@ export default function InvoicePage() {
           docType={invoice.doc_type}
         />
 
-        <div className="mt-8 grid gap-6 xl:grid-cols-[2fr_1fr]">
-          <div className="space-y-6">
+        <div className="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-[2fr_1fr]">
+          <div className="min-w-0 space-y-6">
             <InvoiceDetails invoice={invoice} />
           </div>
 
-          <div className="space-y-6">
+          <div className="min-w-0 space-y-6">
             <InvoiceSummary summary={invoice.ai_summary} />
 
             <InvoiceActions

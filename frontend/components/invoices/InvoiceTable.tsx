@@ -35,7 +35,7 @@ export default function InvoiceTable({
   }, [invoices, search]);
 
   return (
-    <div className="rounded-3xl border border-[#EBE5DC] bg-white shadow-sm">
+    <div className="overflow-x-auto rounded-3xl border border-[#EBE5DC] bg-white shadow-sm">
       <div className="flex flex-col gap-4 border-b border-[#EBE5DC] px-6 py-5 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h2
@@ -66,7 +66,7 @@ export default function InvoiceTable({
         </div>
       </div>
 
-      <table className="w-full">
+      <table className="stack-table w-full">
         <thead>
           <tr className="border-b border-[#EBE5DC] text-left text-sm text-[#6B665F]">
             <th className="px-6 py-4 font-medium">Leverantör</th>
@@ -94,11 +94,11 @@ export default function InvoiceTable({
                 onClick={() => router.push(`/invoices/${invoice.id}`)}
                 className="cursor-pointer border-b border-[#F4F1EB] transition hover:bg-[#FCFBF8]"
               >
-                <td className="px-6 py-5 font-medium text-[#201C18]">
+                <td className="stack-main px-6 py-5 font-medium text-[#201C18]">
                   {invoice.supplier}
                 </td>
 
-                <td className="px-6 py-5 text-[#6B665F]">
+                <td className="stack-hide px-6 py-5 text-[#6B665F]">
                   {invoice.invoice_number ?? "-"}
                 </td>
 
@@ -108,7 +108,7 @@ export default function InvoiceTable({
                     : "-"}
                 </td>
 
-                <td className="px-6 py-5 font-medium text-[#201C18]">
+                <td className="stack-amount px-6 py-5 font-medium text-[#201C18]">
                   {invoice.total_amount.toLocaleString("sv-SE")} kr
                 </td>
 

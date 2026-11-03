@@ -265,10 +265,10 @@ export default function SalesInvoiceEditor({ invoiceId }: { invoiceId?: number }
   const state = invoice ? invoiceState(invoice) : null;
 
   return (
-    <div className="flex min-h-screen bg-[#FAF8F4]">
+    <div className="flex min-h-screen flex-col bg-[#FAF8F4] lg:flex-row">
       <Sidebar />
 
-      <main className="flex-1 p-10">
+      <main className="min-w-0 flex-1 px-4 py-6 lg:p-10">
         <Header />
 
         <Link
@@ -295,8 +295,8 @@ export default function SalesInvoiceEditor({ invoiceId }: { invoiceId?: number }
           )}
         </div>
 
-        <div className="grid gap-6 xl:grid-cols-[2fr_1fr]">
-          <div className="space-y-6">
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[2fr_1fr]">
+          <div className="min-w-0 space-y-6">
             <section className="rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm">
               <div className="grid gap-5 md:grid-cols-3">
                 <div className="md:col-span-1">
@@ -398,8 +398,8 @@ export default function SalesInvoiceEditor({ invoiceId }: { invoiceId?: number }
               )}
             </section>
 
-            <section className="rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm">
-              <div className="mb-3 grid grid-cols-[1fr_5rem_4rem_7rem_5.5rem_2rem] gap-2 px-1 text-xs font-medium uppercase tracking-wider text-[#6B665F]">
+            <section className="@container rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm">
+              <div className="mb-3 hidden grid-cols-[1fr_5rem_4rem_7rem_5.5rem_2rem] gap-2 px-1 text-xs font-medium uppercase tracking-wider text-[#6B665F] @xl:grid">
                 <span>Beskrivning</span>
                 <span>Antal</span>
                 <span>Enhet</span>
@@ -412,51 +412,66 @@ export default function SalesInvoiceEditor({ invoiceId }: { invoiceId?: number }
                 {lines.map((line, index) => (
                   <div
                     key={index}
-                    className="grid grid-cols-[1fr_5rem_4rem_7rem_5.5rem_2rem] items-center gap-2"
+                    className="grid grid-cols-2 items-end gap-2 border-b border-[#F0ECE5] pb-3 @xl:grid-cols-[1fr_5rem_4rem_7rem_5.5rem_2rem] @xl:items-center @xl:border-0 @xl:pb-0"
                   >
-                    <input
-                      value={line.description}
-                      disabled={booked}
-                      placeholder="T.ex. Konsulttjänster oktober"
-                      onChange={(e) => updateLine(index, { description: e.target.value })}
-                      className={inputClass}
-                    />
-                    <input
-                      value={line.quantity}
-                      disabled={booked}
-                      inputMode="decimal"
-                      onChange={(e) => updateLine(index, { quantity: e.target.value })}
-                      className={`${inputClass} text-right`}
-                    />
-                    <input
-                      value={line.unit}
-                      disabled={booked}
-                      onChange={(e) => updateLine(index, { unit: e.target.value })}
-                      className={inputClass}
-                    />
-                    <input
-                      value={line.unit_price}
-                      disabled={booked}
-                      inputMode="decimal"
-                      onChange={(e) => updateLine(index, { unit_price: e.target.value })}
-                      className={`${inputClass} text-right`}
-                    />
-                    <select
-                      value={line.vat_rate}
-                      disabled={booked}
-                      onChange={(e) => updateLine(index, { vat_rate: Number(e.target.value) as SalesLine["vat_rate"] })}
-                      className={inputClass}
-                    >
-                      <option value={25}>25 %</option>
-                      <option value={12}>12 %</option>
-                      <option value={6}>6 %</option>
-                      <option value={0}>0 %</option>
-                    </select>
+                    <label className="col-span-2 min-w-0 @xl:col-span-1">
+                      <span className="mb-1 block text-xs text-[#6B665F] @xl:hidden">Beskrivning</span>
+                      <input
+                        value={line.description}
+                        disabled={booked}
+                        placeholder="T.ex. Konsulttjänster oktober"
+                        onChange={(e) => updateLine(index, { description: e.target.value })}
+                        className={inputClass}
+                      />
+                    </label>
+                    <label className="min-w-0">
+                      <span className="mb-1 block text-xs text-[#6B665F] @xl:hidden">Antal</span>
+                      <input
+                        value={line.quantity}
+                        disabled={booked}
+                        inputMode="decimal"
+                        onChange={(e) => updateLine(index, { quantity: e.target.value })}
+                        className={`${inputClass} text-right`}
+                      />
+                    </label>
+                    <label className="min-w-0">
+                      <span className="mb-1 block text-xs text-[#6B665F] @xl:hidden">Enhet</span>
+                      <input
+                        value={line.unit}
+                        disabled={booked}
+                        onChange={(e) => updateLine(index, { unit: e.target.value })}
+                        className={inputClass}
+                      />
+                    </label>
+                    <label className="min-w-0">
+                      <span className="mb-1 block text-xs text-[#6B665F] @xl:hidden">À-pris exkl. moms</span>
+                      <input
+                        value={line.unit_price}
+                        disabled={booked}
+                        inputMode="decimal"
+                        onChange={(e) => updateLine(index, { unit_price: e.target.value })}
+                        className={`${inputClass} text-right`}
+                      />
+                    </label>
+                    <label className="min-w-0">
+                      <span className="mb-1 block text-xs text-[#6B665F] @xl:hidden">Moms</span>
+                      <select
+                        value={line.vat_rate}
+                        disabled={booked}
+                        onChange={(e) => updateLine(index, { vat_rate: Number(e.target.value) as SalesLine["vat_rate"] })}
+                        className={inputClass}
+                      >
+                        <option value={25}>25 %</option>
+                        <option value={12}>12 %</option>
+                        <option value={6}>6 %</option>
+                        <option value={0}>0 %</option>
+                      </select>
+                    </label>
                     {!booked && (
                       <button
                         onClick={() => setLines((current) => current.filter((_, i) => i !== index))}
                         aria-label="Ta bort rad"
-                        className="flex h-8 w-8 items-center justify-center rounded-lg text-[#6B665F] hover:bg-[#FAF8F4] hover:text-red-600"
+                        className="col-span-2 flex h-8 w-8 items-center justify-center justify-self-end rounded-lg text-[#6B665F] hover:bg-[#FAF8F4] hover:text-red-600 @xl:col-span-1"
                       >
                         <Trash2 size={16} />
                       </button>

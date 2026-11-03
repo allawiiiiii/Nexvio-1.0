@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -13,7 +14,12 @@ import {
   Send,
   Settings,
   Sparkles,
+  Menu,
+  LogOut,
 } from "lucide-react";
+
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { logout } from "@/lib/api";
 
 const items = [
   {
@@ -68,56 +74,106 @@ const items = [
   },
 ];
 
-export default function Sidebar() {
+function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
 
   return (
-    <aside className="flex h-screen w-72 flex-col border-r border-[#EBE5DC] bg-[#FAF8F4] px-6 py-8">
-      <div className="mb-12">
-        <h1
-          className="text-4xl leading-none text-[#201C18]"
+    <nav className="space-y-2">
+      {items.map(({ icon: Icon, label, href }) => {
+        const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+
+        return (
+          <Link
+            key={href}
+            href={href}
+            onClick={onNavigate}
+            className={`flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition-all ${
+              active
+                ? "border border-[#EBE5DC] bg-white text-[#201C18] shadow-sm"
+                : "text-[#6B665F] hover:bg-white hover:text-[#201C18]"
+            }`}
+          >
+            <Icon size={18} />
+            <span>{label}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+export default function Sidebar() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  return (
+    <>
+      <div className="sticky top-0 z-40 flex items-center justify-between border-b border-[#EBE5DC] bg-[#FAF8F4] px-4 py-2 lg:hidden">
+        <Link
+          href="/"
+          className="text-3xl leading-none text-[#201C18]"
           style={{ fontFamily: "var(--font-serif)" }}
         >
           Nexvio
-        </h1>
+        </Link>
 
-        <p className="mt-2 text-sm text-[#6B665F]">
-          Din AI-drivna ekonomiassistent
-        </p>
+        <button
+          onClick={() => setMenuOpen(true)}
+          aria-label="Öppna menyn"
+          className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#EBE5DC] bg-white"
+        >
+          <Menu size={20} />
+        </button>
       </div>
 
-      <nav className="space-y-2">
-        {items.map(({ icon: Icon, label, href }) => {
-          const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+        <SheetContent side="left" className="gap-6 overflow-y-auto bg-[#FAF8F4] p-5">
+          <SheetTitle
+            className="text-3xl leading-none font-normal text-[#201C18]"
+            style={{ fontFamily: "var(--font-serif)" }}
+          >
+            Nexvio
+          </SheetTitle>
 
-          return (
-            <Link
-              key={href}
-              href={href}
-              className={`flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition-all ${
-                active
-                  ? "border border-[#EBE5DC] bg-white text-[#201C18] shadow-sm"
-                  : "text-[#6B665F] hover:bg-white hover:text-[#201C18]"
-              }`}
-            >
-              <Icon size={18} />
-              <span>{label}</span>
-            </Link>
-          );
-        })}
-      </nav>
+          <NavLinks onNavigate={() => setMenuOpen(false)} />
 
-      <div className="mt-auto rounded-3xl border border-[#EBE5DC] bg-white p-5">
-        <p className="text-xs uppercase tracking-wider text-[#6B665F]">
-          AI-STATUS
-        </p>
+          <button
+            onClick={logout}
+            className="mt-auto flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-[#6B665F]"
+          >
+            <LogOut size={18} />
+            Logga ut
+          </button>
+        </SheetContent>
+      </Sheet>
 
-        <h3 className="mt-2 text-lg font-semibold text-[#201C18]">Redo</h3>
+      <aside className="hidden h-screen w-72 shrink-0 flex-col border-r border-[#EBE5DC] bg-[#FAF8F4] px-6 py-8 lg:flex">
+        <div className="mb-12">
+          <h1
+            className="text-4xl leading-none text-[#201C18]"
+            style={{ fontFamily: "var(--font-serif)" }}
+          >
+            Nexvio
+          </h1>
 
-        <p className="mt-1 text-sm text-[#6B665F]">
-          Din AI-assistent är redo att granska fakturor och föreslå bokföring.
-        </p>
-      </div>
-    </aside>
+          <p className="mt-2 text-sm text-[#6B665F]">
+            Din AI-drivna ekonomiassistent
+          </p>
+        </div>
+
+        <NavLinks />
+
+        <div className="mt-auto rounded-3xl border border-[#EBE5DC] bg-white p-5">
+          <p className="text-xs uppercase tracking-wider text-[#6B665F]">
+            AI-STATUS
+          </p>
+
+          <h3 className="mt-2 text-lg font-semibold text-[#201C18]">Redo</h3>
+
+          <p className="mt-1 text-sm text-[#6B665F]">
+            Din AI-assistent är redo att granska fakturor och föreslå bokföring.
+          </p>
+        </div>
+      </aside>
+    </>
   );
 }

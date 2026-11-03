@@ -192,8 +192,8 @@ export default function JournalEditor({
       </div>
 
       {editing ? (
-        <div className="space-y-3">
-          <div className="grid grid-cols-[4.5rem_1fr_5.5rem_5.5rem_2rem] gap-2 px-1 text-xs font-medium uppercase tracking-wider text-[#6B665F]">
+        <div className="@container space-y-3">
+          <div className="hidden grid-cols-[4.5rem_1fr_5.5rem_5.5rem_2rem] gap-2 px-1 text-xs font-medium uppercase tracking-wider text-[#6B665F] @lg:grid">
             <span>Konto</span>
             <span>Beskrivning</span>
             <span>Debet</span>
@@ -204,32 +204,44 @@ export default function JournalEditor({
           {lines.map((line, index) => (
             <div
               key={index}
-              className="grid grid-cols-[4.5rem_1fr_5.5rem_5.5rem_2rem] items-center gap-2"
+              className="grid grid-cols-[4.5rem_1fr_1fr_2rem] items-end gap-2 border-b border-[#F0ECE5] pb-3 @lg:grid-cols-[4.5rem_1fr_5.5rem_5.5rem_2rem] @lg:items-center @lg:border-0 @lg:pb-0"
             >
-              <input
-                value={line.account}
-                onChange={(e) => updateLine(index, "account", e.target.value)}
-                inputMode="numeric"
-                maxLength={4}
-                className={inputClass}
-              />
-              <input
-                value={line.description}
-                onChange={(e) => updateLine(index, "description", e.target.value)}
-                className={inputClass}
-              />
-              <input
-                value={line.debit}
-                onChange={(e) => updateLine(index, "debit", e.target.value)}
-                inputMode="decimal"
-                className={`${inputClass} text-right`}
-              />
-              <input
-                value={line.credit}
-                onChange={(e) => updateLine(index, "credit", e.target.value)}
-                inputMode="decimal"
-                className={`${inputClass} text-right`}
-              />
+              <label className="min-w-0">
+                <span className="mb-1 block text-xs text-[#6B665F] @lg:hidden">Konto</span>
+                <input
+                  value={line.account}
+                  onChange={(e) => updateLine(index, "account", e.target.value)}
+                  inputMode="numeric"
+                  maxLength={4}
+                  className={inputClass}
+                />
+              </label>
+              <label className="col-span-3 min-w-0 @lg:col-span-1">
+                <span className="mb-1 block text-xs text-[#6B665F] @lg:hidden">Beskrivning</span>
+                <input
+                  value={line.description}
+                  onChange={(e) => updateLine(index, "description", e.target.value)}
+                  className={inputClass}
+                />
+              </label>
+              <label className="col-span-2 min-w-0 @lg:col-span-1">
+                <span className="mb-1 block text-xs text-[#6B665F] @lg:hidden">Debet</span>
+                <input
+                  value={line.debit}
+                  onChange={(e) => updateLine(index, "debit", e.target.value)}
+                  inputMode="decimal"
+                  className={`${inputClass} text-right`}
+                />
+              </label>
+              <label className="min-w-0">
+                <span className="mb-1 block text-xs text-[#6B665F] @lg:hidden">Kredit</span>
+                <input
+                  value={line.credit}
+                  onChange={(e) => updateLine(index, "credit", e.target.value)}
+                  inputMode="decimal"
+                  className={`${inputClass} text-right`}
+                />
+              </label>
               <button
                 onClick={() => setLines((current) => current.filter((_, i) => i !== index))}
                 className="flex h-8 w-8 items-center justify-center rounded-lg text-[#6B665F] transition hover:bg-[#FAF8F4] hover:text-red-600"

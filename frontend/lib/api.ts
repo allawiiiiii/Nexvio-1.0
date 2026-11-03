@@ -9,6 +9,11 @@ function redirectToLogin() {
   }
 }
 
+export function logout() {
+  localStorage.removeItem("access_token");
+  window.location.href = "/login";
+}
+
 /**
  * fetch mot backend med inloggningstoken.
  * Saknas token, eller svarar backend 401, loggas användaren ut och skickas till /login.

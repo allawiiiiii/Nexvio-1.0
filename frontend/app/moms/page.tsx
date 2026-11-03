@@ -105,16 +105,16 @@ export default function VatPage() {
   const net = report?.net_vat ?? 0;
 
   return (
-    <div className="flex min-h-screen bg-[#FAF8F4]">
+    <div className="flex min-h-screen flex-col bg-[#FAF8F4] lg:flex-row">
       <Sidebar />
 
-      <main className="flex-1 p-10">
+      <main className="min-w-0 flex-1 px-4 py-6 lg:p-10">
         <Header />
 
         <div className="mb-10 flex flex-wrap items-start justify-between gap-6">
           <div>
             <h1
-              className="text-5xl text-[#201C18]"
+              className="text-4xl lg:text-5xl text-[#201C18]"
               style={{ fontFamily: "var(--font-serif)" }}
             >
               Moms
@@ -257,7 +257,7 @@ export default function VatPage() {
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-3xl border border-[#EBE5DC] bg-white shadow-sm">
+            <div className="overflow-x-auto rounded-3xl border border-[#EBE5DC] bg-white shadow-sm">
               <div className="border-b border-[#EBE5DC] px-6 py-5">
                 <h2
                   className="text-2xl text-[#201C18]"
@@ -267,7 +267,7 @@ export default function VatPage() {
                 </h2>
               </div>
 
-              <table className="w-full">
+              <table className="stack-table w-full">
                 <thead>
                   <tr className="border-b border-[#EBE5DC] text-left text-sm text-[#6B665F]">
                     <th className="px-6 py-4 font-medium">Ver.nr</th>
@@ -291,7 +291,7 @@ export default function VatPage() {
                           {entry.verification_number ?? "–"}
                         </td>
                         <td className="px-6 py-4 text-[#6B665F]">{entry.date}</td>
-                        <td className="px-6 py-4">
+                        <td className="stack-main px-6 py-4">
                           {entry.invoice_id !== null ? (
                             <Link
                               href={documentHref(entry.doc_type ?? undefined, entry.invoice_id)}

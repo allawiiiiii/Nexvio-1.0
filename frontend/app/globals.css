@@ -128,3 +128,61 @@
     @apply font-sans;
   }
 }
+
+/*
+ * Tabeller på smal skärm: varje rad blir ett kort.
+ * Första raden visar .stack-main och .stack-amount, övriga celler hamnar under.
+ */
+@media (max-width: 1023px) {
+  .stack-table,
+  .stack-table > tbody {
+    display: block;
+  }
+
+  .stack-table > thead {
+    display: none;
+  }
+
+  .stack-table > tbody > tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    padding: 1rem;
+  }
+
+  .stack-table > tbody > tr > td {
+    display: block;
+    padding: 0;
+  }
+
+  .stack-table > tbody > tr > td[colspan],
+  .stack-table > tbody > tr > td.stack-full {
+    grid-column: 1 / -1;
+  }
+
+  .stack-table > tbody > tr > td.stack-main {
+    grid-area: 1 / 1;
+    max-width: none;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .stack-table > tbody > tr > td.stack-amount {
+    grid-area: 1 / 2;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .stack-table > tbody > tr > td.stack-hide {
+    display: none;
+  }
+
+  /* iPhone zoomar in sidan när ett fält med mindre text än 16 px får fokus */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}

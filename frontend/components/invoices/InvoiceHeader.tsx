@@ -31,13 +31,13 @@ export default function InvoiceHeader({
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1
-          className="text-4xl text-[#201C18]"
+          className="min-w-0 text-3xl [overflow-wrap:anywhere] text-[#201C18] lg:text-4xl"
           style={{ fontFamily: "var(--font-serif)" }}
         >
           {supplier}
         </h1>
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <span
             className={`rounded-full px-4 py-2 text-sm font-medium ${
               approved

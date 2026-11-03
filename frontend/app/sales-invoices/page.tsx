@@ -41,16 +41,16 @@ export default function SalesInvoicesPage() {
     .reduce((sum, invoice) => sum + invoice.total_amount, 0);
 
   return (
-    <div className="flex min-h-screen bg-[#FAF8F4]">
+    <div className="flex min-h-screen flex-col bg-[#FAF8F4] lg:flex-row">
       <Sidebar />
 
-      <main className="flex-1 p-10">
+      <main className="min-w-0 flex-1 px-4 py-6 lg:p-10">
         <Header />
 
         <div className="mb-10 flex flex-wrap items-start justify-between gap-6">
           <div>
             <h1
-              className="text-5xl text-[#201C18]"
+              className="text-4xl lg:text-5xl text-[#201C18]"
               style={{ fontFamily: "var(--font-serif)" }}
             >
               Kundfakturor
@@ -72,8 +72,8 @@ export default function SalesInvoicesPage() {
           </Link>
         </div>
 
-        <div className="overflow-hidden rounded-3xl border border-[#EBE5DC] bg-white shadow-sm">
-          <table className="w-full">
+        <div className="overflow-x-auto rounded-3xl border border-[#EBE5DC] bg-white shadow-sm">
+          <table className="stack-table w-full">
             <thead>
               <tr className="border-b border-[#EBE5DC] text-left text-sm text-[#6B665F]">
                 <th className="px-6 py-4 font-medium">Nr</th>
@@ -105,15 +105,15 @@ export default function SalesInvoicesPage() {
                       <td className="px-6 py-5 font-medium text-[#201C18]">
                         {invoice.invoice_number ?? "–"}
                       </td>
-                      <td className="px-6 py-5 font-medium text-[#201C18]">
+                      <td className="stack-main px-6 py-5 font-medium text-[#201C18]">
                         {invoice.customer_name ?? "Ingen kund vald"}
                       </td>
-                      <td className="px-6 py-5 text-[#6B665F]">{invoice.invoice_date ?? "-"}</td>
+                      <td className="stack-hide px-6 py-5 text-[#6B665F]">{invoice.invoice_date ?? "-"}</td>
                       <td className="px-6 py-5 text-[#6B665F]">{invoice.due_date ?? "-"}</td>
-                      <td className="px-6 py-5 font-medium text-[#201C18]">
+                      <td className="stack-amount px-6 py-5 font-medium text-[#201C18]">
                         {formatKr(invoice.total_amount)}
                       </td>
-                      <td className="px-6 py-5">
+                      <td className="stack-full px-6 py-5">
                         <span className={`rounded-full px-3 py-1 text-sm font-medium ${state.className}`}>
                           {state.label}
                         </span>

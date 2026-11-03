@@ -71,8 +71,8 @@ export default function TransactionTable({
     });
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-[#EBE5DC] bg-white shadow-sm">
-      <table className="min-w-full">
+    <div className="overflow-x-auto rounded-3xl border border-[#EBE5DC] bg-white shadow-sm">
+      <table className="stack-table min-w-full">
         <thead className="border-b border-[#EBE5DC] bg-[#F8F5F0]">
           <tr>
             <th className="px-6 py-4 text-left text-sm font-semibold text-[#6B665F]">
@@ -124,12 +124,12 @@ export default function TransactionTable({
               >
                 <td className="px-6 py-4">{formatDate(transaction.date)}</td>
 
-                <td className="px-6 py-4 max-w-md truncate">
+                <td className="stack-main px-6 py-4 max-w-[16rem] truncate xl:max-w-md">
                   {transaction.description}
                 </td>
 
                 <td
-                  className={`px-6 py-4 text-right font-medium ${
+                  className={`stack-amount px-6 py-4 text-right font-medium ${
                     transaction.amount < 0 ? "text-red-600" : "text-green-600"
                   }`}
                 >
@@ -140,9 +140,9 @@ export default function TransactionTable({
                   {formatAmount(transaction.balance)}
                 </td>
 
-                <td className="px-6 py-4 text-sm">
+                <td className="stack-full px-6 py-4 text-sm">
                   {transaction.status === "matched" ? (
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
                       <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
                         Matchad
                       </span>
@@ -169,7 +169,7 @@ export default function TransactionTable({
                       defaultValue=""
                       disabled={busy}
                       onChange={(e) => onMatch(transaction.id, Number(e.target.value))}
-                      className="rounded-xl border border-[#EBE5DC] bg-white px-3 py-2 text-sm text-[#201C18] outline-none focus:border-[#201C18]"
+                      className="w-full rounded-xl border border-[#EBE5DC] bg-white px-3 py-2 text-sm text-[#201C18] outline-none focus:border-[#201C18] lg:w-56"
                     >
                       <option value="" disabled>
                         Matcha mot faktura eller kvitto…

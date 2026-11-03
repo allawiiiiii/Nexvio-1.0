@@ -101,16 +101,16 @@ export default function TransactionsPage() {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#FAF8F4]">
+    <div className="flex min-h-screen flex-col bg-[#FAF8F4] lg:flex-row">
       <Sidebar />
 
-      <main className="flex-1 p-10">
+      <main className="min-w-0 flex-1 px-4 py-6 lg:p-10">
         <Header />
 
         <div className="mb-10 flex flex-wrap items-start justify-between gap-6">
           <div>
             <h1
-              className="text-5xl text-[#201C18]"
+              className="text-4xl lg:text-5xl text-[#201C18]"
               style={{ fontFamily: "var(--font-serif)" }}
             >
               Transaktioner
