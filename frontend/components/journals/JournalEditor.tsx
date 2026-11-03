@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { CheckCircle2, Plus, Trash2 } from "lucide-react";
 
 import { API_URL } from "@/lib/api";
@@ -312,6 +313,19 @@ export default function JournalEditor({
 
       {error && (
         <p className="mt-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>
+      )}
+
+      {!isDraft && journal.corrected_by_id !== null && (
+        <p className="mt-6 text-sm font-medium text-[#6B665F]">Verifikationen är rättad.</p>
+      )}
+
+      {!isDraft && journal.corrected_by_id === null && journal.kind !== "correction" && (
+        <Link
+          href={`/journals/new?correct=${journal.id}`}
+          className="mt-6 inline-flex rounded-lg border border-[#EBE5DC] px-5 py-2.5 text-sm font-medium text-[#201C18] transition hover:bg-[#FAF8F4]"
+        >
+          Rätta verifikationen
+        </Link>
       )}
 
       {isDraft && (

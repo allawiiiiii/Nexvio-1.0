@@ -6,13 +6,17 @@ export type JournalLine = {
   credit: number;
 };
 
+type JournalKind = "purchase" | "payment" | "sale" | "imported" | "manual" | "correction";
+
 export type JournalEntry = {
   id: number;
   invoice_id: number | null;
   has_file: boolean;
   status: string;
-  kind: "purchase" | "payment" | "sale" | "imported";
+  kind: JournalKind;
   transaction_id: number | null;
+  corrected_by_id: number | null;
+  series: string;
   verification_number: number | null;
   created_at: string | null;
   approved_at: string | null;
@@ -23,8 +27,9 @@ export type JournalListItem = {
   id: number;
   invoice_id: number | null;
   status: string;
-  kind: "purchase" | "payment" | "sale" | "imported";
+  kind: JournalKind;
   transaction_id: number | null;
+  corrected_by_id: number | null;
   series: string;
   verification_number: number | null;
   created_at: string | null;

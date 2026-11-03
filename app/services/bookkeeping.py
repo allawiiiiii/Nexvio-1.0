@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -82,6 +82,10 @@ def remembered_accounts(db: Session, user_id: int) -> dict:
     accounts: dict = {}
 
     for entry in entries:
+        # Ett rättat konto ska inte föreslås igen
+        if entry.corrections:
+            continue
+
         key = supplier_key(entry.invoice.supplier)
 
         if key and key not in accounts:
@@ -276,3 +280,134 @@ def approve_journal_entry(db: Session, entry: JournalEntryDB, user_id: int) -> N
     entry.verification_number = next_verification_number(db, user_id)
 
     db.commit()
+
+
+def parse_booking_date(value: str) -> str:
+    try:
+        return date.fromisoformat(value[:10]).isoformat()
+    except ValueError:
+        raise BookkeepingError("Ange ett giltigt bokföringsdatum.")
+
+
+def checked_lines(lines: list[dict]) -> list[JournalLineDB]:
+    error = validate_lines(lines)
+
+    if error:
+        raise BookkeepingError(error)
+
+    return [
+        JournalLineDB(
+            account=str(line["account"]).strip(),
+            description=line.get("description"),
+            debit=line["debit"],
+            credit=line["credit"],
+        )
+        for line in lines
+    ]
+
+
+def book_new_entry(
+    db: Session,
+    user_id: int,
+    kind: str,
+    booking_date: str,
+    text: str,
+    lines: list[JournalLineDB],
+    corrects_id: int | None = None,
+) -> JournalEntryDB:
+    """Lägger till en bokförd verifikation. Anroparen sparar med commit."""
+    entry = JournalEntryDB(
+        user_id=user_id,
+        status="approved",
+        kind=kind,
+        entry_date=booking_date,
+        text=text,
+        corrects_id=corrects_id,
+        approved_at=datetime.utcnow(),
+        verification_number=next_verification_number(db, user_id),
+        lines=lines,
+    )
+
+    db.add(entry)
+    db.flush()
+
+    return entry
+
+
+def create_manual_journal(
+    db: Session,
+    user_id: int,
+    booking_date: str,
+    text: str,
+    lines: list[dict],
+) -> JournalEntryDB:
+    entry = book_new_entry(
+        db,
+        user_id,
+        "manual",
+        parse_booking_date(booking_date),
+        text.strip(),
+        checked_lines(lines),
+    )
+
+    db.commit()
+    db.refresh(entry)
+
+    return entry
+
+
+def correct_journal_entry(
+    db: Session,
+    entry: JournalEntryDB,
+    booking_date: str,
+    lines: list[dict] | None = None,
+) -> JournalEntryDB:
+    """
+    Bokförda verifikationer får inte ändras. En rättelse är en ny verifikation
+    med omvända rader, och eventuellt en till med de rätta raderna.
+    """
+    if entry.status != "approved":
+        raise BookkeepingError("Bara bokförda verifikationer kan rättas. Ett utkast ändrar du direkt.")
+
+    if entry.kind == "correction":
+        raise BookkeepingError("En rättelse kan inte rättas. Bokför en ny verifikation i stället.")
+
+    if entry.corrections:
+        raise BookkeepingError("Verifikationen är redan rättad.")
+
+    day = parse_booking_date(booking_date)
+    corrected_lines = checked_lines(lines) if lines is not None else None
+    number = f"{entry.series}{entry.verification_number}"
+
+    reversal = book_new_entry(
+        db,
+        entry.user_id,
+        "correction",
+        day,
+        f"Rättelse av {number}: {entry.counterparty}",
+        [
+            JournalLineDB(
+                account=line.account,
+                description=line.description,
+                debit=line.credit,
+                credit=line.debit,
+            )
+            for line in entry.lines
+        ],
+        corrects_id=entry.id,
+    )
+
+    if corrected_lines is not None:
+        book_new_entry(
+            db,
+            entry.user_id,
+            "manual",
+            day,
+            f"Rättad {number}: {entry.counterparty}",
+            corrected_lines,
+        )
+
+    db.commit()
+    db.refresh(reversal)
+
+    return reversal

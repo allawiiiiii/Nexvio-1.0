@@ -332,7 +332,7 @@ class JournalEntryDB(Base):
         default="draft",
     )
 
-    # "purchase", "payment", "sale" eller "imported"
+    # "purchase", "payment", "sale", "imported", "manual" eller "correction"
     kind: Mapped[str] = mapped_column(
         String,
         default="purchase",
@@ -357,6 +357,12 @@ class JournalEntryDB(Base):
 
     transaction_id: Mapped[int | None] = mapped_column(
         ForeignKey("transactions.id"),
+        nullable=True,
+    )
+
+    # Verifikationen som den här rättelsen tar ut
+    corrects_id: Mapped[int | None] = mapped_column(
+        ForeignKey("journal_entries.id"),
         nullable=True,
     )
 
@@ -385,9 +391,22 @@ class JournalEntryDB(Base):
         cascade="all, delete-orphan",
     )
 
+    corrects: Mapped["JournalEntryDB | None"] = relationship(
+        remote_side="JournalEntryDB.id",
+        back_populates="corrections",
+    )
+
+    corrections: Mapped[list["JournalEntryDB"]] = relationship(
+        back_populates="corrects",
+    )
+
     @property
     def has_file(self) -> bool:
         return bool(self.file_path)
+
+    @property
+    def corrected_by_id(self) -> int | None:
+        return self.corrections[0].id if self.corrections else None
 
     @property
     def counterparty(self) -> str:

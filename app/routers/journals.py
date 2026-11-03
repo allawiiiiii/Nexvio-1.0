@@ -7,13 +7,17 @@ from app.core.security import get_current_user
 from app.database import get_db
 from app.models import InvoiceDB, JournalEntryDB, JournalLineDB, TransactionDB, UserDB
 from app.schemas import (
+    JournalCorrection,
     JournalEntryListItem,
     JournalEntryResponse,
     JournalLinesUpdate,
+    ManualJournalCreate,
 )
 from app.services.bookkeeping import (
     BookkeepingError,
     approve_journal_entry,
+    correct_journal_entry,
+    create_manual_journal,
     validate_lines,
 )
 from app.services.matching import unlink
@@ -78,6 +82,7 @@ async def read_journals(
                 status=entry.status,
                 kind=entry.kind,
                 transaction_id=entry.transaction_id,
+                corrected_by_id=entry.corrected_by_id,
                 series=entry.series,
                 verification_number=entry.verification_number,
                 created_at=entry.created_at,
@@ -119,6 +124,45 @@ async def read_journal_file(
     entry = get_user_journal(db, journal_id, current_user.id)
 
     return file_response(entry.file_path, None)
+
+
+# --------- MANUAL ENTRY ---------
+@router.post("/manual", response_model=JournalEntryResponse)
+async def create_manual(
+    request: ManualJournalCreate,
+    db: Session = Depends(get_db),
+    current_user: UserDB = Depends(get_current_user),
+):
+    try:
+        return create_manual_journal(
+            db,
+            current_user.id,
+            request.date,
+            request.text,
+            [line.model_dump() for line in request.lines],
+        )
+    except BookkeepingError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+
+# --------- CORRECT A BOOKED ENTRY ---------
+@router.post("/{journal_id}/correct", response_model=JournalEntryResponse)
+async def correct_journal(
+    journal_id: int,
+    request: JournalCorrection,
+    db: Session = Depends(get_db),
+    current_user: UserDB = Depends(get_current_user),
+):
+    entry = get_user_journal(db, journal_id, current_user.id)
+
+    lines = (
+        [line.model_dump() for line in request.lines] if request.lines is not None else None
+    )
+
+    try:
+        return correct_journal_entry(db, entry, request.date, lines)
+    except BookkeepingError as error:
+        raise HTTPException(status_code=400, detail=str(error))
 
 
 # --------- UPDATE LINES ---------

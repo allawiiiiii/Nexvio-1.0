@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Clock3, FileText } from "lucide-react";
 
@@ -26,6 +27,8 @@ type JournalTableProps = {
 function kindLabel(journal: JournalListItem) {
   if (journal.kind === "imported") return "Importerad";
   if (journal.kind === "sale") return "Försäljning";
+  if (journal.kind === "manual") return "Manuell";
+  if (journal.kind === "correction") return "Rättelse";
 
   if (journal.kind === "payment") {
     return journal.doc_type === "sales_invoice" ? "Inbetalning" : "Betalning";
@@ -175,7 +178,11 @@ export default function JournalTable({ journals, year, onYearChange }: JournalTa
                   </td>
 
                   <td className="stack-full px-6 py-5">
-                    {journal.status === "approved" ? (
+                    {journal.corrected_by_id !== null ? (
+                      <span className="inline-flex items-center gap-2 rounded-full bg-[#F4F1EB] px-3 py-1 text-sm font-medium text-[#6B665F]">
+                        Rättad
+                      </span>
+                    ) : journal.status === "approved" ? (
                       <span className="inline-flex items-center gap-2 rounded-full bg-green-50 px-3 py-1 text-sm font-medium text-green-700">
                         <CheckCircle2 size={16} />
                         Bokförd
@@ -201,6 +208,17 @@ export default function JournalTable({ journals, year, onYearChange }: JournalTa
                           Visa underlag
                         </button>
                       )}
+
+                      {journal.status === "approved" &&
+                        journal.kind !== "correction" &&
+                        journal.corrected_by_id === null && (
+                          <Link
+                            href={`/journals/new?correct=${journal.id}`}
+                            className="mb-3 ml-2 inline-flex items-center rounded-lg border border-[#EBE5DC] bg-white px-3 py-2 text-sm font-medium text-[#201C18] hover:bg-[#FAF8F4]"
+                          >
+                            Rätta
+                          </Link>
+                        )}
 
                       {details[journal.id] ? (
                         <table className="w-full text-sm">

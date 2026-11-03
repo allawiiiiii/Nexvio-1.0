@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Plus } from "lucide-react";
 
 import Header from "@/components/layout/Header";
 import Sidebar from "@/components/layout/Sidebar";
@@ -56,7 +58,17 @@ export default function JournalsPage() {
             </p>
           </div>
 
-          <SieExportButton />
+          <div className="flex flex-wrap items-start gap-3">
+            <Link
+              href="/journals/new"
+              className="inline-flex items-center gap-2 rounded-2xl border border-[#EBE5DC] bg-white px-5 py-3 text-sm font-medium text-[#201C18] transition hover:shadow-sm"
+            >
+              <Plus size={16} />
+              Ny verifikation
+            </Link>
+
+            <SieExportButton />
+          </div>
         </div>
 
         <JournalTable journals={journals} year={year} onYearChange={setYear} />

@@ -69,6 +69,8 @@ class JournalEntryResponse(BaseModel):
 
     kind: str
     transaction_id: int | None
+    corrects_id: int | None = None
+    corrected_by_id: int | None = None
 
     series: str
     entry_date: str | None
@@ -93,6 +95,7 @@ class JournalEntryListItem(BaseModel):
 
     kind: str
     transaction_id: int | None
+    corrected_by_id: int | None = None
 
     series: str
     verification_number: int | None
@@ -120,6 +123,18 @@ class JournalLineInput(BaseModel):
 
 class JournalLinesUpdate(BaseModel):
     lines: list[JournalLineInput]
+
+
+class ManualJournalCreate(BaseModel):
+    date: str
+    text: str = Field(min_length=1, max_length=200)
+    lines: list[JournalLineInput]
+
+
+class JournalCorrection(BaseModel):
+    date: str
+    # Utan rader tas den gamla verifikationen bara ut
+    lines: list[JournalLineInput] | None = None
 
 
 class CurrencyConversion(BaseModel):
