@@ -29,6 +29,7 @@ from app.routers import imports
 from app.routers import fortnox
 from app.routers import documents
 from app.routers import reports
+from app.routers import vehicles
 
 # --------- LOAD ENV ---------
 load_dotenv()
@@ -74,6 +75,8 @@ app.include_router(vat.router)
 app.include_router(sie.router)
 
 app.include_router(reports.router)
+
+app.include_router(vehicles.router)
 
 app.include_router(receipts.router)
 

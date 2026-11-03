@@ -15,6 +15,7 @@ import {
   Settings,
   Sparkles,
   BarChart3,
+  Car,
   Menu,
   LogOut,
 } from "lucide-react";
@@ -32,6 +33,11 @@ const items = [
     icon: ListChecks,
     label: "Granska",
     href: "/review",
+  },
+  {
+    icon: Car,
+    label: "Bilar",
+    href: "/vehicles",
   },
   {
     icon: Send,

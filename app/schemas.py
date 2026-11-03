@@ -139,6 +139,11 @@ class JournalCorrection(BaseModel):
 
 class CurrencyConversion(BaseModel):
     total_sek: float = Field(gt=0)
+    reverse_charge: Literal["none", "eu_services", "non_eu_services", "eu_goods"] = "none"
+
+
+class ReverseChargeRequest(BaseModel):
+    kind: Literal["eu_services", "non_eu_services", "eu_goods"]
 
 
 class ManualMatchRequest(BaseModel):
@@ -370,6 +375,7 @@ class SalesInvoiceResponse(BaseModel):
     lines: list[SalesLineResponse]
 
     vat_breakdown: list[VatBreakdownRow]
+    vat_scheme: str = "normal"
     net_amount: float
     vat_amount: float
     total_amount: float

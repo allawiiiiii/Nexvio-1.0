@@ -66,6 +66,7 @@ export default function PrintSalesInvoicePage() {
 
   const customer = invoice.customer;
   const isDraft = invoice.status === "draft";
+  const isVmb = invoice.vat_scheme === "vmb";
 
   return (
     <div className="min-h-screen bg-[#F4F1EB] py-4 sm:py-10 print:bg-white print:py-0">
@@ -153,7 +154,7 @@ export default function PrintSalesInvoicePage() {
               <th className="py-2">Beskrivning</th>
               <th className="py-2 text-right">Antal</th>
               <th className="py-2 text-right">À-pris</th>
-              <th className="py-2 text-right">Moms</th>
+              {!isVmb && <th className="py-2 text-right">Moms</th>}
               <th className="py-2 text-right">Belopp</th>
             </tr>
           </thead>
@@ -165,7 +166,7 @@ export default function PrintSalesInvoicePage() {
                   {line.quantity.toLocaleString("sv-SE")} {line.unit}
                 </td>
                 <td className="py-2 text-right whitespace-nowrap">{amount(line.unit_price)}</td>
-                <td className="py-2 text-right">{line.vat_rate} %</td>
+                {!isVmb && <td className="py-2 text-right">{line.vat_rate} %</td>}
                 <td className="py-2 text-right whitespace-nowrap">
                   {amount(Math.round(line.quantity * line.unit_price * 100) / 100)}
                 </td>
@@ -174,11 +175,17 @@ export default function PrintSalesInvoicePage() {
           </tbody>
         </table>
 
+        {isVmb && (
+          <p className="mt-6 font-medium">Vinstmarginalbeskattning för begagnade varor</p>
+        )}
+
         <section className="mt-6 ml-auto w-72">
-          <div className="flex justify-between py-1">
-            <span className="text-[#6B665F]">Summa exkl. moms</span>
-            <span>{formatKr(invoice.net_amount)}</span>
-          </div>
+          {!isVmb && (
+            <div className="flex justify-between py-1">
+              <span className="text-[#6B665F]">Summa exkl. moms</span>
+              <span>{formatKr(invoice.net_amount)}</span>
+            </div>
+          )}
 
           {invoice.vat_breakdown.map((row) => (
             <div key={row.rate} className="flex justify-between py-1">

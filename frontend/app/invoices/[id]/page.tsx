@@ -129,6 +129,7 @@ export default function InvoicePage() {
               total={invoice.total_amount}
               hasFile={invoice.has_file}
               hasJournal={journal !== null}
+              zeroVat={invoice.vat_amount === 0}
               booked={journal?.status === "approved" || payment?.status === "approved"}
               onJournalCreated={setJournal}
             />

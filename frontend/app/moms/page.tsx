@@ -28,6 +28,9 @@ type VatReport = {
   undated_entries: number;
 };
 
+// Övriga rutor visas bara när de har ett belopp
+const ALWAYS_SHOWN = ["05", "10", "11", "12", "48"];
+
 function formatKr(value: number) {
   return `${value.toLocaleString("sv-SE", {
     minimumFractionDigits: 2,
@@ -203,7 +206,9 @@ export default function VatPage() {
                 </h2>
 
                 <div className="divide-y divide-[#F0ECE5] text-sm">
-                  {report.boxes.map((box) => (
+                  {report.boxes
+                    .filter((box) => ALWAYS_SHOWN.includes(box.box) || box.amount !== 0)
+                    .map((box) => (
                     <div key={box.box} className="flex justify-between gap-4 py-3">
                       <span className="text-[#6B665F]">
                         <span className="mr-2 font-medium text-[#201C18]">

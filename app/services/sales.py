@@ -2,7 +2,14 @@ from datetime import date, timedelta
 
 from sqlalchemy.orm import Session
 
-from app.models import CompanyDB, InvoiceDB, JournalEntryDB, JournalLineDB, SalesInvoiceLineDB
+from app.models import (
+    CompanyDB,
+    InvoiceDB,
+    JournalEntryDB,
+    JournalLineDB,
+    SalesInvoiceLineDB,
+    VehicleDB,
+)
 from app.services.bookkeeping import (
     BookkeepingError,
     approve_journal_entry,
@@ -72,7 +79,13 @@ def missing_company_fields(company: CompanyDB | None) -> list[str]:
     return [label for field, label in required.items() if not getattr(company, field)]
 
 
-def book_sales_invoice(db: Session, invoice: InvoiceDB, company: CompanyDB, user_id: int) -> JournalEntryDB:
+def book_sales_invoice(
+    db: Session,
+    invoice: InvoiceDB,
+    company: CompanyDB,
+    user_id: int,
+    override_lines: list[JournalLineDB] | None = None,
+) -> JournalEntryDB:
     """
     Gör ett utkast till en slutgiltig faktura: ger den nästa fakturanummer,
     sätter förfallodag och bokför den direkt (1510 mot 30xx och 26xx).
@@ -151,6 +164,10 @@ def book_sales_invoice(db: Session, invoice: InvoiceDB, company: CompanyDB, user
     if difference:
         lines[1].credit = round(lines[1].credit + difference, 2)
 
+    # Bilförsäljning har egna konton för marginal och sålda varor
+    if override_lines is not None:
+        lines = override_lines
+
     entry = JournalEntryDB(
         user_id=invoice.user_id,
         invoice_id=invoice.id,
@@ -220,6 +237,7 @@ def credit_sales_invoice(
         total_amount=-invoice.total_amount,
         vat_amount=-invoice.vat_amount,
         credit_for_id=invoice.id,
+        vat_scheme=invoice.vat_scheme,
         paid=not was_paid,
         paid_date=day if not was_paid else None,
         confidence=1,
@@ -264,5 +282,15 @@ def credit_sales_invoice(
     db.flush()
 
     approve_journal_entry(db, entry, user_id)
+
+    # En krediterad bil är tillbaka i lagret
+    vehicle = db.query(VehicleDB).filter(VehicleDB.sales_invoice_id == invoice.id).first()
+
+    if vehicle is not None:
+        vehicle.status = "in_stock"
+        vehicle.sale_date = None
+        vehicle.sale_price = None
+        vehicle.sales_invoice_id = None
+        db.commit()
 
     return credit

@@ -17,6 +17,7 @@ type InvoiceActionsProps = {
   hasFile: boolean;
   hasJournal: boolean;
   booked: boolean;
+  zeroVat: boolean;
   onJournalCreated: (journal: JournalEntry) => void;
 };
 
@@ -30,6 +31,7 @@ export default function InvoiceActions({
   hasFile,
   hasJournal,
   booked,
+  zeroVat,
   onJournalCreated,
 }: InvoiceActionsProps) {
   const router = useRouter();
@@ -39,6 +41,7 @@ export default function InvoiceActions({
   const isReceipt = docType === "receipt";
   const imported = source !== "nexvio";
   const [totalSek, setTotalSek] = useState("");
+  const [reverseCharge, setReverseCharge] = useState("none");
 
   async function approveInvoice() {
     const res = await apiFetch(`/invoices/${id}/approve`, { method: "POST" });
@@ -83,6 +86,35 @@ export default function InvoiceActions({
     }
   }
 
+  async function addReverseCharge(kind: string) {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const res = await apiFetch(`/invoices/${id}/reverse-charge`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind }),
+      });
+
+      if (!res) {
+        return;
+      }
+
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        setError(typeof body?.detail === "string" ? body.detail : "Omvänd moms kunde inte läggas till.");
+        return;
+      }
+
+      window.location.reload();
+    } catch {
+      setError("Kunde inte nå servern.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function convertCurrency() {
     const value = parseFloat(totalSek.replace(/\s/g, "").replace(",", "."));
 
@@ -98,7 +130,7 @@ export default function InvoiceActions({
       const res = await apiFetch(`/invoices/${id}/convert`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ total_sek: value }),
+        body: JSON.stringify({ total_sek: value, reverse_charge: reverseCharge }),
       });
 
       if (!res) {
@@ -156,6 +188,32 @@ export default function InvoiceActions({
 
   return (
     <div className="mt-8 space-y-4">
+      {currency === "SEK" && zeroVat && hasJournal && !booked && !imported && (
+        <div className="rounded-xl border border-[#EBE5DC] bg-[#FAF8F4] p-4 text-sm text-[#6B665F]">
+          <p className="font-medium text-[#201C18]">Utländsk säljare utan moms?</p>
+          <p className="mt-1">Då ska du själv redovisa momsen. Välj vad köpet gäller.</p>
+
+          <div className="mt-3 flex flex-wrap gap-2">
+            {(
+              [
+                ["eu_services", "Tjänst från EU"],
+                ["non_eu_services", "Tjänst utanför EU"],
+                ["eu_goods", "Varor från EU"],
+              ] as const
+            ).map(([kind, label]) => (
+              <button
+                key={kind}
+                onClick={() => addReverseCharge(kind)}
+                disabled={loading}
+                className="rounded-xl border border-[#EBE5DC] bg-white px-3 py-2 font-medium text-[#201C18] hover:bg-[#F4F1EB] disabled:opacity-50"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {currency !== "SEK" && !booked && (
         <div className="rounded-2xl border border-amber-100 bg-amber-50 p-4 text-sm text-amber-900">
           <p className="font-medium">
@@ -166,6 +224,20 @@ export default function InvoiceActions({
             Ange vad det kostade i kronor, till exempel från bankraden. Utländsk moms dras
             inte av, så den blir en del av kostnaden.
           </p>
+
+          <label className="mt-3 block">
+            <span className="mb-1 block font-medium">Omvänd moms</span>
+            <select
+              value={reverseCharge}
+              onChange={(e) => setReverseCharge(e.target.value)}
+              className="w-full rounded-xl border border-[#EBE5DC] bg-white px-3 py-2 text-[#201C18] outline-none"
+            >
+              <option value="none">Nej, säljaren tog ut moms eller det gäller inte</option>
+              <option value="eu_services">Tjänst från EU, ingen moms på fakturan</option>
+              <option value="non_eu_services">Tjänst från land utanför EU</option>
+              <option value="eu_goods">Varor från EU, köpt med vårt VAT-nummer</option>
+            </select>
+          </label>
 
           <div className="mt-3 flex flex-wrap gap-2">
             <input

@@ -47,7 +47,8 @@ def get_user_sales_invoice(db: Session, invoice_id: int, user_id: int) -> Invoic
 
 
 def to_response(invoice: InvoiceDB) -> SalesInvoiceResponse:
-    breakdown = vat_breakdown(invoice)
+    # Vid vinstmarginalbeskattning får fakturan inte visa moms eller underlag
+    breakdown = [] if invoice.vat_scheme == "vmb" else vat_breakdown(invoice)
 
     return SalesInvoiceResponse(
         id=invoice.id,
@@ -59,9 +60,10 @@ def to_response(invoice: InvoiceDB) -> SalesInvoiceResponse:
         customer=CustomerResponse.model_validate(invoice.customer) if invoice.customer else None,
         lines=[SalesLineResponse.model_validate(line) for line in invoice.sales_lines],
         vat_breakdown=breakdown,
+        vat_scheme=invoice.vat_scheme,
         net_amount=(
             round(sum(row["net"] for row in breakdown), 2)
-            if invoice.sales_lines
+            if breakdown
             else round(invoice.total_amount - invoice.vat_amount, 2)
         ),
         vat_amount=invoice.vat_amount,

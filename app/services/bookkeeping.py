@@ -52,6 +52,14 @@ def next_verification_number(db: Session, user_id: int) -> int:
     return (current or 0) + 1
 
 
+# Konton för underlaget vid omvänd moms på inköp från utlandet
+REVERSE_CHARGE_ACCOUNTS = {
+    "eu_services": "4535",
+    "non_eu_services": "4531",
+    "eu_goods": "4515",
+}
+
+
 class BookkeepingError(Exception):
     """Ett regelbrott som ska visas för användaren."""
 
@@ -72,9 +80,13 @@ def require_open_period(db: Session, user_id: int, booking_date: date | None) ->
 
 
 def cost_lines(entry: JournalEntryDB) -> list[JournalLineDB]:
-    """Debetrader utom moms, dvs. det som köpet konterades på."""
+    """Debetrader utom moms och lager, dvs. det som köpet konterades på."""
     return [
-        line for line in entry.lines if line.debit > 0 and not line.account.startswith("26")
+        line
+        for line in entry.lines
+        if line.debit > 0
+        and not line.account.startswith(("26", "14"))
+        and line.account not in REVERSE_CHARGE_ACCOUNTS.values()
     ]
 
 
@@ -227,7 +239,46 @@ def create_purchase_journal(
     return entry
 
 
-def convert_to_sek(db: Session, invoice: InvoiceDB, total_sek: float) -> None:
+def add_reverse_charge(entry: JournalEntryDB, total: float, kind: str) -> None:
+    """Köparen redovisar momsen själv: underlag och moms läggs till och tar ut varandra."""
+    account = REVERSE_CHARGE_ACCOUNTS[kind]
+    vat = round(total * 0.25, 2)
+    text = "Omvänd moms"
+
+    entry.lines += [
+        JournalLineDB(account=account, description=text, debit=total, credit=0),
+        JournalLineDB(account="4599", description=text, debit=0, credit=total),
+        JournalLineDB(account="2645", description=text, debit=vat, credit=0),
+        JournalLineDB(account="2614", description=text, debit=0, credit=vat),
+    ]
+
+
+def apply_reverse_charge(db: Session, invoice: InvoiceDB, kind: str) -> None:
+    if invoice.currency != "SEK":
+        raise BookkeepingError("Ange beloppet i kronor först.")
+
+    if round(invoice.vat_amount, 2) != 0:
+        raise BookkeepingError("Fakturan har svensk moms, så omvänd moms gäller inte.")
+
+    drafts = [
+        entry
+        for entry in invoice.journal_entries
+        if entry.kind == "purchase" and entry.status == "draft"
+    ]
+
+    if not drafts:
+        raise BookkeepingError("Skapa ett bokföringsförslag först. Bokförda verifikationer ändras inte.")
+
+    for entry in drafts:
+        if any(line.account == "2645" for line in entry.lines):
+            raise BookkeepingError("Förslaget har redan omvänd moms.")
+
+        add_reverse_charge(entry, invoice.total_amount, kind)
+
+    db.commit()
+
+
+def convert_to_sek(db: Session, invoice: InvoiceDB, total_sek: float, reverse_charge: str = "none") -> None:
     """
     Sätter ett utländskt underlag till det belopp det kostade i kronor. Utländsk
     moms dras inte av i den svenska momsdeklarationen, så den blir en del av
@@ -262,6 +313,9 @@ def convert_to_sek(db: Session, invoice: InvoiceDB, total_sek: float) -> None:
             JournalLineDB(account=account, description=invoice.supplier, debit=total, credit=0),
             JournalLineDB(account=credit_account, description=invoice.supplier, debit=0, credit=total),
         ]
+
+        if reverse_charge != "none":
+            add_reverse_charge(entry, total, reverse_charge)
 
     db.commit()
 

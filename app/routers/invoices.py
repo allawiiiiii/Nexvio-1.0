@@ -11,10 +11,12 @@ from app.schemas import (
     InvoiceDetailResponse,
     InvoiceUpdate,
     CurrencyConversion,
+    ReverseChargeRequest,
     JournalEntryResponse,
 )
 from app.services.bookkeeping import (
     BookkeepingError,
+    apply_reverse_charge,
     convert_to_sek,
     create_purchase_journal,
 )
@@ -78,6 +80,36 @@ async def read_invoice_file(
     return file_response(invoice.file_path, invoice.filename)
 
 
+# --------- REVERSE CHARGE ---------
+@router.post("/{invoice_id}/reverse-charge", response_model=InvoiceDetailResponse)
+async def add_invoice_reverse_charge(
+    invoice_id: int,
+    request: ReverseChargeRequest,
+    db: Session = Depends(get_db),
+    current_user: UserDB = Depends(get_current_user),
+):
+    invoice = (
+        db.query(InvoiceDB)
+        .filter(
+            InvoiceDB.id == invoice_id,
+            InvoiceDB.user_id == current_user.id,
+        )
+        .first()
+    )
+
+    if invoice is None:
+        raise HTTPException(status_code=404, detail="Fakturan hittades inte.")
+
+    try:
+        apply_reverse_charge(db, invoice, request.kind)
+    except BookkeepingError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+    db.refresh(invoice)
+
+    return invoice
+
+
 # --------- CONVERT FOREIGN CURRENCY ---------
 @router.post("/{invoice_id}/convert", response_model=InvoiceDetailResponse)
 async def convert_invoice_currency(
@@ -100,7 +132,7 @@ async def convert_invoice_currency(
         raise HTTPException(status_code=404, detail="Underlaget hittades inte.")
 
     try:
-        convert_to_sek(db, invoice, conversion.total_sek)
+        convert_to_sek(db, invoice, conversion.total_sek, conversion.reverse_charge)
     except BookkeepingError as error:
         raise HTTPException(status_code=400, detail=str(error))
 

@@ -26,6 +26,7 @@ export type SalesInvoice = {
   customer: Customer | null;
   lines: (SalesLine & { id: number })[];
   vat_breakdown: { rate: number; net: number; vat: number }[];
+  vat_scheme: string;
   net_amount: number;
   vat_amount: number;
   total_amount: number;

@@ -16,6 +16,13 @@ from datetime import datetime
 class InvoiceDB(Base):
     __tablename__ = "invoices"
 
+    # "normal" eller "vmb". Vid VMB visas ingen moms på kundfakturan.
+    vat_scheme: Mapped[str] = mapped_column(
+        String,
+        default="normal",
+        server_default="normal",
+    )
+
     # Kundfakturan som den här kreditfakturan krediterar
     credit_for_id: Mapped[int | None] = mapped_column(
         ForeignKey("invoices.id"),
@@ -624,6 +631,48 @@ class TransactionDB(Base):
     invoice: Mapped["InvoiceDB"] = relationship(
         back_populates="transactions",
     )
+
+
+class VehicleDB(Base):
+    """En bil i lagret. Knyter inköp och försäljning till samma bil."""
+
+    __tablename__ = "vehicles"
+
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
+
+    reg_number: Mapped[str] = mapped_column(String, nullable=False)
+
+    make_model: Mapped[str] = mapped_column(String, nullable=False)
+
+    vin: Mapped[str | None] = mapped_column(String, nullable=True)
+
+    # Se app.services.vehicles
+    purchase_type: Mapped[str] = mapped_column(String, nullable=False)
+
+    seller_name: Mapped[str] = mapped_column(String, nullable=False)
+
+    purchase_date: Mapped[str] = mapped_column(String, nullable=False)
+
+    # Det som betalades till säljaren, i kronor och inklusive eventuell moms
+    purchase_price: Mapped[float] = mapped_column(Float, nullable=False)
+
+    purchase_vat: Mapped[float | None] = mapped_column(Float, nullable=True)
+
+    # Beskattningsunderlag från tulldeklarationen
+    import_base: Mapped[float | None] = mapped_column(Float, nullable=True)
+
+    # "in_stock", "sold" eller "cancelled"
+    status: Mapped[str] = mapped_column(String, default="in_stock", server_default="in_stock")
+
+    sale_date: Mapped[str | None] = mapped_column(String, nullable=True)
+
+    sale_price: Mapped[float | None] = mapped_column(Float, nullable=True)
+
+    purchase_invoice_id: Mapped[int | None] = mapped_column(ForeignKey("invoices.id"), nullable=True)
+
+    sales_invoice_id: Mapped[int | None] = mapped_column(ForeignKey("invoices.id"), nullable=True)
 
 
 class AiUsageDB(Base):
