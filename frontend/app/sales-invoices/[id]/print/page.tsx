@@ -152,22 +152,22 @@ export default function PrintSalesInvoicePage() {
           <thead>
             <tr className="border-b-2 border-[#201C18] text-left text-xs uppercase tracking-wider">
               <th className="py-2">Beskrivning</th>
-              <th className="py-2 text-right">Antal</th>
-              <th className="py-2 text-right">À-pris</th>
-              {!isVmb && <th className="py-2 text-right">Moms</th>}
-              <th className="py-2 text-right">Belopp</th>
+              <th className="py-2 pl-3 text-right">Antal</th>
+              <th className="py-2 pl-3 text-right">À-pris</th>
+              {!isVmb && <th className="py-2 pl-3 text-right">Moms</th>}
+              <th className="py-2 pl-3 text-right">Belopp</th>
             </tr>
           </thead>
           <tbody>
             {invoice.lines.map((line) => (
               <tr key={line.id} className="border-b border-[#EBE5DC]">
                 <td className="py-2 pr-4">{line.description}</td>
-                <td className="py-2 text-right whitespace-nowrap">
+                <td className="py-2 pl-3 text-right whitespace-nowrap">
                   {line.quantity.toLocaleString("sv-SE")} {line.unit}
                 </td>
-                <td className="py-2 text-right whitespace-nowrap">{amount(line.unit_price)}</td>
-                {!isVmb && <td className="py-2 text-right">{line.vat_rate} %</td>}
-                <td className="py-2 text-right whitespace-nowrap">
+                <td className="py-2 pl-3 text-right whitespace-nowrap">{amount(line.unit_price)}</td>
+                {!isVmb && <td className="py-2 pl-3 text-right">{line.vat_rate} %</td>}
+                <td className="py-2 pl-3 text-right whitespace-nowrap">
                   {amount(Math.round(line.quantity * line.unit_price * 100) / 100)}
                 </td>
               </tr>

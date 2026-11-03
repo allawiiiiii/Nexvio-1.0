@@ -11,7 +11,7 @@ from app.services.limits import (
     too_many_attempts,
 )
 from app.models import UserDB
-from app.schemas import UserCreate, UserResponse
+from app.schemas import PasswordChange, UserCreate, UserResponse
 from app.services.usage import usage_for
 from app.core.security import (
     hash_password,
@@ -111,6 +111,28 @@ def login_user(
 @router.get("/me", response_model=UserResponse)
 def get_me(current_user: UserDB = Depends(get_current_user)):
     return current_user
+
+
+@router.post("/change-password")
+def change_password(
+    request: PasswordChange,
+    http_request: Request,
+    db: Session = Depends(get_db),
+    current_user: UserDB = Depends(get_current_user),
+):
+    key = client_ip(http_request)
+
+    if LOGIN_FAILURES_BY_IP.is_blocked(key):
+        raise too_many_attempts()
+
+    if not verify_password(request.current_password, current_user.password_hash):
+        LOGIN_FAILURES_BY_IP.add(key)
+        raise HTTPException(status_code=400, detail="Det nuvarande lösenordet stämmer inte.")
+
+    current_user.password_hash = hash_password(request.new_password)
+    db.commit()
+
+    return {"message": "Lösenordet är bytt."}
 
 
 @router.get("/usage")

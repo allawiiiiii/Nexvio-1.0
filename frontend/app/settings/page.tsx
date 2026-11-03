@@ -6,6 +6,7 @@ import Link from "next/link";
 import Header from "@/components/layout/Header";
 import Sidebar from "@/components/layout/Sidebar";
 import AiUsageCard from "@/components/settings/AiUsageCard";
+import PasswordCard from "@/components/settings/PasswordCard";
 import PeriodLockCard from "@/components/settings/PeriodLockCard";
 import { apiFetch } from "@/lib/api";
 
@@ -249,6 +250,8 @@ export default function SettingsPage() {
             {saving ? "Sparar..." : "Spara"}
           </button>
         </form>
+
+        <PasswordCard />
       </main>
     </div>
   );

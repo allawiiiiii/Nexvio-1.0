@@ -216,7 +216,7 @@ export default function VatPage() {
                         </span>
                         {box.label}
                       </span>
-                      <span className="font-medium text-[#201C18]">
+                      <span className="whitespace-nowrap font-medium text-[#201C18]">
                         {formatKr(box.amount)}
                       </span>
                     </div>

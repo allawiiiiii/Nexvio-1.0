@@ -158,8 +158,8 @@ export default function Sidebar() {
         </SheetContent>
       </Sheet>
 
-      <aside className="hidden h-screen w-72 shrink-0 flex-col border-r border-[#EBE5DC] bg-[#FAF8F4] px-6 py-8 lg:flex">
-        <div className="mb-12">
+      <aside className="hidden h-screen w-72 shrink-0 flex-col overflow-y-auto border-r border-[#EBE5DC] bg-[#FAF8F4] px-6 py-8 lg:flex">
+        <div className="mb-8">
           <h1
             className="text-4xl leading-none text-[#201C18]"
             style={{ fontFamily: "var(--font-serif)" }}
@@ -174,7 +174,7 @@ export default function Sidebar() {
 
         <NavLinks />
 
-        <div className="mt-auto rounded-3xl border border-[#EBE5DC] bg-white p-5">
+        <div className="mt-auto hidden rounded-3xl border border-[#EBE5DC] bg-white p-5 [@media(min-height:900px)]:block">
           <p className="text-xs uppercase tracking-wider text-[#6B665F]">
             AI-STATUS
           </p>

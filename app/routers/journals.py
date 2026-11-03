@@ -54,6 +54,15 @@ def require_draft(entry: JournalEntryDB):
         )
 
 
+def journal_total(entry: JournalEntryDB) -> float:
+    # Bilaffärer har också rader för lager och omvänd moms, så underlagets
+    # belopp visar affären bättre än summan av alla debetrader
+    if entry.kind in ("purchase", "sale") and entry.invoice is not None:
+        return round(abs(entry.invoice.total_amount), 2)
+
+    return round(sum(line.debit for line in entry.lines), 2)
+
+
 @router.get("/", response_model=List[JournalEntryListItem])
 async def read_journals(
     year: int | None = None,
@@ -94,7 +103,7 @@ async def read_journals(
                 invoice_number=entry.invoice.invoice_number if entry.invoice else None,
                 invoice_date=entry.invoice.invoice_date if entry.invoice else None,
                 doc_type=entry.doc_type,
-                total=round(sum(line.debit for line in entry.lines), 2),
+                total=journal_total(entry),
             )
         )
 
