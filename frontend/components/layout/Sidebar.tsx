@@ -14,6 +14,7 @@ import {
   Send,
   Settings,
   Sparkles,
+  BarChart3,
   Menu,
   LogOut,
 } from "lucide-react";
@@ -61,6 +62,11 @@ const items = [
     icon: Percent,
     label: "Moms",
     href: "/moms",
+  },
+  {
+    icon: BarChart3,
+    label: "Rapporter",
+    href: "/reports",
   },
   {
     icon: Sparkles,

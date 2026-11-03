@@ -6,6 +6,7 @@ import { AlertTriangle } from "lucide-react";
 
 import Header from "@/components/layout/Header";
 import Sidebar from "@/components/layout/Sidebar";
+import PeriodSelect, { periodRange } from "@/components/ui/PeriodSelect";
 import { apiFetch } from "@/lib/api";
 import { documentHref } from "@/lib/documents";
 
@@ -27,33 +28,6 @@ type VatReport = {
   undated_entries: number;
 };
 
-const MONTHS = [
-  "Januari", "Februari", "Mars", "April", "Maj", "Juni",
-  "Juli", "Augusti", "September", "Oktober", "November", "December",
-];
-
-// Periodvärden: "Q1".."Q4", "M1".."M12" eller "Y"
-function periodRange(year: number, period: string): [string, string] {
-  const pad = (n: number) => String(n).padStart(2, "0");
-  const lastDay = (month: number) => new Date(year, month, 0).getDate();
-
-  let firstMonth = 1;
-  let lastMonth = 12;
-
-  if (period.startsWith("Q")) {
-    const quarter = Number(period.slice(1));
-    firstMonth = (quarter - 1) * 3 + 1;
-    lastMonth = firstMonth + 2;
-  } else if (period.startsWith("M")) {
-    firstMonth = lastMonth = Number(period.slice(1));
-  }
-
-  return [
-    `${year}-${pad(firstMonth)}-01`,
-    `${year}-${pad(lastMonth)}-${pad(lastDay(lastMonth))}`,
-  ];
-}
-
 function formatKr(value: number) {
   return `${value.toLocaleString("sv-SE", {
     minimumFractionDigits: 2,
@@ -63,9 +37,8 @@ function formatKr(value: number) {
 
 export default function VatPage() {
   const today = new Date();
-  const currentYear = today.getFullYear();
 
-  const [year, setYear] = useState(currentYear);
+  const [year, setYear] = useState(today.getFullYear());
   const [period, setPeriod] = useState(`Q${Math.floor(today.getMonth() / 3) + 1}`);
   const [report, setReport] = useState<VatReport | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -99,8 +72,6 @@ export default function VatPage() {
     loadReport();
   }, [start, end]);
 
-  const selectClass =
-    "rounded-2xl border border-[#EBE5DC] bg-white px-4 py-3 text-sm font-medium text-[#201C18] outline-none focus:border-[#201C18]";
 
   const net = report?.net_vat ?? 0;
 
@@ -125,43 +96,12 @@ export default function VatPage() {
             </p>
           </div>
 
-          <div className="flex gap-3">
-            <select
-              value={year}
-              onChange={(e) => setYear(Number(e.target.value))}
-              className={selectClass}
-            >
-              {[currentYear, currentYear - 1, currentYear - 2].map((y) => (
-                <option key={y} value={y}>
-                  {y}
-                </option>
-              ))}
-            </select>
-
-            <select
-              value={period}
-              onChange={(e) => setPeriod(e.target.value)}
-              className={selectClass}
-            >
-              <optgroup label="Kvartal">
-                {[1, 2, 3, 4].map((q) => (
-                  <option key={q} value={`Q${q}`}>
-                    Kvartal {q}
-                  </option>
-                ))}
-              </optgroup>
-
-              <optgroup label="Månad">
-                {MONTHS.map((name, i) => (
-                  <option key={name} value={`M${i + 1}`}>
-                    {name}
-                  </option>
-                ))}
-              </optgroup>
-
-              <option value="Y">Helår</option>
-            </select>
-          </div>
+          <PeriodSelect
+            year={year}
+            period={period}
+            onYearChange={setYear}
+            onPeriodChange={setPeriod}
+          />
         </div>
 
         {error && (
