@@ -39,11 +39,6 @@ Funktionerna nedan är testade med påhittad data. Test med riktig bokföring, r
 - Momsrapport med rutorna i momsdeklarationen, inklusive EU-inköp, import och omvänd moms
 - Resultat- och balansräkning
 
-**Tillval för begagnade varor**
-- Register över bilar med inköp och försäljning per bil
-- Vinstmarginalbeskattning (VMB) räknad per bil
-- Bilar som redan finns i lager när företaget börjar med Nexvio
-
 **Övrigt**
 - Fungerar på dator och mobil
 - Import från Fortnox via SIE, och en koppling mot Fortnox API som ännu inte är testad mot ett riktigt konto
@@ -66,7 +61,7 @@ Före öppen lansering behövs också e-postverifiering, bot-skydd, avtal och in
 
 ## Bra att veta
 
-- **OpenAI:** bilder och texter från underlag, bokföringsförslag och frågor till assistenten skickas till OpenAI. Köpeavtal som laddas upp på en bil skickas inte dit.
+- **OpenAI:** bilder och texter från underlag, bokföringsförslag och frågor till assistenten skickas till OpenAI.
 - **Paket:** nya konton har inget paket, och då är AI-funktionerna låsta. Paket sätts för hand tills betalning finns.
 - **Arkivering:** underlag ska sparas i sju år, så säkerhetskopior måste skickas bort från servern.
 - **Testdata:** allt i `test_data/` är påhittat.
@@ -86,7 +81,7 @@ Före öppen lansering behövs också e-postverifiering, bot-skydd, avtal och in
 ```text
 app/            Backend
   routers/      API-vägar
-  services/     Bokföringsregler, moms, rapporter, AI, import och bilar
+  services/     Bokföringsregler, moms, rapporter, AI och import
 alembic/        Databasändringar
 frontend/       Webbappen
 deploy/         Driftguide, Caddy, säkerhetskopiering och återställning
