@@ -44,7 +44,7 @@ const items = [
   },
   {
     icon: FileText,
-    label: "Leverantörsfakturor",
+    label: "Fakturor",
     href: "/invoices",
   },
   {
