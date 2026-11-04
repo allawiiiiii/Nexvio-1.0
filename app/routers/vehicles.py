@@ -1,3 +1,4 @@
+from datetime import date
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
@@ -6,11 +7,11 @@ from sqlalchemy.orm import Session
 
 from app.core.security import get_current_user
 from app.database import get_db
-from app.models import CompanyDB, InvoiceDB, UserDB, VehicleDB
+from app.models import CompanyDB, UserDB, VehicleDB
 from app.services.bookkeeping import BookkeepingError
 from app.services.documents import IMAGE_TYPES, MAX_SIZE
-from app.services.files import save_file
-from app.services.vehicles import cancel_vehicle, create_vehicle, sell_vehicle, to_row
+from app.services.files import file_response, save_file
+from app.services.vehicles import cancel_vehicle, create_vehicle, sell_vehicle, stock_check, to_row
 
 router = APIRouter(
     prefix="/vehicles",
@@ -28,6 +29,7 @@ class VehicleCreate(BaseModel):
     purchase_price: float
     purchase_vat: float | None = None
     import_base: float | None = None
+    opening_stock: bool = False
 
 
 class VehicleSale(BaseModel):
@@ -62,6 +64,26 @@ def read_vehicles(
     )
 
     return [to_row(vehicle) for vehicle in vehicles]
+
+
+@router.get("/stock-check")
+def read_stock_check(
+    db: Session = Depends(get_db),
+    current_user: UserDB = Depends(get_current_user),
+):
+    return stock_check(db, current_user.id, date.today())
+
+
+@router.get("/{vehicle_id}/file")
+def read_purchase_file(
+    vehicle_id: int,
+    db: Session = Depends(get_db),
+    current_user: UserDB = Depends(get_current_user),
+):
+    vehicle = get_user_vehicle(db, vehicle_id, current_user.id)
+    invoice = vehicle.purchase_invoice
+
+    return file_response(vehicle.file_path or (invoice.file_path if invoice else None), None)
 
 
 @router.get("/{vehicle_id}")
@@ -149,9 +171,15 @@ async def upload_purchase_file(
     if len(data) > MAX_SIZE:
         raise HTTPException(status_code=400, detail="Filen är större än 15 MB.")
 
-    invoice = db.get(InvoiceDB, vehicle.purchase_invoice_id)
-    invoice.filename = file.filename
-    invoice.file_path = save_file("invoices", data, extension)
+    path = save_file("invoices", data, extension)
+    invoice = vehicle.purchase_invoice
+
+    if invoice is not None:
+        invoice.filename = file.filename
+        invoice.file_path = path
+    else:
+        vehicle.file_path = path
+
     db.commit()
 
     return {"message": "Underlaget är sparat."}

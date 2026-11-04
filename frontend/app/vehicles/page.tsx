@@ -11,10 +11,18 @@ import { apiFetch } from "@/lib/api";
 
 import { formatKr, type Vehicle } from "./types";
 
+type StockCheck = {
+  register: number;
+  booked: number;
+  difference: number;
+  has_opening_stock: boolean;
+};
+
 export default function VehiclesPage() {
   const router = useRouter();
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [check, setCheck] = useState<StockCheck | null>(null);
 
   useEffect(() => {
     async function load() {
@@ -24,6 +32,12 @@ export default function VehiclesPage() {
         setVehicles(await res.json());
       } else if (res) {
         setError("Bilarna kunde inte hämtas.");
+      }
+
+      const checkRes = await apiFetch("/vehicles/stock-check");
+
+      if (checkRes?.ok) {
+        setCheck(await checkRes.json());
       }
     }
 
@@ -66,6 +80,16 @@ export default function VehiclesPage() {
         {error && (
           <p className="mb-6 rounded-2xl border border-red-100 bg-red-50 px-5 py-4 text-sm text-red-700">
             {error}
+          </p>
+        )}
+
+        {check && Math.abs(check.difference) >= 0.01 && (
+          <p className="mb-6 rounded-2xl border border-amber-100 bg-amber-50 px-5 py-4 text-sm text-amber-800">
+            Bilarna i registret är värda {formatKr(check.register)}, men lagret i bokföringen är{" "}
+            {formatKr(check.booked)}.{" "}
+            {check.has_opening_stock
+              ? "Det är väntat tills de ingående balanserna är inlästa. Stämmer det inte efter det, kontrollera priserna på bilarna."
+              : "Kontrollera att alla bilar och priser stämmer."}
           </p>
         )}
 

@@ -671,6 +671,18 @@ class VehicleDB(Base):
     # Beskattningsunderlag från tulldeklarationen
     import_base: Mapped[float | None] = mapped_column(Float, nullable=True)
 
+    # Fanns i lagret vid övergången. Köpet är bokfört tidigare och värdet kommer
+    # med i de ingående balanserna, så Nexvio bokför inget inköp.
+    opening_stock: Mapped[bool] = mapped_column(
+        Boolean,
+        default=False,
+        server_default="false",
+        nullable=False,
+    )
+
+    # Köpeavtal för en bil utan inköpsfaktura i Nexvio
+    file_path: Mapped[str | None] = mapped_column(String, nullable=True)
+
     # "in_stock", "sold" eller "cancelled"
     status: Mapped[str] = mapped_column(String, default="in_stock", server_default="in_stock")
 
@@ -681,6 +693,10 @@ class VehicleDB(Base):
     purchase_invoice_id: Mapped[int | None] = mapped_column(ForeignKey("invoices.id"), nullable=True)
 
     sales_invoice_id: Mapped[int | None] = mapped_column(ForeignKey("invoices.id"), nullable=True)
+
+    purchase_invoice: Mapped["InvoiceDB | None"] = relationship(
+        foreign_keys=[purchase_invoice_id],
+    )
 
 
 class AiUsageDB(Base):

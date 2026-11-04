@@ -11,6 +11,8 @@ export type Vehicle = {
   purchase_vat: number | null;
   import_base: number | null;
   stock_value: number;
+  opening_stock: boolean;
+  has_file: boolean;
   status: "in_stock" | "sold";
   sale_date: string | null;
   sale_price: number | null;

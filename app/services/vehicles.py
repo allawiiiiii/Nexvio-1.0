@@ -22,6 +22,7 @@ from app.services.bookkeeping import (
     correct_journal_entry,
     parse_booking_date,
 )
+from app.services.reports import build_balance_sheet
 from app.services.sales import ACCOUNTS_RECEIVABLE, book_sales_invoice
 
 PURCHASE_TYPES = ("vmb_private", "vmb_dealer", "se_vat", "eu_vat", "import")
@@ -114,7 +115,10 @@ def create_vehicle(db: Session, user_id: int, data: dict) -> VehicleDB:
     if purchase_type == "se_vat" and not 0 < purchase_vat < price:
         raise BookkeepingError("Ange momsen på inköpsfakturan.")
 
-    if purchase_type == "import" and import_base <= 0:
+    opening_stock = bool(data.get("opening_stock"))
+
+    # Importmomsen för en bil i ingående lager är redan redovisad
+    if purchase_type == "import" and import_base <= 0 and not opening_stock:
         raise BookkeepingError("Ange beskattningsunderlaget från tulldeklarationen.")
 
     purchase_date = parse_booking_date(data["purchase_date"])
@@ -134,7 +138,15 @@ def create_vehicle(db: Session, user_id: int, data: dict) -> VehicleDB:
         purchase_price=price,
         purchase_vat=purchase_vat if purchase_type == "se_vat" else None,
         import_base=import_base if purchase_type == "import" else None,
+        opening_stock=opening_stock,
     )
+
+    if opening_stock:
+        db.add(vehicle)
+        db.commit()
+        db.refresh(vehicle)
+
+        return vehicle
 
     invoice = InvoiceDB(
         user_id=user_id,
@@ -308,6 +320,12 @@ def cancel_vehicle(db: Session, vehicle: VehicleDB) -> None:
     if vehicle.status != "in_stock":
         raise BookkeepingError("Bara bilar i lagret kan tas bort. En såld bil krediteras i stället.")
 
+    # Inget är bokfört för en bil i ingående lager, så det finns inget att rätta
+    if vehicle.opening_stock:
+        vehicle.status = "cancelled"
+        db.commit()
+        return
+
     invoice = db.get(InvoiceDB, vehicle.purchase_invoice_id)
 
     if invoice.paid or invoice.transactions:
@@ -335,6 +353,35 @@ def cancel_vehicle(db: Session, vehicle: VehicleDB) -> None:
     correct_journal_entry(db, entry, today)
 
 
+def stock_check(db: Session, user_id: int, as_of: date) -> dict:
+    """Jämför bilarna i registret med lagerkontona i bokföringen."""
+    in_stock = (
+        db.query(VehicleDB)
+        .filter(VehicleDB.user_id == user_id, VehicleDB.status == "in_stock")
+        .all()
+    )
+
+    register = round(sum(stock_value(vehicle) for vehicle in in_stock), 2)
+
+    sheet = build_balance_sheet(db, user_id, as_of)
+    booked = round(
+        sum(
+            row["amount"]
+            for group in sheet["assets"]
+            for row in group["rows"]
+            if row["account"] in (STOCK_VMB, STOCK_NORMAL)
+        ),
+        2,
+    )
+
+    return {
+        "register": register,
+        "booked": booked,
+        "difference": round(register - booked, 2),
+        "has_opening_stock": any(vehicle.opening_stock for vehicle in in_stock),
+    }
+
+
 def to_row(vehicle: VehicleDB) -> dict:
     uses_vmb = vehicle.purchase_type in VMB_TYPES
     figures = (
@@ -356,6 +403,8 @@ def to_row(vehicle: VehicleDB) -> dict:
         "purchase_vat": vehicle.purchase_vat,
         "import_base": vehicle.import_base,
         "stock_value": stock_value(vehicle),
+        "opening_stock": vehicle.opening_stock,
+        "has_file": bool(vehicle.file_path or (vehicle.purchase_invoice and vehicle.purchase_invoice.file_path)),
         "status": vehicle.status,
         "sale_date": vehicle.sale_date,
         "sale_price": vehicle.sale_price,

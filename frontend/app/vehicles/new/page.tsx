@@ -24,6 +24,7 @@ export default function NewVehiclePage() {
   const [vat, setVat] = useState("");
   const [importBase, setImportBase] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  const [openingStock, setOpeningStock] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -48,6 +49,7 @@ export default function NewVehiclePage() {
           purchase_price: parseAmount(price),
           purchase_vat: parseAmount(vat),
           import_base: parseAmount(importBase),
+          opening_stock: openingStock,
         }),
       });
 
@@ -165,7 +167,7 @@ export default function NewVehiclePage() {
               </label>
             )}
 
-            {purchaseType === "import" && (
+            {purchaseType === "import" && !openingStock && (
               <label className="block">
                 <span className="mb-1 block text-sm font-medium text-[#201C18]">Underlag från tulldeklarationen</span>
                 <input required inputMode="decimal" value={importBase} onChange={(e) => setImportBase(e.target.value)} className={inputClass} />
@@ -183,6 +185,20 @@ export default function NewVehiclePage() {
             />
           </label>
 
+          <label className="flex items-start gap-3 rounded-2xl bg-[#FAF8F4] p-4">
+            <input
+              type="checkbox"
+              checked={openingStock}
+              onChange={(e) => setOpeningStock(e.target.checked)}
+              className="mt-1 h-4 w-4 shrink-0"
+            />
+
+            <span className="text-sm text-[#6B665F]">
+              <span className="block font-medium text-[#201C18]">Bilen fanns redan i lager när jag började med Nexvio</span>
+              Köpet är bokfört tidigare, så Nexvio bokför det inte igen. Värdet kommer med i de ingående balanserna.
+            </span>
+          </label>
+
           {error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
 
           <button
@@ -190,7 +206,7 @@ export default function NewVehiclePage() {
             disabled={busy}
             className="rounded-lg bg-[#201C18] px-5 py-2.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
           >
-            {busy ? "Bokför..." : "Bokför inköpet"}
+            {busy ? "Sparar..." : openingStock ? "Lägg till i lagret" : "Bokför inköpet"}
           </button>
         </form>
       </main>

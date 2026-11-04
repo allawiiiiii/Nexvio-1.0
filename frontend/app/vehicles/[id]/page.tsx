@@ -8,7 +8,7 @@ import { ArrowLeft } from "lucide-react";
 import Header from "@/components/layout/Header";
 import Sidebar from "@/components/layout/Sidebar";
 import type { Customer } from "@/components/sales/types";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, openFile } from "@/lib/api";
 
 import { formatKr, inputClass, parseAmount, PURCHASE_TYPES, today, type Vehicle } from "../types";
 
@@ -117,8 +117,37 @@ export default function VehiclePage() {
     }
   }
 
+  async function uploadFile(file: File) {
+    if (!vehicle) {
+      return;
+    }
+
+    setError(null);
+
+    const form = new FormData();
+    form.append("file", file);
+
+    const res = await apiFetch(`/vehicles/${vehicle.id}/file`, { method: "POST", body: form });
+
+    if (!res) {
+      return;
+    }
+
+    if (!res.ok) {
+      const data = await res.json().catch(() => null);
+      setError(typeof data?.detail === "string" ? data.detail : "Underlaget kunde inte sparas.");
+      return;
+    }
+
+    setVehicle({ ...vehicle, has_file: true });
+  }
+
   async function cancel() {
-    if (!vehicle || !confirm("Var inköpet fel? En rättelse bokförs och bilen tas bort ur lagret.")) {
+    const question = vehicle?.opening_stock
+      ? "Ta bort bilen ur lagret? Inget bokförs."
+      : "Var inköpet fel? En rättelse bokförs och bilen tas bort ur lagret.";
+
+    if (!vehicle || !confirm(question)) {
       return;
     }
 
@@ -182,8 +211,40 @@ export default function VehiclePage() {
                 value={isVmb ? "Vinstmarginalbeskattning" : "Vanlig moms 25 %"}
               />
 
-              {vehicle.purchase_invoice_id && (
-                <Link
+              {vehicle.opening_stock && (
+                <p className="mt-2 text-sm text-[#6B665F]">
+                  Fanns i lager vid övergången. Köpet är bokfört tidigare.
+                </p>
+              )}
+
+              <div className="mt-3 flex flex-wrap items-center gap-4 text-sm">
+                {vehicle.has_file && (
+                  <button
+                    onClick={() => openFile(`/vehicles/${vehicle.id}/file`)}
+                    className="font-medium text-[#201C18] underline underline-offset-4"
+                  >
+                    Visa köpeavtal
+                  </button>
+                )}
+
+                <label className="cursor-pointer font-medium text-[#201C18] underline underline-offset-4">
+                  {vehicle.has_file ? "Byt köpeavtal" : "Ladda upp köpeavtal"}
+                  <input
+                    type="file"
+                    accept="application/pdf,image/jpeg,image/png,image/webp"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+
+                      if (file) {
+                        uploadFile(file);
+                      }
+                    }}
+                  />
+                </label>
+              </div>
+
+              {vehicle.purchase_invoice_id && (                <Link
                   href={`/invoices/${vehicle.purchase_invoice_id}`}
                   className="mt-3 inline-block text-sm font-medium text-[#201C18] underline underline-offset-4"
                 >
