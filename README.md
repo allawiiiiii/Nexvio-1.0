@@ -1,96 +1,156 @@
 # Nexvio
 
-> **AI-ekonomi för små företag – mindre manuellt arbete, mer kontroll.**
+> **Bokföring och redovisning för svenska småföretag, med AI som gör det manuella arbetet.**
 
-Nexvio är en AI-driven ekonomiplattform för svenska småföretag.
+Nexvio är till för företagare som vill sköta sin ekonomi själva, utan att betala tusentals kronor till en redovisningskonsult för löpande arbete. Du laddar upp kvitton, fakturor och kontoutdrag. Nexvio läser dem, föreslår bokföringen, matchar mot banken och visar vad du behöver ta ställning till.
 
-Målet är enkelt:
+Företagaren har alltid ansvaret och kan se, ändra och rätta allt som Nexvio gör.
 
-**Nexvio ska automatisera så mycket som möjligt av företagets manuella ekonomiarbete, så att företagaren slipper lägga sin tid på administration eller betala en redovisningsbyrå för varje liten uppgift.**
+> Nexvio kan på sikt ersätta en **redovisningskonsult**. Om ett bolag enligt lag måste ha en **revisor** ersätter Nexvio inte den.
 
-Nexvio läser och förstår företagets ekonomiska underlag, strukturerar informationen, hjälper till med bokföringen och sammanställer ekonomin på ett tydligt sätt.
+## Status
 
-Företagaren ska alltid kunna se vad Nexvio har gjort, varför det har gjorts och kunna korrigera eller godkänna när det behövs.
+Nexvio är i **testversion** och är inte redo för kunder. Fokus är aktiebolag.
 
----
+Funktionerna nedan är testade med påhittad data. Test med riktig bokföring, riktiga kontoutdrag och granskning av en redovisningskonsult återstår. Årsbokslut, K2 och INK2 saknas ännu, så Nexvio kan inte ersätta en konsult helt.
 
-# Problemet
+## Vad Nexvio gör i dag
 
-Små företag har ofta ett dilemma.
+**Underlag och AI**
+- Läser kvitton och leverantörsfakturor från bild eller PDF, en eller många åt gången
+- Föreslår konton och minns vilket konto varje leverantör brukar ha
+- Flaggar det som är osäkert, till exempel ny leverantör, representation, utländsk valuta och möjliga dubbletter
+- Bokför säkra köp automatiskt, om användaren har valt det
+- AI-assistent som svarar på frågor om bokföringen och kan göra ändringar efter bekräftelse
 
-De har tillräckligt mycket ekonomi för att bokföring, fakturor, kvitton, moms och avstämningar ska ta mycket tid.
+**Bokföring**
+- Verifikationer med löpnummer enligt BAS-kontoplanen
+- Manuella verifikationer
+- Rättelser där den gamla verifikationen ligger kvar och en omvänd bokförs
+- Låsta perioder efter inlämnad moms
+- Import och export av SIE 4
 
-Men de är samtidigt inte alltid stora nog för att vilja betala en redovisningsbyrå för att hantera allt löpande.
+**Bank och fakturor**
+- Läser kontoutdrag och matchar bankrader mot underlag, med hänsyn till att datum kan skilja
+- Påminner om köp som saknar kvitto och om nytt kontoutdrag
+- Kundfakturor och kreditfakturor
 
-Resultatet blir ofta att företagaren själv behöver:
+**Moms och rapporter**
+- Momsrapport med rutorna i momsdeklarationen, inklusive EU-inköp, import och omvänd moms
+- Resultat- och balansräkning
 
-- samla in fakturor
-- läsa och registrera underlag
-- bokföra affärshändelser
-- hantera moms
-- kontrollera betalningar
-- matcha transaktioner
-- hålla ordning på kvitton
-- kontrollera att inget saknas
-- sammanställa ekonomisk information
+**Tillval för begagnade varor**
+- Register över bilar med inköp och försäljning per bil
+- Vinstmarginalbeskattning (VMB) räknad per bil
+- Bilar som redan finns i lager när företaget börjar med Nexvio
 
-Det är mycket manuellt arbete.
+**Övrigt**
+- Fungerar på dator och mobil
+- Import från Fortnox via SIE, och en koppling mot Fortnox API som ännu inte är testad mot ett riktigt konto
 
-**Nexvio ska automatisera detta arbete.**
+## Det här saknas
 
----
+Ungefärlig ordning:
 
-# Vad är Nexvio?
+1. Årsbokslut, årsredovisning enligt K2 och inkomstdeklaration INK2
+2. Avskrivningar och periodiseringar
+3. Skattekalender och kvartalskoll
+4. Bankavstämning
+5. Lön och arbetsgivardeklaration
+6. Färdig momsfil och stöd för skattekontot
+7. Adress för kvitton, påminnelser via mejl och sökning i mejlen
+8. Enskild firma, glömt lösenord via e-post och betalning för paket
+9. Bankkoppling, som långsiktigt mål
 
-Nexvio är en AI-driven ekonomiplattform som hjälper små företag att hantera sin ekonomi med så lite manuellt arbete som möjligt.
+Före öppen lansering behövs också e-postverifiering, bot-skydd, avtal och integritetspolicy samt juridisk granskning.
 
-Företaget matar in sina ekonomiska underlag.
+## Bra att veta
 
-Nexvio:
+- **OpenAI:** bilder och texter från underlag, bokföringsförslag och frågor till assistenten skickas till OpenAI. Köpeavtal som laddas upp på en bil skickas inte dit.
+- **Paket:** nya konton har inget paket, och då är AI-funktionerna låsta. Paket sätts för hand tills betalning finns.
+- **Arkivering:** underlag ska sparas i sju år, så säkerhetskopior måste skickas bort från servern.
+- **Testdata:** allt i `test_data/` är påhittat.
 
-1. Läser och tolkar underlaget
-2. Extraherar relevant ekonomisk information
-3. Förstår vilken affärshändelse underlaget beskriver
-4. Strukturerar informationen
-5. Hjälper till med bokföringen
-6. Kontrollerar informationen
-7. Identifierar avvikelser och osäkerheter
-8. Sammanställer ekonomisk information
-9. Visar företagaren vad som har hänt
+## Teknik
 
-Målet är att företagaren ska behöva göra så lite manuellt arbete som möjligt.
+| Del | Teknik |
+|---|---|
+| Backend | Python, FastAPI, SQLAlchemy, Alembic |
+| Databas | PostgreSQL |
+| Frontend | Next.js, React, Tailwind |
+| AI | OpenAI Responses API |
+| Drift | Docker Compose och Caddy med automatisk HTTPS |
 
----
-
-# Produktvision
-
-Den långsiktiga visionen är:
-
-> **Företagaren ska inte behöva vara ekonomiexpert för att kunna driva sitt företag.**
-
-Nexvio ska kunna hantera stora delar av det administrativa ekonomiarbetet i bakgrunden.
-
-Exempel:
+## Mappar
 
 ```text
-Fakturor
-Kvitton
-Banktransaktioner
-Övriga ekonomiska underlag
-        │
-        ▼
-      Nexvio
-        │
-        ├── OCR
-        ├── AI-analys
-        ├── Ekonomisk strukturering
-        ├── Bokföringslogik
-        ├── Avstämningar
-        ├── Momsanalys
-        └── Avvikelsekontroller
-        │
-        ▼
-   Sammanställd ekonomi
-        │
-        ▼
-     Företagaren
+app/            Backend
+  routers/      API-vägar
+  services/     Bokföringsregler, moms, rapporter, AI, import och bilar
+alembic/        Databasändringar
+frontend/       Webbappen
+deploy/         Driftguide, Caddy, säkerhetskopiering och återställning
+test_data/      Påhittade kvitton, kontoutdrag och facit
+```
+
+## Kör lokalt
+
+Du behöver Docker och Node.js.
+
+**1. Skapa inställningsfilen:**
+
+```bash
+cp .env.example .env
+```
+
+Fyll i `.env`. Docker-databasen använder:
+
+```text
+DATABASE_URL=postgresql+psycopg://postgres:postgres@postgres:5432/nexvio
+```
+
+Skapa `SECRET_KEY` med kommandot som står i filen och lägg in din `OPENAI_API_KEY`. Lägg aldrig `.env` i Git.
+
+**2. Starta backend och databas:**
+
+```bash
+docker compose up -d --build
+```
+
+**3. Skapa databastabellerna:**
+
+```bash
+docker compose exec backend alembic upgrade head
+```
+
+**4. Starta frontend:**
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+**5. Skapa ett konto** på http://localhost:3000/register och öppna AI-funktionerna:
+
+```bash
+docker compose exec backend python -m app.manage_user du@example.com --plan paid
+```
+
+API-dokumentationen finns på http://localhost:8000/docs.
+
+## Hantera konton
+
+Kommandona körs med `docker compose exec backend` före, och med produktionsfilerna på servern.
+
+| Vad | Kommando |
+|---|---|
+| Skapa konto eller byta lösenord | `python -m app.manage_user du@example.com "Ditt namn"` |
+| Ge paket | `python -m app.manage_user du@example.com --plan paid` |
+| Ta bort paket | `python -m app.manage_user du@example.com --plan none` |
+
+## Drift
+
+Se [deploy/README.md](deploy/README.md) för server, HTTPS, säkerhetskopior, återställning och uppdateringar.
+
+I produktion är registreringen stängd som standard, så konton skapas med kommandona ovan.
