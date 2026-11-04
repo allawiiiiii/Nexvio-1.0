@@ -232,7 +232,7 @@ export default function YearEndPage() {
 
             <p className="mt-2 text-[#6B665F]">
               Justera årets siffror steg för steg. Nexvio föreslår bokningarna, men du ansvarar för dem.
-              Årsredovisning och INK2 är inte klara än, och bokslutet bör granskas av en redovisningskonsult.
+              Bokslutet och årsredovisningen bör granskas av en redovisningskonsult innan de används.
             </p>
           </div>
 
@@ -262,9 +262,9 @@ export default function YearEndPage() {
 
               <p className="mt-1 text-sm text-[#6B665F]">
                 {status.check.problems > 0
-                  ? `${status.check.problems} saker behöver åtgärdas innan bokslutet stämmer.`
+                  ? `${status.check.problems} ${status.check.problems === 1 ? "sak behöver" : "saker behöver"} åtgärdas innan bokslutet stämmer.`
                   : status.check.warnings > 0
-                    ? `${status.check.warnings} saker att kontrollera.`
+                    ? `${status.check.warnings} ${status.check.warnings === 1 ? "sak" : "saker"} att kontrollera.`
                     : "Kontrollen hittade inga problem."}
               </p>
 
@@ -451,6 +451,19 @@ export default function YearEndPage() {
                 </p>
               )}
             </Step>
+
+            <section className="rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm">
+              <h2 className="font-semibold text-[#201C18]">Årsredovisning och deklaration</h2>
+
+              <p className="mt-1 text-sm text-[#6B665F]">
+                Fyll i det som inte finns i bokföringen och skriv ut ett utkast enligt K2, med underlag till INK2.
+                Låt gärna en redovisningskonsult granska det innan du skickar in.
+              </p>
+
+              <Link href={`/year-end/report?year=${year}`} className={`${primaryClass} mt-3 inline-block`}>
+                Öppna årsredovisningen
+              </Link>
+            </section>
 
             {Math.abs(status.difference) >= 0.01 && (
               <p className="rounded-2xl border border-red-100 bg-red-50 px-5 py-4 text-sm text-red-700">

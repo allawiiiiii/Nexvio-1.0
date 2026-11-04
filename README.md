@@ -12,7 +12,7 @@ Företagaren har alltid ansvaret och kan se, ändra och rätta allt som Nexvio g
 
 Nexvio är i **testversion** och är inte redo för kunder. Fokus är aktiebolag.
 
-Funktionerna nedan är testade med påhittad data. Test med riktig bokföring, riktiga kontoutdrag och granskning av en redovisningskonsult återstår. Årsredovisning enligt K2 och INK2 saknas ännu, så Nexvio kan inte ersätta en konsult helt.
+Funktionerna nedan är testade med påhittad data. Test med riktig bokföring, riktiga kontoutdrag och granskning av en redovisningskonsult återstår. Årsredovisningen och INK2 är utkast och underlag som inte är granskade och inte kan skickas in från Nexvio, så Nexvio kan inte ersätta en konsult helt.
 
 ## Vad Nexvio gör i dag
 
@@ -40,6 +40,7 @@ Funktionerna nedan är testade med påhittad data. Test med riktig bokföring, r
 - Resultat- och balansräkning
 - Kontroll av en period med bankavstämning, och en kalender med viktiga datum
 - Bokslutsguide med lager, avskrivningar, periodiseringar, bolagsskatt och årets resultat
+- Utkast till årsredovisning enligt K2, med underlag till INK2
 
 **Övrigt**
 - Fungerar på dator och mobil
@@ -49,7 +50,7 @@ Funktionerna nedan är testade med påhittad data. Test med riktig bokföring, r
 
 Ungefärlig ordning:
 
-1. Årsredovisning enligt K2 och inkomstdeklaration INK2
+1. Konsultgranskning av bokslutet, och inlämning av årsredovisning och INK2 från Nexvio
 2. Periodiseringsfonder och fler skattemässiga justeringar
 3. Lön och arbetsgivardeklaration
 4. Färdig momsfil och stöd för skattekontot

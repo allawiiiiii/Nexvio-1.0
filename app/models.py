@@ -722,6 +722,33 @@ class FixedAssetDB(Base):
     useful_years: Mapped[int] = mapped_column(Integer, default=5, server_default="5", nullable=False)
 
 
+class AnnualReportDB(Base):
+    """Uppgifter till årsredovisningen som inte finns i bokföringen."""
+
+    __tablename__ = "annual_reports"
+    __table_args__ = (
+        UniqueConstraint("user_id", "year", name="uq_annual_reports_user_year"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
+
+    year: Mapped[int] = mapped_column(Integer, nullable=False)
+
+    business: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    events: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    other_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+    employees: Mapped[float | None] = mapped_column(Float, nullable=True)
+
+    previous_employees: Mapped[float | None] = mapped_column(Float, nullable=True)
+
+    dividend: Mapped[float] = mapped_column(Float, default=0, server_default="0", nullable=False)
+
+
 class AiUsageDB(Base):
     """Använda AI-tokens per konto och månad."""
 

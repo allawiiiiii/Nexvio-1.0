@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.security import get_current_user
 from app.database import get_db
 from app.models import FixedAssetDB, UserDB
-from app.services import year_end
+from app.services import annual_report, year_end
 from app.services.bookkeeping import BookkeepingError, parse_booking_date
 
 router = APIRouter(
@@ -37,6 +37,15 @@ class TaxRequest(BaseModel):
 
 class UndoRequest(BaseModel):
     date: str
+
+
+class AnnualReportDetails(BaseModel):
+    business: str | None = Field(default=None, max_length=5000)
+    events: str | None = Field(default=None, max_length=5000)
+    other_notes: str | None = Field(default=None, max_length=5000)
+    employees: float | None = Field(default=None, ge=0)
+    previous_employees: float | None = Field(default=None, ge=0)
+    dividend: float = 0
 
 
 class AssetCreate(BaseModel):
@@ -133,6 +142,27 @@ def read_status(
     current_user: UserDB = Depends(get_current_user),
 ):
     return year_end.build_status(db, current_user.id, valid_year(year))
+
+
+@router.get("/{year}/annual-report")
+def read_annual_report(
+    year: int,
+    db: Session = Depends(get_db),
+    current_user: UserDB = Depends(get_current_user),
+):
+    return annual_report.build_annual_report(db, current_user.id, valid_year(year))
+
+
+@router.put("/{year}/annual-report")
+def update_annual_report(
+    year: int,
+    request: AnnualReportDetails,
+    db: Session = Depends(get_db),
+    current_user: UserDB = Depends(get_current_user),
+):
+    run(db, annual_report.save_details, current_user.id, valid_year(year), request.model_dump())
+
+    return annual_report.build_annual_report(db, current_user.id, year)
 
 
 @router.post("/{year}/inventory")
