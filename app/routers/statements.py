@@ -56,17 +56,37 @@ async def upload_statement(
         .first()
     )
 
-    if existing:
+    # En tidigare uppladdning utan rader ska inte hindra ett nytt försök
+    if existing and existing.transactions:
         raise HTTPException(
             status_code=409,
             detail="Det här kontoutdraget har redan importerats.",
         )
+
+    if existing:
+        db.delete(existing)
+        db.commit()
 
     filename = file.filename
     extension = Path(filename).suffix
     filepath = STATEMENT_UPLOAD_FOLDER / f"{file_hash}{extension}"
     with open(filepath, "wb") as buffer:
         buffer.write(file_bytes)
+
+    text = extract_text(str(filepath))
+
+    transactions = parse_transactions(text)
+
+    if not transactions:
+        filepath.unlink(missing_ok=True)
+
+        detail = (
+            "Filen innehåller ingen läsbar text. Ladda ner kontoutdraget som PDF från banken, inte som en bild."
+            if not text.strip()
+            else "Nexvio hittade inga transaktioner i filen. Formatet kan vara ett som inte stöds än."
+        )
+
+        raise HTTPException(status_code=400, detail=detail)
 
     statement = StatementDB(
         user_id=current_user.id,
@@ -77,10 +97,6 @@ async def upload_statement(
     db.add(statement)
     db.commit()
     db.refresh(statement)
-
-    text = extract_text(str(filepath))
-
-    transactions = parse_transactions(text)
 
     save_transactions(
         db=db,

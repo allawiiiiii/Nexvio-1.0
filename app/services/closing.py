@@ -62,8 +62,9 @@ def bank_check(db: Session, user_id: int, sheet: dict, start: date, end: date) -
         return check(
             "bank",
             "warn",
-            "Banken kan inte stämmas av",
-            "Ladda upp kontoutdrag med saldo för perioden.",
+            "Jämför saldot med din bank",
+            f"Kontoutdraget visar inget saldo. Bokföringen visar {kr(account_balance(sheet, BANK_ACCOUNT))} "
+            f"på konto {BANK_ACCOUNT} den {end}, och det ska stämma med banken.",
             "/transactions",
         )
 

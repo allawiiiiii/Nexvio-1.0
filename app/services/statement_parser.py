@@ -4,33 +4,88 @@ from sqlalchemy.orm import Session
 from app.models import TransactionDB
 
 
+DATE = r"\d{4}-\d{2}-\d{2}"
+AMOUNT = r"-?\d{1,3}(?: \d{3})*,\d{2}"
+
+# Bokföringsdatum, ett eller två datum till, text, belopp och ibland saldo
+ROW = re.compile(
+    rf"^({DATE})\s+{DATE}(?:\s+{DATE})?\s+(.+?)\s+({AMOUNT})(?:\s+({AMOUNT}))?$"
+)
+
+HEADER = re.compile(r"datum.*belopp", re.IGNORECASE)
+FOOTER = re.compile(r"^(sida\s+\d|summa\b|saldo\b)", re.IGNORECASE)
+
+
+def to_float(value: str) -> float:
+    return float(value.replace(" ", "").replace(",", "."))
+
+
+def parse_page(text: str) -> list[dict]:
+    """
+    En lång text delas i PDF:en på raderna ovanför och under beloppet. Rader
+    mellan två transaktioner delas därför lika mellan dem.
+    """
+    lines = [
+        line.replace("\u00a0", " ").replace("\u2212", "-").strip()
+        for line in text.splitlines()
+    ]
+    lines = [line for line in lines if line]
+
+    header = next((i for i, line in enumerate(lines) if HEADER.search(line)), None)
+
+    if header is not None:
+        lines = lines[header + 1 :]
+
+    rows, extra = [], []
+
+    for line in lines:
+        match = ROW.match(line)
+
+        if match is None:
+            if not FOOTER.match(line):
+                extra.append(line)
+            continue
+
+        date, middle, amount, balance = match.groups()
+
+        if rows:
+            # Den tidigare raden får sin övre halva av mellanliggande text
+            after = extra[: (len(extra) + 1) // 2]
+            rows[-1]["after"] = after
+            extra = extra[len(after) :]
+
+        rows.append(
+            {
+                "date": date,
+                "middle": middle,
+                "amount": to_float(amount),
+                "balance": to_float(balance) if balance else None,
+                "before": extra if (header is not None or rows) else [],
+                "after": [],
+            }
+        )
+        extra = []
+
+    # Texten delas lika ovanför och under, så bara en delad rad har text kvar efter sig
+    if rows and rows[-1]["before"] and extra:
+        rows[-1]["after"] = extra[:1]
+
+    return [
+        {
+            "date": row["date"],
+            "description": " ".join(row["before"] + row["after"] + [row["middle"]]),
+            "amount": row["amount"],
+            "balance": row["balance"],
+        }
+        for row in rows
+    ]
+
+
 def parse_transactions(text: str) -> list[dict]:
     transactions = []
 
-    pattern = re.compile(
-        r"(\d{4}-\d{2}-\d{2})\s+"  # Bokf. datum
-        r"\d{4}-\d{2}-\d{2}\s+"  # Tran. datum
-        r"\d{4}-\d{2}-\d{2}\s+"  # Valutadatum
-        r"(.+?)\s+"  # Beskrivning
-        r"(-?[\d ]+,\d{2})\s+"  # Belopp
-        r"([\d ]+,\d{2})"  # Saldo
-    )
-
-    for match in pattern.finditer(text):
-        date, description, amount, balance = match.groups()
-
-        amount = float(amount.replace(" ", "").replace(",", "."))
-
-        balance = float(balance.replace(" ", "").replace(",", "."))
-
-        transactions.append(
-            {
-                "date": date,
-                "description": description.strip(),
-                "amount": amount,
-                "balance": balance,
-            }
-        )
+    for page in text.split("\f"):
+        transactions += parse_page(page)
 
     return transactions
 
@@ -73,7 +128,8 @@ def extract_text(pdf_path: str) -> str:
             if text:
                 pages.append(text)
 
-    return "\n".join(pages)
+    # Sidorna hålls isär, så att sidhuvuden inte hamnar i transaktionernas text
+    return "\f".join(pages)
 
 
 if __name__ == "__main__":

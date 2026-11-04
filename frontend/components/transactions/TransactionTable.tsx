@@ -9,7 +9,7 @@ export type Transaction = {
   date: string;
   description: string;
   amount: number;
-  balance: number;
+  balance: number | null;
   currency: string;
   status: string;
   matched_invoice_id: number | null;
@@ -137,7 +137,7 @@ export default function TransactionTable({
                 </td>
 
                 <td className="px-6 py-4 text-right">
-                  {formatAmount(transaction.balance)}
+                  {transaction.balance === null ? "–" : formatAmount(transaction.balance)}
                 </td>
 
                 <td className="stack-full px-6 py-4 text-sm">
