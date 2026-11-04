@@ -15,6 +15,7 @@ import {
   Settings,
   Sparkles,
   BarChart3,
+  ClipboardCheck,
   Menu,
   LogOut,
 } from "lucide-react";
@@ -64,6 +65,11 @@ const items = [
     icon: Percent,
     label: "Moms",
     href: "/moms",
+  },
+  {
+    icon: ClipboardCheck,
+    label: "Kontroll",
+    href: "/closing",
   },
   {
     icon: BarChart3,

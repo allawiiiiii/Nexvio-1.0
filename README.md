@@ -38,6 +38,7 @@ Funktionerna nedan är testade med påhittad data. Test med riktig bokföring, r
 **Moms och rapporter**
 - Momsrapport med rutorna i momsdeklarationen, inklusive EU-inköp, import och omvänd moms
 - Resultat- och balansräkning
+- Kontroll av en period med bankavstämning, och en kalender med viktiga datum
 
 **Övrigt**
 - Fungerar på dator och mobil
@@ -49,13 +50,11 @@ Ungefärlig ordning:
 
 1. Årsbokslut, årsredovisning enligt K2 och inkomstdeklaration INK2
 2. Avskrivningar och periodiseringar
-3. Skattekalender och kvartalskoll
-4. Bankavstämning
-5. Lön och arbetsgivardeklaration
-6. Färdig momsfil och stöd för skattekontot
-7. Adress för kvitton, påminnelser via mejl och sökning i mejlen
-8. Enskild firma, glömt lösenord via e-post och betalning för paket
-9. Bankkoppling, som långsiktigt mål
+3. Lön och arbetsgivardeklaration
+4. Färdig momsfil och stöd för skattekontot
+5. Adress för kvitton, påminnelser via mejl och sökning i mejlen
+6. Enskild firma, glömt lösenord via e-post och betalning för paket
+7. Bankkoppling, som långsiktigt mål
 
 Före öppen lansering behövs också e-postverifiering, bot-skydd, avtal och integritetspolicy samt juridisk granskning.
 

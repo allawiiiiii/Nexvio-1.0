@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 from sqlalchemy.orm import Session
 
 from app.models import JournalEntryDB, StatementDB, TransactionDB
+from app.services.closing import deadline_notifications
 from app.services.documents import build_inbox
 from app.services.vat import parse_date_or_none
 
@@ -101,6 +102,8 @@ def build_notifications(db: Session, user_id: int, today=None) -> list[dict]:
                 "link": "/transactions",
             }
         )
+
+    items += deadline_notifications(db, user_id, today)
 
     since = datetime.combine(today - timedelta(days=7), datetime.min.time())
 
