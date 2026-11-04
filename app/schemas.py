@@ -247,6 +247,13 @@ class DashboardResponse(BaseModel):
     vat_quarter_start: str
     vat_quarter_end: str
     vat_quarter_net: float
+    vat_quarter_due: str = ""
+
+    booked_this_month: int = 0
+    booked_last_month: int = 0
+    costs_this_month: float = 0
+    costs_last_month: float = 0
+    cost_breakdown: list[dict] = []
 
 
 class UserCreate(BaseModel):

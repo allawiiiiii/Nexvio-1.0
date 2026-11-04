@@ -20,7 +20,7 @@ type EditableLine = {
 const EMPTY_LINE: EditableLine = { account: "", description: "", debit: "", credit: "" };
 
 const inputClass =
-  "w-full rounded-xl border border-[#EBE5DC] bg-white px-3 py-2 text-sm text-[#201C18] outline-none transition focus:border-[#201C18]";
+  "w-full rounded-xl border border-[#EFE9DF] bg-white px-3 py-2 text-sm text-[#201C18] outline-none transition focus:border-[#201C18]";
 
 function parseAmount(value: string) {
   const parsed = parseFloat(value.replace(/\s/g, "").replace(",", "."));
@@ -141,7 +141,7 @@ function JournalForm() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAF8F4] lg:flex-row">
+    <div className="flex min-h-screen flex-col bg-[#FDFBF7] lg:flex-row">
       <Sidebar />
 
       <main className="min-w-0 flex-1 px-4 py-6 lg:p-10">
@@ -170,7 +170,7 @@ function JournalForm() {
 
         <form
           onSubmit={onSubmit}
-          className="@container max-w-4xl rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm"
+          className="@container max-w-4xl rounded-2xl border border-[#EFE9DF] bg-white p-6 shadow-sm"
         >
           <div className="mb-6 grid gap-4 @lg:grid-cols-[12rem_1fr]">
             <label className="block">
@@ -257,7 +257,7 @@ function JournalForm() {
                   type="button"
                   onClick={() => setLines((current) => current.filter((_, i) => i !== index))}
                   aria-label="Ta bort rad"
-                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[#6B665F] transition hover:bg-[#FAF8F4] hover:text-red-600"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-[#6B665F] transition hover:bg-[#FDFBF7] hover:text-red-600"
                 >
                   <Trash2 size={16} />
                 </button>
@@ -267,14 +267,14 @@ function JournalForm() {
             <button
               type="button"
               onClick={() => setLines((current) => [...current, { ...EMPTY_LINE }])}
-              className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-[#6B665F] transition hover:bg-[#FAF8F4] hover:text-[#201C18]"
+              className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-[#6B665F] transition hover:bg-[#FDFBF7] hover:text-[#201C18]"
             >
               <Plus size={16} />
               Lägg till rad
             </button>
           </div>
 
-          <div className="mt-6 border-t border-[#EBE5DC] pt-5 text-sm">
+          <div className="mt-6 border-t border-[#EFE9DF] pt-5 text-sm">
             <div className="flex justify-between">
               <span className="text-[#6B665F]">Debet</span>
               <span className="font-medium text-[#201C18]">{formatKr(totalDebit)}</span>
@@ -300,7 +300,7 @@ function JournalForm() {
             <button
               type="submit"
               disabled={busy || !balanced}
-              className="rounded-lg bg-[#201C18] px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50"
+              className="rounded-lg bg-[#3A281B] px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50"
             >
               {busy ? "Bokför..." : correctId ? "Bokför rättelsen" : "Bokför"}
             </button>
@@ -310,7 +310,7 @@ function JournalForm() {
                 type="button"
                 disabled={busy}
                 onClick={() => send(`/journals/${correctId}/correct`, { date, lines: null })}
-                className="rounded-lg border border-[#EBE5DC] px-5 py-2.5 text-sm font-medium text-[#201C18] transition hover:bg-[#FAF8F4] disabled:opacity-50"
+                className="rounded-lg border border-[#EFE9DF] px-5 py-2.5 text-sm font-medium text-[#201C18] transition hover:bg-[#FDFBF7] disabled:opacity-50"
               >
                 Bara ta ut den gamla
               </button>

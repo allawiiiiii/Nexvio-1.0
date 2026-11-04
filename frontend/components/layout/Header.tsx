@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { LogOut, Search } from "lucide-react";
-
-import { apiFetch, logout } from "@/lib/api";
+import { apiFetch } from "@/lib/api";
 
 import NotificationBell from "./NotificationBell";
 
@@ -15,14 +13,19 @@ type User = {
 
 export default function Header() {
   const [user, setUser] = useState<User | null>(null);
+  const [company, setCompany] = useState<string | null>(null);
 
   useEffect(() => {
     async function loadUser() {
       try {
-        const res = await apiFetch("/auth/me");
+        const [res, companyRes] = await Promise.all([apiFetch("/auth/me"), apiFetch("/company/")]);
 
         if (res?.ok) {
           setUser(await res.json());
+        }
+
+        if (companyRes?.ok) {
+          setCompany((await companyRes.json()).name);
         }
       } catch (error) {
         console.error("User fetch failed:", error);
@@ -33,33 +36,17 @@ export default function Header() {
   }, []);
 
   return (
-    <header className="mb-10 hidden justify-end lg:flex">
+    <header className="-mx-10 -mt-10 mb-8 hidden items-center justify-end gap-4 border-b border-[#EFE9DF] bg-white/60 px-10 py-4 lg:flex print:hidden">
+      <NotificationBell />
+
       <div className="flex items-center gap-3">
-        <button className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#EBE5DC] bg-white transition hover:shadow-sm">
-          <Search size={18} />
-        </button>
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F8F0E3] text-sm font-semibold text-[#8A5A1E]">
+          {user?.name.charAt(0).toUpperCase() ?? ""}
+        </div>
 
-        <NotificationBell />
-
-        <div className="ml-3 flex items-center gap-3 rounded-2xl border border-[#EBE5DC] bg-white px-4 py-2">
-          <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#201C18] text-sm font-semibold text-white">
-            {user?.name.charAt(0).toUpperCase() ?? ""}
-          </div>
-
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-[#201C18]">{user?.name ?? " "}</p>
-
-            <p className="text-xs text-[#6B665F]">{user?.email ?? " "}</p>
-          </div>
-
-          <button
-            onClick={logout}
-            className="ml-2 flex h-9 w-9 items-center justify-center rounded-xl text-[#6B665F] transition hover:bg-[#FAF8F4] hover:text-[#201C18]"
-            aria-label="Logga ut"
-            title="Logga ut"
-          >
-            <LogOut size={16} />
-          </button>
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-[#201C18]">{user?.name ?? " "}</p>
+          <p className="text-xs text-[#6B665F]">{company ?? user?.email ?? " "}</p>
         </div>
       </div>
     </header>

@@ -35,8 +35,8 @@ export default function InvoiceTable({
   }, [invoices, search]);
 
   return (
-    <div className="overflow-x-auto rounded-3xl border border-[#EBE5DC] bg-white shadow-sm">
-      <div className="flex flex-col gap-4 border-b border-[#EBE5DC] px-6 py-5 lg:flex-row lg:items-center lg:justify-between">
+    <div className="overflow-x-auto rounded-2xl border border-[#EFE9DF] bg-white shadow-sm">
+      <div className="flex flex-col gap-4 border-b border-[#EFE9DF] px-6 py-5 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h2
             className="text-2xl text-[#201C18]"
@@ -61,14 +61,14 @@ export default function InvoiceTable({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Sök leverantör eller fakturanummer..."
-            className="w-full rounded-2xl border border-[#EBE5DC] bg-[#FAF8F4] py-3 pl-11 pr-4 text-sm outline-none transition focus:border-[#201C18]"
+            className="w-full rounded-2xl border border-[#EFE9DF] bg-[#FDFBF7] py-3 pl-11 pr-4 text-sm outline-none transition focus:border-[#201C18]"
           />
         </div>
       </div>
 
       <table className="stack-table w-full">
         <thead>
-          <tr className="border-b border-[#EBE5DC] text-left text-sm text-[#6B665F]">
+          <tr className="border-b border-[#EFE9DF] text-left text-sm text-[#6B665F]">
             <th className="px-6 py-4 font-medium">Leverantör</th>
             <th className="px-6 py-4 font-medium">Fakturanummer</th>
             <th className="px-6 py-4 font-medium">Datum</th>

@@ -72,17 +72,17 @@ export default function TodoCard({ dashboard }: { dashboard: Dashboard | null })
   const todos = dashboard ? buildTodos(dashboard) : [];
 
   return (
-    <section className="mb-8 rounded-3xl border border-[#EBE5DC] bg-white p-8 shadow-sm">
+    <section className="rounded-2xl border border-[#EFE9DF] bg-white p-6 shadow-sm">
       <h2
-        className="text-2xl text-[#201C18]"
-        style={{ fontFamily: "var(--font-serif)" }}
+        className="font-medium text-[#201C18]"
+        
       >
         Att göra
       </h2>
 
-      <div className="mt-6 space-y-4">
+      <div className="mt-3 space-y-2">
         {dashboard && todos.length === 0 && (
-          <div className="flex items-center gap-3 rounded-2xl bg-[#FCFBF8] p-4">
+          <div className="flex items-center gap-3 rounded-xl bg-[#FDFBF7] p-3">
             <CheckCircle2 className="text-green-600" size={20} />
 
             <div>
@@ -101,15 +101,15 @@ export default function TodoCard({ dashboard }: { dashboard: Dashboard | null })
           <Link
             key={todo.title}
             href={todo.href}
-            className="flex items-center justify-between rounded-2xl bg-[#FCFBF8] p-4 transition hover:bg-[#F4F1EB]"
+            className="flex items-center justify-between rounded-xl bg-[#FDFBF7] p-3 transition hover:bg-[#F8F0E3]"
           >
             <div className="flex items-center gap-3">
               {todo.icon}
 
               <div>
-                <p className="font-medium text-[#201C18]">{todo.title}</p>
+                <p className="text-sm font-medium text-[#201C18]">{todo.title}</p>
 
-                <p className="text-sm text-[#6B665F]">{todo.description}</p>
+                
               </div>
             </div>
 

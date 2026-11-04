@@ -131,7 +131,7 @@ export default function SettingsPage() {
     "w-full rounded-xl border border-[#DED8CF] bg-white px-4 py-3 text-[#201C18] outline-none focus:border-[#201C18]";
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAF8F4] lg:flex-row">
+    <div className="flex min-h-screen flex-col bg-[#FDFBF7] lg:flex-row">
       <Sidebar />
 
       <main className="min-w-0 flex-1 px-4 py-6 lg:p-10">
@@ -171,7 +171,7 @@ export default function SettingsPage() {
 
         <form
           onSubmit={save}
-          className="max-w-3xl rounded-3xl border border-[#EBE5DC] bg-white p-8 shadow-sm"
+          className="max-w-3xl rounded-2xl border border-[#EFE9DF] bg-white p-8 shadow-sm"
         >
           <div className="mb-6">
             <label className="mb-2 block text-sm font-medium text-[#201C18]">Företagsform</label>
@@ -248,7 +248,7 @@ export default function SettingsPage() {
           <button
             type="submit"
             disabled={saving}
-            className="mt-6 rounded-xl bg-[#201C18] px-6 py-3 font-medium text-white transition hover:opacity-90 disabled:opacity-50"
+            className="mt-6 rounded-xl bg-[#3A281B] px-6 py-3 font-medium text-white transition hover:opacity-90 disabled:opacity-50"
           >
             {saving ? "Sparar..." : "Spara"}
           </button>

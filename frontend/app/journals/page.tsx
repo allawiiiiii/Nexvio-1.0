@@ -38,7 +38,7 @@ export default function JournalsPage() {
   }, [year]);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAF8F4] lg:flex-row">
+    <div className="flex min-h-screen flex-col bg-[#FDFBF7] lg:flex-row">
       <Sidebar />
 
       <main className="min-w-0 flex-1 px-4 py-6 lg:p-10">
@@ -61,7 +61,7 @@ export default function JournalsPage() {
           <div className="flex flex-wrap items-start gap-3">
             <Link
               href="/journals/new"
-              className="inline-flex items-center gap-2 rounded-2xl border border-[#EBE5DC] bg-white px-5 py-3 text-sm font-medium text-[#201C18] transition hover:shadow-sm"
+              className="inline-flex items-center gap-2 rounded-2xl border border-[#EFE9DF] bg-white px-5 py-3 text-sm font-medium text-[#201C18] transition hover:shadow-sm"
             >
               <Plus size={16} />
               Ny verifikation

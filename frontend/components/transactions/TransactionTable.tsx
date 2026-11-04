@@ -71,9 +71,9 @@ export default function TransactionTable({
     });
 
   return (
-    <div className="overflow-x-auto rounded-3xl border border-[#EBE5DC] bg-white shadow-sm">
+    <div className="overflow-x-auto rounded-2xl border border-[#EFE9DF] bg-white shadow-sm">
       <table className="stack-table min-w-full">
-        <thead className="border-b border-[#EBE5DC] bg-[#F8F5F0]">
+        <thead className="border-b border-[#EFE9DF] bg-[#F8F5F0]">
           <tr>
             <th className="px-6 py-4 text-left text-sm font-semibold text-[#6B665F]">
               Datum
@@ -120,7 +120,7 @@ export default function TransactionTable({
             return (
               <tr
                 key={transaction.id}
-                className="border-b border-[#F2EEE8] transition hover:bg-[#FAF8F4]"
+                className="border-b border-[#F2EEE8] transition hover:bg-[#FDFBF7]"
               >
                 <td className="px-6 py-4">{formatDate(transaction.date)}</td>
 
@@ -169,7 +169,7 @@ export default function TransactionTable({
                       defaultValue=""
                       disabled={busy}
                       onChange={(e) => onMatch(transaction.id, Number(e.target.value))}
-                      className="w-full rounded-xl border border-[#EBE5DC] bg-white px-3 py-2 text-sm text-[#201C18] outline-none focus:border-[#201C18] lg:w-56"
+                      className="w-full rounded-xl border border-[#EFE9DF] bg-white px-3 py-2 text-sm text-[#201C18] outline-none focus:border-[#201C18] lg:w-56"
                     >
                       <option value="" disabled>
                         Matcha mot faktura eller kvitto…

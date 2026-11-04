@@ -45,7 +45,7 @@ export default function ReceiptsPage() {
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAF8F4] lg:flex-row">
+    <div className="flex min-h-screen flex-col bg-[#FDFBF7] lg:flex-row">
       <Sidebar />
 
       <main className="min-w-0 flex-1 px-4 py-6 lg:p-10">
@@ -68,10 +68,10 @@ export default function ReceiptsPage() {
           <BatchUpload docType="receipt" label="Ladda upp kvitton" />
         </div>
 
-        <div className="overflow-x-auto rounded-3xl border border-[#EBE5DC] bg-white shadow-sm">
+        <div className="overflow-x-auto rounded-2xl border border-[#EFE9DF] bg-white shadow-sm">
           <table className="stack-table w-full">
             <thead>
-              <tr className="border-b border-[#EBE5DC] text-left text-sm text-[#6B665F]">
+              <tr className="border-b border-[#EFE9DF] text-left text-sm text-[#6B665F]">
                 <th className="px-6 py-4 font-medium">Butik</th>
                 <th className="px-6 py-4 font-medium">Datum</th>
                 <th className="px-6 py-4 font-medium">Belopp</th>

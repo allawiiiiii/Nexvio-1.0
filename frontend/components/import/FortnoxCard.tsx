@@ -104,7 +104,7 @@ export default function FortnoxCard() {
   const running = status?.import_status === "running";
 
   return (
-    <section className="rounded-3xl border border-[#EBE5DC] bg-white p-8 shadow-sm">
+    <section className="rounded-2xl border border-[#EFE9DF] bg-white p-8 shadow-sm">
       <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F4F1EB]">
         <Link2 size={20} />
       </div>
@@ -132,7 +132,7 @@ export default function FortnoxCard() {
             <button
               onClick={connect}
               disabled={busy || !status}
-              className="mt-6 rounded-xl bg-[#201C18] px-5 py-3 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+              className="mt-6 rounded-xl bg-[#3A281B] px-5 py-3 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
             >
               Logga in med Fortnox
             </button>
@@ -183,7 +183,7 @@ export default function FortnoxCard() {
             <button
               onClick={reimport}
               disabled={busy || running}
-              className="rounded-xl bg-[#201C18] px-5 py-3 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+              className="rounded-xl bg-[#3A281B] px-5 py-3 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
             >
               Hämta nytt från Fortnox
             </button>

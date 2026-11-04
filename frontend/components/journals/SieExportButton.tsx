@@ -51,7 +51,7 @@ export default function SieExportButton() {
         <select
           value={year}
           onChange={(e) => setYear(Number(e.target.value))}
-          className="rounded-2xl border border-[#EBE5DC] bg-white px-4 py-3 text-sm font-medium text-[#201C18] outline-none focus:border-[#201C18]"
+          className="rounded-2xl border border-[#EFE9DF] bg-white px-4 py-3 text-sm font-medium text-[#201C18] outline-none focus:border-[#201C18]"
         >
           {[currentYear, currentYear - 1, currentYear - 2].map((y) => (
             <option key={y} value={y}>
@@ -63,7 +63,7 @@ export default function SieExportButton() {
         <button
           onClick={exportSie}
           disabled={busy}
-          className="inline-flex items-center gap-2 rounded-2xl bg-[#201C18] px-5 py-3 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-2xl bg-[#3A281B] px-5 py-3 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50"
         >
           <Download size={16} />
           {busy ? "Exporterar..." : "Exportera SIE"}

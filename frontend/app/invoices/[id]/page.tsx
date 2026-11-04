@@ -76,7 +76,7 @@ export default function InvoicePage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[#FAF8F4] flex items-center justify-center">
+      <main className="min-h-screen bg-[#FDFBF7] flex items-center justify-center">
         <p className="text-[#6B665F]">Laddar...</p>
       </main>
     );
@@ -84,8 +84,8 @@ export default function InvoicePage() {
 
   if (error || !invoice) {
     return (
-      <main className="min-h-screen bg-[#FAF8F4] flex items-center justify-center">
-        <div className="rounded-3xl border border-[#EBE5DC] bg-white p-10 shadow-sm">
+      <main className="min-h-screen bg-[#FDFBF7] flex items-center justify-center">
+        <div className="rounded-2xl border border-[#EFE9DF] bg-white p-10 shadow-sm">
           <h1
             className="text-3xl text-[#201C18]"
             style={{ fontFamily: "var(--font-serif)" }}
@@ -102,7 +102,7 @@ export default function InvoicePage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#FAF8F4]">
+    <main className="min-h-screen bg-[#FDFBF7]">
       <div className="mx-auto max-w-7xl px-4 py-6 lg:px-8 lg:py-10">
         <InvoiceHeader
           supplier={invoice.supplier}

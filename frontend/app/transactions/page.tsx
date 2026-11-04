@@ -101,7 +101,7 @@ export default function TransactionsPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAF8F4] lg:flex-row">
+    <div className="flex min-h-screen flex-col bg-[#FDFBF7] lg:flex-row">
       <Sidebar />
 
       <main className="min-w-0 flex-1 px-4 py-6 lg:p-10">

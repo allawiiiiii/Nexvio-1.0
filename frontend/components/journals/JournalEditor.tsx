@@ -154,10 +154,10 @@ export default function JournalEditor({
   }
 
   const inputClass =
-    "w-full rounded-xl border border-[#EBE5DC] bg-white px-3 py-2 text-sm text-[#201C18] outline-none transition focus:border-[#201C18]";
+    "w-full rounded-xl border border-[#EFE9DF] bg-white px-3 py-2 text-sm text-[#201C18] outline-none transition focus:border-[#201C18]";
 
   return (
-    <div className="rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm">
+    <div className="rounded-2xl border border-[#EFE9DF] bg-white p-6 shadow-sm">
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
           <h2
@@ -245,7 +245,7 @@ export default function JournalEditor({
               </label>
               <button
                 onClick={() => setLines((current) => current.filter((_, i) => i !== index))}
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-[#6B665F] transition hover:bg-[#FAF8F4] hover:text-red-600"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-[#6B665F] transition hover:bg-[#FDFBF7] hover:text-red-600"
                 aria-label="Ta bort rad"
               >
                 <Trash2 size={16} />
@@ -260,7 +260,7 @@ export default function JournalEditor({
                 { account: "", description: "", debit: "", credit: "" },
               ])
             }
-            className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-[#6B665F] transition hover:bg-[#FAF8F4] hover:text-[#201C18]"
+            className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-[#6B665F] transition hover:bg-[#FDFBF7] hover:text-[#201C18]"
           >
             <Plus size={16} />
             Lägg till rad
@@ -271,7 +271,7 @@ export default function JournalEditor({
           {lines.map((line, index) => (
             <div
               key={index}
-              className="rounded-2xl border border-[#F0ECE5] bg-[#FAF8F4] p-4"
+              className="rounded-2xl border border-[#F0ECE5] bg-[#FDFBF7] p-4"
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -293,7 +293,7 @@ export default function JournalEditor({
         </div>
       )}
 
-      <div className="mt-6 border-t border-[#EBE5DC] pt-5 text-sm">
+      <div className="mt-6 border-t border-[#EFE9DF] pt-5 text-sm">
         <div className="flex justify-between">
           <span className="text-[#6B665F]">Debet</span>
           <span className="font-medium text-[#201C18]">{formatKr(totalDebit)}</span>
@@ -322,7 +322,7 @@ export default function JournalEditor({
       {!isDraft && journal.corrected_by_id === null && journal.kind !== "correction" && (
         <Link
           href={`/journals/new?correct=${journal.id}`}
-          className="mt-6 inline-flex rounded-lg border border-[#EBE5DC] px-5 py-2.5 text-sm font-medium text-[#201C18] transition hover:bg-[#FAF8F4]"
+          className="mt-6 inline-flex rounded-lg border border-[#EFE9DF] px-5 py-2.5 text-sm font-medium text-[#201C18] transition hover:bg-[#FDFBF7]"
         >
           Rätta verifikationen
         </Link>
@@ -335,14 +335,14 @@ export default function JournalEditor({
               <button
                 onClick={saveLines}
                 disabled={busy || !balanced}
-                className="rounded-lg bg-[#201C18] px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50"
+                className="rounded-lg bg-[#3A281B] px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50"
               >
                 {busy ? "Sparar..." : "Spara ändringar"}
               </button>
               <button
                 onClick={cancelEditing}
                 disabled={busy}
-                className="rounded-lg border border-[#EBE5DC] px-5 py-2.5 text-sm font-medium text-[#201C18] transition hover:bg-[#FAF8F4]"
+                className="rounded-lg border border-[#EFE9DF] px-5 py-2.5 text-sm font-medium text-[#201C18] transition hover:bg-[#FDFBF7]"
               >
                 Avbryt
               </button>
@@ -359,7 +359,7 @@ export default function JournalEditor({
               <button
                 onClick={() => setEditing(true)}
                 disabled={busy}
-                className="rounded-lg border border-[#EBE5DC] px-5 py-2.5 text-sm font-medium text-[#201C18] transition hover:bg-[#FAF8F4]"
+                className="rounded-lg border border-[#EFE9DF] px-5 py-2.5 text-sm font-medium text-[#201C18] transition hover:bg-[#FDFBF7]"
               >
                 Redigera
               </button>

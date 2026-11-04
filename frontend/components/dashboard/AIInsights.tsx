@@ -77,7 +77,7 @@ function buildInsights(dashboard: Dashboard, anomalies: Anomaly[]): Insight[] {
     });
   }
 
-  return insights.slice(0, 3);
+  return insights.slice(0, 2);
 }
 
 const icons = {
@@ -96,31 +96,19 @@ export default function AIInsights({
   const insights = dashboard ? buildInsights(dashboard, anomalies) : [];
 
   return (
-    <div className="rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm">
-      <div className="mb-6 flex items-center gap-3">
-        <div className="rounded-2xl bg-[#F4F1EB] p-3">
-          <Sparkles size={20} className="text-[#201C18]" />
-        </div>
+    <div className="rounded-2xl border border-[#EFE9DF] bg-white p-6 shadow-sm">
+      <h2 className="mb-3 flex items-center gap-2 font-medium text-[#201C18]">
+        <Sparkles size={18} className="text-[#C8963E]" />
+        Tips från Nexvio
+      </h2>
 
-        <div>
-          <h2
-            className="text-2xl text-[#201C18]"
-            style={{ fontFamily: "var(--font-serif)" }}
-          >
-            Nexvio
-          </h2>
-
-          <p className="text-sm text-[#6B665F]">Läget just nu</p>
-        </div>
-      </div>
-
-      <div className="space-y-4">
+      <div className="space-y-2">
         {insights.map((insight, index) => {
           const content = (
             <>
               {icons[insight.tone]}
               <div>
-                <p className="font-medium text-[#201C18]">{insight.title}</p>
+                <p className="text-sm font-medium text-[#201C18]">{insight.title}</p>
                 <p className="text-sm text-[#6B665F]">{insight.description}</p>
               </div>
             </>
@@ -130,12 +118,12 @@ export default function AIInsights({
             <Link
               key={index}
               href={insight.href}
-              className="flex gap-3 rounded-2xl bg-[#FCFBF8] p-4 transition hover:bg-[#F4F1EB]"
+              className="flex gap-3 rounded-xl bg-[#FDFBF7] p-3 transition hover:bg-[#F8F0E3]"
             >
               {content}
             </Link>
           ) : (
-            <div key={index} className="flex gap-3 rounded-2xl bg-[#FCFBF8] p-4">
+            <div key={index} className="flex gap-3 rounded-xl bg-[#FDFBF7] p-3">
               {content}
             </div>
           );

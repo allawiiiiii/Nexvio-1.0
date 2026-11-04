@@ -48,7 +48,7 @@ type Report = {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-[#EBE5DC] bg-white px-3 py-2 text-sm text-[#201C18] outline-none focus:border-[#201C18]";
+  "w-full rounded-xl border border-[#EFE9DF] bg-white px-3 py-2 text-sm text-[#201C18] outline-none focus:border-[#201C18]";
 
 function kr(value: number) {
   return Math.round(value).toLocaleString("sv-SE");
@@ -177,7 +177,7 @@ function ReportView() {
             Tillbaka till bokslutet
           </Link>
 
-          <button onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-xl bg-[#201C18] px-5 py-3 text-sm font-medium text-white hover:opacity-90">
+          <button onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-xl bg-[#3A281B] px-5 py-3 text-sm font-medium text-white hover:opacity-90">
             <Printer size={16} />
             Skriv ut / spara som PDF
           </button>
@@ -194,7 +194,7 @@ function ReportView() {
           </div>
         )}
 
-        <form onSubmit={save} className="mb-6 space-y-4 rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm">
+        <form onSubmit={save} className="mb-6 space-y-4 rounded-2xl border border-[#EFE9DF] bg-white p-6 shadow-sm">
           <h2 className="font-semibold">Uppgifter som inte finns i bokföringen</h2>
 
           <label className="block text-sm font-medium">
@@ -232,12 +232,12 @@ function ReportView() {
           {error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
 
           <div className="flex items-center gap-3">
-            <button className="rounded-lg bg-[#201C18] px-5 py-2.5 text-sm font-medium text-white hover:opacity-90">Spara</button>
+            <button className="rounded-lg bg-[#3A281B] px-5 py-2.5 text-sm font-medium text-white hover:opacity-90">Spara</button>
             {saved && <span className="text-sm text-green-700">Sparat</span>}
           </div>
         </form>
 
-        <section className="mb-6 rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm">
+        <section className="mb-6 rounded-2xl border border-[#EFE9DF] bg-white p-6 shadow-sm">
           <h2 className="font-semibold">Underlag till inkomstdeklarationen</h2>
 
           <div className="mt-3 divide-y divide-[#F0ECE5] text-sm">

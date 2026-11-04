@@ -46,7 +46,7 @@ export default function NotificationBell() {
       <button
         onClick={() => setOpen((current) => !current)}
         aria-label={`Att göra: ${items.length}`}
-        className="relative flex h-11 w-11 items-center justify-center rounded-2xl border border-[#EBE5DC] bg-white transition hover:shadow-sm"
+        className="relative flex h-11 w-11 items-center justify-center rounded-2xl border border-[#EFE9DF] bg-white transition hover:shadow-sm"
       >
         <Bell size={18} />
 
@@ -58,7 +58,7 @@ export default function NotificationBell() {
       </button>
 
       {open && (
-        <div className="fixed inset-x-4 top-16 z-50 rounded-2xl border border-[#EBE5DC] bg-white p-2 shadow-lg lg:absolute lg:inset-x-auto lg:top-auto lg:right-0 lg:mt-2 lg:w-80">
+        <div className="fixed inset-x-4 top-16 z-50 rounded-2xl border border-[#EFE9DF] bg-white p-2 shadow-lg lg:absolute lg:inset-x-auto lg:top-auto lg:right-0 lg:mt-2 lg:w-80">
           {items.length === 0 ? (
             <p className="px-3 py-4 text-sm text-[#6B665F]">Inget att göra just nu.</p>
           ) : (
@@ -67,7 +67,7 @@ export default function NotificationBell() {
                 key={item.key}
                 href={item.link}
                 onClick={() => setOpen(false)}
-                className="block rounded-xl px-3 py-3 text-sm text-[#201C18] hover:bg-[#FAF8F4]"
+                className="block rounded-xl px-3 py-3 text-sm text-[#201C18] hover:bg-[#FDFBF7]"
               >
                 {item.title}
               </Link>

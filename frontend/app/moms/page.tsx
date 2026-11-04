@@ -110,7 +110,7 @@ export default function VatPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAF8F4] lg:flex-row">
+    <div className="flex min-h-screen flex-col bg-[#FDFBF7] lg:flex-row">
       <Sidebar />
 
       <main className="min-w-0 flex-1 px-4 py-6 lg:p-10">
@@ -172,7 +172,7 @@ export default function VatPage() {
         {report && (
           <div className="grid gap-6 xl:grid-cols-[1fr_2fr]">
             <div className="space-y-6">
-              <div className="rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm">
+              <div className="rounded-2xl border border-[#EFE9DF] bg-white p-6 shadow-sm">
                 <p className="text-xs uppercase tracking-wider text-[#6B665F]">
                   Ruta 49 · {report.start} – {report.end}
                 </p>
@@ -197,7 +197,7 @@ export default function VatPage() {
                 </p>
               </div>
 
-              <div className="rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm">
+              <div className="rounded-2xl border border-[#EFE9DF] bg-white p-6 shadow-sm">
                 <h2
                   className="mb-4 text-2xl text-[#201C18]"
                   style={{ fontFamily: "var(--font-serif)" }}
@@ -238,7 +238,7 @@ export default function VatPage() {
                     <div className="pt-4">
                       <button
                         onClick={lockPeriod}
-                        className="rounded-xl border border-[#EBE5DC] px-4 py-2 text-sm font-medium text-[#201C18] hover:bg-[#FAF8F4]"
+                        className="rounded-xl border border-[#EFE9DF] px-4 py-2 text-sm font-medium text-[#201C18] hover:bg-[#FDFBF7]"
                       >
                         Lås perioden efter inlämning
                       </button>
@@ -248,8 +248,8 @@ export default function VatPage() {
               </div>
             </div>
 
-            <div className="overflow-x-auto rounded-3xl border border-[#EBE5DC] bg-white shadow-sm">
-              <div className="border-b border-[#EBE5DC] px-6 py-5">
+            <div className="overflow-x-auto rounded-2xl border border-[#EFE9DF] bg-white shadow-sm">
+              <div className="border-b border-[#EFE9DF] px-6 py-5">
                 <h2
                   className="text-2xl text-[#201C18]"
                   style={{ fontFamily: "var(--font-serif)" }}
@@ -260,7 +260,7 @@ export default function VatPage() {
 
               <table className="stack-table w-full">
                 <thead>
-                  <tr className="border-b border-[#EBE5DC] text-left text-sm text-[#6B665F]">
+                  <tr className="border-b border-[#EFE9DF] text-left text-sm text-[#6B665F]">
                     <th className="px-6 py-4 font-medium">Ver.nr</th>
                     <th className="px-6 py-4 font-medium">Datum</th>
                     <th className="px-6 py-4 font-medium">Motpart</th>

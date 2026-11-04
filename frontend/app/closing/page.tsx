@@ -92,7 +92,7 @@ export default function ClosingPage() {
   const nextPreliminary = calendar.find((row) => row.title === "Preliminärskatt");
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAF8F4] lg:flex-row">
+    <div className="flex min-h-screen flex-col bg-[#FDFBF7] lg:flex-row">
       <Sidebar />
 
       <main className="min-w-0 flex-1 px-4 py-6 lg:p-10">
@@ -123,7 +123,7 @@ export default function ClosingPage() {
 
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-[2fr_1fr]">
           {result && (
-            <section className="min-w-0 rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm">
+            <section className="min-w-0 rounded-2xl border border-[#EFE9DF] bg-white p-6 shadow-sm">
               <h2 className="text-xl font-semibold text-[#201C18]">
                 {result.problems > 0
                   ? `${result.problems} ${result.problems === 1 ? "sak behöver" : "saker behöver"} åtgärdas`
@@ -164,7 +164,7 @@ export default function ClosingPage() {
               {!result.locked && result.problems === 0 && (
                 <Link
                   href="/moms"
-                  className="mt-4 inline-flex rounded-xl bg-[#201C18] px-5 py-3 text-sm font-medium text-white hover:opacity-90"
+                  className="mt-4 inline-flex rounded-xl bg-[#3A281B] px-5 py-3 text-sm font-medium text-white hover:opacity-90"
                 >
                   Gå till momsen
                 </Link>
@@ -172,7 +172,7 @@ export default function ClosingPage() {
             </section>
           )}
 
-          <section className="min-w-0 rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm">
+          <section className="min-w-0 rounded-2xl border border-[#EFE9DF] bg-white p-6 shadow-sm">
             <h2 className="text-xl font-semibold text-[#201C18]">Viktiga datum</h2>
 
             <ul className="mt-4 divide-y divide-[#F0ECE5]">

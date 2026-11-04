@@ -22,18 +22,18 @@ export default function InvoiceCard({
       <div className="flex items-center justify-between">
 
         <div>
-          <h3 className="text-2xl font-bold text-slate-900">
+          <h3 className="text-2xl font-bold text-[#201C18]">
             {invoice.supplier || "Unknown supplier"}
           </h3>
 
-          <p className="mt-1 text-slate-500">
+          <p className="mt-1 text-[#6B665F]">
             Invoice #{invoice.invoice_number ?? "-"}
           </p>
         </div>
 
         <div className="text-right">
 
-          <p className="text-3xl font-bold text-slate-900">
+          <p className="text-3xl font-bold text-[#201C18]">
             {invoice.total_amount.toLocaleString("sv-SE")} SEK
           </p>
 

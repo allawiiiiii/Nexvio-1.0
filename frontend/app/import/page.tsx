@@ -77,7 +77,7 @@ export default function ImportPage() {
     (summary.overlapping_years.length === 0 || acceptOverlap);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAF8F4] lg:flex-row">
+    <div className="flex min-h-screen flex-col bg-[#FDFBF7] lg:flex-row">
       <Sidebar />
 
       <main className="min-w-0 flex-1 px-4 py-6 lg:p-10">
@@ -98,7 +98,7 @@ export default function ImportPage() {
         </div>
 
         <div className="grid max-w-5xl gap-6 lg:grid-cols-2">
-          <section className="rounded-3xl border border-[#EBE5DC] bg-white p-8 shadow-sm">
+          <section className="rounded-2xl border border-[#EFE9DF] bg-white p-8 shadow-sm">
             <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F4F1EB]">
               <FileUp size={20} />
             </div>
@@ -131,7 +131,7 @@ export default function ImportPage() {
             <button
               onClick={() => inputRef.current?.click()}
               disabled={busy}
-              className="mt-6 rounded-xl bg-[#201C18] px-5 py-3 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+              className="mt-6 rounded-xl bg-[#3A281B] px-5 py-3 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
             >
               {busy && !summary ? "Läser filen..." : file ? "Välj en annan fil" : "Välj SIE-fil"}
             </button>
@@ -147,7 +147,7 @@ export default function ImportPage() {
         )}
 
         {summary && (
-          <section className="mt-6 max-w-5xl rounded-3xl border border-[#EBE5DC] bg-white p-8 shadow-sm">
+          <section className="mt-6 max-w-5xl rounded-2xl border border-[#EFE9DF] bg-white p-8 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <p className="text-xs uppercase tracking-wider text-[#6B665F]">{file?.name}</p>

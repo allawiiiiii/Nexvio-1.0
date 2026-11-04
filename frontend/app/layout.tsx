@@ -28,7 +28,7 @@ export default function RootLayout({
       lang="sv"
       className={`${inter.variable} ${serif.variable} h-full antialiased`}
     >
-      <body className="min-h-screen bg-[#FAF8F4] text-[#201C18]">
+      <body className="min-h-screen bg-[#FDFBF7] text-[#201C18]">
         {children}
       </body>
     </html>

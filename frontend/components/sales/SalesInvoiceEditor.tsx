@@ -285,13 +285,13 @@ export default function SalesInvoiceEditor({ invoiceId }: { invoiceId?: number }
   }
 
   const inputClass =
-    "w-full rounded-xl border border-[#EBE5DC] bg-white px-3 py-2 text-sm text-[#201C18] outline-none focus:border-[#201C18] disabled:bg-[#FAF8F4]";
+    "w-full rounded-xl border border-[#EFE9DF] bg-white px-3 py-2 text-sm text-[#201C18] outline-none focus:border-[#201C18] disabled:bg-[#FDFBF7]";
 
   const customer = customers.find((c) => c.id === customerId) ?? invoice?.customer ?? null;
   const state = invoice ? invoiceState(invoice) : null;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAF8F4] lg:flex-row">
+    <div className="flex min-h-screen flex-col bg-[#FDFBF7] lg:flex-row">
       <Sidebar />
 
       <main className="min-w-0 flex-1 px-4 py-6 lg:p-10">
@@ -323,7 +323,7 @@ export default function SalesInvoiceEditor({ invoiceId }: { invoiceId?: number }
 
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-[2fr_1fr]">
           <div className="min-w-0 space-y-6">
-            <section className="rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm">
+            <section className="rounded-2xl border border-[#EFE9DF] bg-white p-6 shadow-sm">
               <div className="grid gap-5 md:grid-cols-3">
                 <div className="md:col-span-1">
                   <label className="mb-2 block text-sm font-medium text-[#201C18]">Kund</label>
@@ -401,13 +401,13 @@ export default function SalesInvoiceEditor({ invoiceId }: { invoiceId?: number }
                     <button
                       onClick={createCustomer}
                       disabled={busy}
-                      className="rounded-lg bg-[#201C18] px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+                      className="rounded-lg bg-[#3A281B] px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
                     >
                       Spara kund
                     </button>
                     <button
                       onClick={() => setNewCustomer(null)}
-                      className="rounded-lg border border-[#EBE5DC] px-4 py-2 text-sm font-medium text-[#6B665F]"
+                      className="rounded-lg border border-[#EFE9DF] px-4 py-2 text-sm font-medium text-[#6B665F]"
                     >
                       Avbryt
                     </button>
@@ -424,7 +424,7 @@ export default function SalesInvoiceEditor({ invoiceId }: { invoiceId?: number }
               )}
             </section>
 
-            <section className="@container rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm">
+            <section className="@container rounded-2xl border border-[#EFE9DF] bg-white p-6 shadow-sm">
               <div className="mb-3 hidden grid-cols-[1fr_5rem_4rem_7rem_5.5rem_2rem] gap-2 px-1 text-xs font-medium uppercase tracking-wider text-[#6B665F] @xl:grid">
                 <span>Beskrivning</span>
                 <span>Antal</span>
@@ -497,7 +497,7 @@ export default function SalesInvoiceEditor({ invoiceId }: { invoiceId?: number }
                       <button
                         onClick={() => setLines((current) => current.filter((_, i) => i !== index))}
                         aria-label="Ta bort rad"
-                        className="col-span-2 flex h-8 w-8 items-center justify-center justify-self-end rounded-lg text-[#6B665F] hover:bg-[#FAF8F4] hover:text-red-600 @xl:col-span-1"
+                        className="col-span-2 flex h-8 w-8 items-center justify-center justify-self-end rounded-lg text-[#6B665F] hover:bg-[#FDFBF7] hover:text-red-600 @xl:col-span-1"
                       >
                         <Trash2 size={16} />
                       </button>
@@ -509,7 +509,7 @@ export default function SalesInvoiceEditor({ invoiceId }: { invoiceId?: number }
               {!booked && (
                 <button
                   onClick={() => setLines([...lines, { ...EMPTY_LINE }])}
-                  className="mt-3 inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-[#6B665F] hover:bg-[#FAF8F4] hover:text-[#201C18]"
+                  className="mt-3 inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-[#6B665F] hover:bg-[#FDFBF7] hover:text-[#201C18]"
                 >
                   <Plus size={16} />
                   Lägg till rad
@@ -519,7 +519,7 @@ export default function SalesInvoiceEditor({ invoiceId }: { invoiceId?: number }
           </div>
 
           <div className="space-y-6">
-            <section className="rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm">
+            <section className="rounded-2xl border border-[#EFE9DF] bg-white p-6 shadow-sm">
               <h2
                 className="mb-4 text-2xl text-[#201C18]"
                 style={{ fontFamily: "var(--font-serif)" }}
@@ -540,7 +540,7 @@ export default function SalesInvoiceEditor({ invoiceId }: { invoiceId?: number }
                   </div>
                 ))}
 
-                <div className="flex justify-between border-t border-[#EBE5DC] pt-3 text-base">
+                <div className="flex justify-between border-t border-[#EFE9DF] pt-3 text-base">
                   <span className="font-medium text-[#201C18]">Att betala</span>
                   <span className="font-semibold text-[#201C18]">{formatKr(totals.total)}</span>
                 </div>
@@ -566,7 +566,7 @@ export default function SalesInvoiceEditor({ invoiceId }: { invoiceId?: number }
                     }
                   }}
                   disabled={!invoice.has_file}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#201C18] px-5 py-3 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#3A281B] px-5 py-3 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
                 >
                   <Printer size={16} />
                   Visa fakturan från Fortnox
@@ -576,7 +576,7 @@ export default function SalesInvoiceEditor({ invoiceId }: { invoiceId?: number }
                   <Link
                     href={`/sales-invoices/${invoice.id}/print`}
                     target="_blank"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#201C18] px-5 py-3 text-sm font-medium text-white hover:opacity-90"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#3A281B] px-5 py-3 text-sm font-medium text-white hover:opacity-90"
                   >
                     <Printer size={16} />
                     Skriv ut eller spara som PDF
@@ -597,7 +597,7 @@ export default function SalesInvoiceEditor({ invoiceId }: { invoiceId?: number }
                     <button
                       onClick={creditInvoice}
                       disabled={busy}
-                      className="rounded-xl border border-[#EBE5DC] bg-white px-5 py-3 text-sm font-medium text-[#201C18] hover:bg-[#FAF8F4] disabled:opacity-50"
+                      className="rounded-xl border border-[#EFE9DF] bg-white px-5 py-3 text-sm font-medium text-[#201C18] hover:bg-[#FDFBF7] disabled:opacity-50"
                     >
                       Kreditera fakturan
                     </button>
@@ -617,7 +617,7 @@ export default function SalesInvoiceEditor({ invoiceId }: { invoiceId?: number }
                   <button
                     onClick={save}
                     disabled={busy}
-                    className="rounded-xl border border-[#EBE5DC] bg-white px-5 py-3 text-sm font-medium text-[#201C18] hover:bg-[#FAF8F4] disabled:opacity-50"
+                    className="rounded-xl border border-[#EFE9DF] bg-white px-5 py-3 text-sm font-medium text-[#201C18] hover:bg-[#FDFBF7] disabled:opacity-50"
                   >
                     {busy ? "Sparar..." : "Spara utkast"}
                   </button>

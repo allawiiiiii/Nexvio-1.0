@@ -41,7 +41,7 @@ export default function PeriodLockCard() {
   }
 
   return (
-    <section className="mb-6 flex max-w-3xl flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm">
+    <section className="mb-6 flex max-w-3xl flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#EFE9DF] bg-white p-6 shadow-sm">
       <div>
         <h2 className="font-medium text-[#201C18]">Låst bokföring</h2>
 
@@ -52,7 +52,7 @@ export default function PeriodLockCard() {
 
       <button
         onClick={unlock}
-        className="rounded-xl border border-[#EBE5DC] px-4 py-2 text-sm font-medium text-[#201C18] hover:bg-[#FAF8F4]"
+        className="rounded-xl border border-[#EFE9DF] px-4 py-2 text-sm font-medium text-[#201C18] hover:bg-[#FDFBF7]"
       >
         Lås upp
       </button>

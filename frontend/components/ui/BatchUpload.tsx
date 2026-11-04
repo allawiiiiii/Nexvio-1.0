@@ -103,7 +103,7 @@ export default function BatchUpload({ docType, label }: BatchUploadProps) {
       <button
         onClick={() => inputRef.current?.click()}
         disabled={progress !== null}
-        className="inline-flex items-center gap-2 rounded-2xl bg-[#201C18] px-5 py-3 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50"
+        className="inline-flex items-center gap-2 rounded-2xl bg-[#3A281B] px-5 py-3 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50"
       >
         <Upload size={16} />
         {progress ? `Laddar upp ${progress.done} av ${progress.total}...` : label}

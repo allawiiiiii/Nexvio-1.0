@@ -189,7 +189,7 @@ export default function InvoiceActions({
   return (
     <div className="mt-8 space-y-4">
       {currency === "SEK" && zeroVat && hasJournal && !booked && !imported && (
-        <div className="rounded-xl border border-[#EBE5DC] bg-[#FAF8F4] p-4 text-sm text-[#6B665F]">
+        <div className="rounded-xl border border-[#EFE9DF] bg-[#FDFBF7] p-4 text-sm text-[#6B665F]">
           <p className="font-medium text-[#201C18]">Utländsk säljare utan moms?</p>
           <p className="mt-1">Då ska du själv redovisa momsen. Välj vad köpet gäller.</p>
 
@@ -205,7 +205,7 @@ export default function InvoiceActions({
                 key={kind}
                 onClick={() => addReverseCharge(kind)}
                 disabled={loading}
-                className="rounded-xl border border-[#EBE5DC] bg-white px-3 py-2 font-medium text-[#201C18] hover:bg-[#F4F1EB] disabled:opacity-50"
+                className="rounded-xl border border-[#EFE9DF] bg-white px-3 py-2 font-medium text-[#201C18] hover:bg-[#F4F1EB] disabled:opacity-50"
               >
                 {label}
               </button>
@@ -230,7 +230,7 @@ export default function InvoiceActions({
             <select
               value={reverseCharge}
               onChange={(e) => setReverseCharge(e.target.value)}
-              className="w-full rounded-xl border border-[#EBE5DC] bg-white px-3 py-2 text-[#201C18] outline-none"
+              className="w-full rounded-xl border border-[#EFE9DF] bg-white px-3 py-2 text-[#201C18] outline-none"
             >
               <option value="none">Nej, säljaren tog ut moms eller det gäller inte</option>
               <option value="eu_services">Tjänst från EU, ingen moms på fakturan</option>
@@ -245,13 +245,13 @@ export default function InvoiceActions({
               onChange={(e) => setTotalSek(e.target.value)}
               inputMode="decimal"
               placeholder="Belopp i kronor"
-              className="rounded-xl border border-[#EBE5DC] bg-white px-3 py-2 text-[#201C18] outline-none focus:border-[#201C18]"
+              className="rounded-xl border border-[#EFE9DF] bg-white px-3 py-2 text-[#201C18] outline-none focus:border-[#201C18]"
             />
 
             <button
               onClick={convertCurrency}
               disabled={loading}
-              className="rounded-xl bg-[#201C18] px-4 py-2 font-medium text-white hover:opacity-90 disabled:opacity-50"
+              className="rounded-xl bg-[#3A281B] px-4 py-2 font-medium text-white hover:opacity-90 disabled:opacity-50"
             >
               Räkna om
             </button>
@@ -273,7 +273,7 @@ export default function InvoiceActions({
           <button
             onClick={createJournal}
             disabled={loading}
-            className="rounded-lg bg-[#201C18] px-6 py-3 font-medium text-white transition hover:opacity-90 disabled:opacity-50"
+            className="rounded-lg bg-[#3A281B] px-6 py-3 font-medium text-white transition hover:opacity-90 disabled:opacity-50"
           >
             {loading ? "Skapar..." : "Skapa bokföringsförslag"}
           </button>
@@ -286,7 +286,7 @@ export default function InvoiceActions({
                 setError("Originalfilen kunde inte öppnas.");
               }
             }}
-            className="inline-flex items-center gap-2 rounded-lg border border-[#EBE5DC] bg-white px-4 py-3 text-sm font-medium text-[#201C18] transition hover:bg-[#FAF8F4]"
+            className="inline-flex items-center gap-2 rounded-lg border border-[#EFE9DF] bg-white px-4 py-3 text-sm font-medium text-[#201C18] transition hover:bg-[#FDFBF7]"
           >
             <FileText size={16} />
             Visa original

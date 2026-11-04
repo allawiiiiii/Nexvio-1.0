@@ -23,6 +23,13 @@ export type Dashboard = {
   vat_quarter_start: string;
   vat_quarter_end: string;
   vat_quarter_net: number;
+  vat_quarter_due: string;
+
+  booked_this_month: number;
+  booked_last_month: number;
+  costs_this_month: number;
+  costs_last_month: number;
+  cost_breakdown: { label: string; amount: number }[];
 };
 
 export type Anomaly = {

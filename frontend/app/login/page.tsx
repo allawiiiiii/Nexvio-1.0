@@ -64,8 +64,8 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#FAF8F4] px-6">
-      <div className="w-full max-w-md rounded-3xl border border-[#EBE5DC] bg-white p-10 shadow-sm">
+    <main className="flex min-h-screen items-center justify-center bg-[#FDFBF7] px-6">
+      <div className="w-full max-w-md rounded-2xl border border-[#EFE9DF] bg-white p-10 shadow-sm">
         <div className="mb-8">
           <h1
             className="text-4xl text-[#201C18]"
@@ -117,7 +117,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-[#201C18] px-4 py-3 font-medium text-white transition hover:opacity-90 disabled:opacity-50"
+            className="w-full rounded-xl bg-[#3A281B] px-4 py-3 font-medium text-white transition hover:opacity-90 disabled:opacity-50"
           >
             {loading ? "Loggar in..." : "Logga in"}
           </button>

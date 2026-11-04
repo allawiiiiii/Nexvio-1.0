@@ -73,7 +73,7 @@ export default function PrintSalesInvoicePage() {
       <div className="mx-auto mb-6 flex max-w-[210mm] justify-end px-4 sm:px-0 print:hidden">
         <button
           onClick={() => window.print()}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#201C18] px-5 py-3 text-sm font-medium text-white hover:opacity-90"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#3A281B] px-5 py-3 text-sm font-medium text-white hover:opacity-90"
         >
           <Printer size={16} />
           Skriv ut / spara som PDF
@@ -160,7 +160,7 @@ export default function PrintSalesInvoicePage() {
           </thead>
           <tbody>
             {invoice.lines.map((line) => (
-              <tr key={line.id} className="border-b border-[#EBE5DC]">
+              <tr key={line.id} className="border-b border-[#EFE9DF]">
                 <td className="py-2 pr-4">{line.description}</td>
                 <td className="py-2 pl-3 text-right whitespace-nowrap">
                   {line.quantity.toLocaleString("sv-SE")} {line.unit}
@@ -203,7 +203,7 @@ export default function PrintSalesInvoicePage() {
         </section>
 
         {!invoice.is_credit && (
-          <section className="mt-10 rounded-lg bg-[#FAF8F4] p-4">
+          <section className="mt-10 rounded-lg bg-[#FDFBF7] p-4">
             <p className="font-medium">Betalningsinformation</p>
             <p className="mt-1 text-[#6B665F]">
               {company.bankgiro && <>Bankgiro {company.bankgiro} · </>}
@@ -213,7 +213,7 @@ export default function PrintSalesInvoicePage() {
           </section>
         )}
 
-        <footer className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-3 print:grid-cols-3 border-t border-[#EBE5DC] pt-4 text-[11px] text-[#6B665F]">
+        <footer className="mt-16 grid grid-cols-1 gap-6 sm:grid-cols-3 print:grid-cols-3 border-t border-[#EFE9DF] pt-4 text-[11px] text-[#6B665F]">
           <div>
             <p className="font-medium text-[#201C18]">{company.name}</p>
             <p>

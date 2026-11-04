@@ -52,14 +52,14 @@ function FortnoxCallback() {
   }, [params, router]);
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#FAF8F4] px-6">
-      <div className="max-w-md rounded-3xl border border-[#EBE5DC] bg-white p-10 text-center shadow-sm">
+    <main className="flex min-h-screen items-center justify-center bg-[#FDFBF7] px-6">
+      <div className="max-w-md rounded-2xl border border-[#EFE9DF] bg-white p-10 text-center shadow-sm">
         {error ? (
           <>
             <p className="text-[#201C18]">{error}</p>
             <button
               onClick={() => router.replace("/import")}
-              className="mt-6 rounded-xl bg-[#201C18] px-5 py-3 text-sm font-medium text-white"
+              className="mt-6 rounded-xl bg-[#3A281B] px-5 py-3 text-sm font-medium text-white"
             >
               Tillbaka
             </button>

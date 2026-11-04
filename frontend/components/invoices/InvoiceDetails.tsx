@@ -86,9 +86,9 @@ function cancelEdit() {
 }
 
   return (
-    <div className="mb-8 rounded-xl bg-white p-5 shadow lg:p-8">
+    <div className="mb-8 rounded-2xl border border-[#EFE9DF] bg-white p-6 shadow-sm">
       <div className="mb-6 flex items-center justify-between">
-  <h2 className="text-2xl font-semibold text-slate-900">
+  <h2 className="text-2xl font-semibold text-[#201C18]">
     {isReceipt ? "Kvittouppgifter" : "Fakturauppgifter"}
   </h2>
 
@@ -110,7 +110,7 @@ function cancelEdit() {
       setIsEditing(true);
     }
   }}
-  className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-100"
+  className="rounded-lg border border-[#EFE9DF] px-4 py-2 text-sm font-medium hover:bg-[#F8F0E3]"
 >
   {isEditing ? "Avbryt" : "Ändra"}
 </button>
@@ -120,12 +120,12 @@ function cancelEdit() {
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div>
-          <p className="text-sm text-slate-500">{isReceipt ? "Kvittonummer" : "Fakturanummer"}</p>
+          <p className="text-sm text-[#6B665F]">{isReceipt ? "Kvittonummer" : "Fakturanummer"}</p>
           {isEditing ? (
   <input
     value={invoiceNumber}
     onChange={(e) => setInvoiceNumber(e.target.value)}
-    className="w-full rounded-lg border border-slate-300 px-3 py-2"
+    className="w-full rounded-lg border border-[#EFE9DF] px-3 py-2"
   />
 ) : (
   <p className="text-lg font-medium">
@@ -135,13 +135,13 @@ function cancelEdit() {
         </div>
 
         <div>
-          <p className="text-sm text-slate-500">Datum</p>
+          <p className="text-sm text-[#6B665F]">Datum</p>
           {isEditing ? (
   <input
     type="date"
     value={invoiceDate}
     onChange={(e) => setInvoiceDate(e.target.value)}
-    className="w-full rounded-lg border border-slate-300 px-3 py-2"
+    className="w-full rounded-lg border border-[#EFE9DF] px-3 py-2"
   />
 ) : (
   <p className="text-lg font-medium">
@@ -151,14 +151,14 @@ function cancelEdit() {
         </div>
 
         <div>
-          <p className="text-sm text-slate-500">Totalt</p>
+          <p className="text-sm text-[#6B665F]">Totalt</p>
           {isEditing ? (
   <input
     type="number"
     step="0.01"
     value={totalAmount}
     onChange={(e) => setTotalAmount(Number(e.target.value))}
-    className="w-full rounded-lg border border-slate-300 px-3 py-2"
+    className="w-full rounded-lg border border-[#EFE9DF] px-3 py-2"
   />
 ) : (
   <p className="text-lg font-medium">
@@ -168,14 +168,14 @@ function cancelEdit() {
         </div>
 
         <div>
-          <p className="text-sm text-slate-500">Moms</p>
+          <p className="text-sm text-[#6B665F]">Moms</p>
           {isEditing ? (
   <input
     type="number"
     step="0.01"
     value={vatAmount}
     onChange={(e) => setVatAmount(Number(e.target.value))}
-    className="w-full rounded-lg border border-slate-300 px-3 py-2"
+    className="w-full rounded-lg border border-[#EFE9DF] px-3 py-2"
   />
 ) : (
   <p className="text-lg font-medium">

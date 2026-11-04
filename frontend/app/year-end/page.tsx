@@ -44,10 +44,10 @@ type Accrual = {
 const EMPTY_ACCRUAL: Accrual = { kind: "prepaid", description: "", account: "", amount: "" };
 
 const inputClass =
-  "w-full rounded-xl border border-[#EBE5DC] bg-white px-3 py-2 text-sm text-[#201C18] outline-none focus:border-[#201C18]";
+  "w-full rounded-xl border border-[#EFE9DF] bg-white px-3 py-2 text-sm text-[#201C18] outline-none focus:border-[#201C18]";
 
 const primaryClass =
-  "rounded-lg bg-[#201C18] px-5 py-2.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50";
+  "rounded-lg bg-[#3A281B] px-5 py-2.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50";
 
 function formatKr(value: number) {
   return `${value.toLocaleString("sv-SE", {
@@ -90,7 +90,7 @@ function Step({
   children: ReactNode;
 }) {
   return (
-    <section className="rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm">
+    <section className="rounded-2xl border border-[#EFE9DF] bg-white p-6 shadow-sm">
       <div className="mb-3 flex items-center justify-between gap-4">
         <h2 className="flex items-center gap-2 font-semibold text-[#201C18]">
           {done ? <CheckCircle2 size={20} className="text-green-600" /> : <Circle size={20} className="text-[#CFC8BC]" />}
@@ -218,7 +218,7 @@ export default function YearEndPage() {
   const expectedTax = Math.round(rounded * 0.206);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAF8F4] lg:flex-row">
+    <div className="flex min-h-screen flex-col bg-[#FDFBF7] lg:flex-row">
       <Sidebar />
 
       <main className="min-w-0 flex-1 px-4 py-6 lg:p-10">
@@ -239,7 +239,7 @@ export default function YearEndPage() {
           <select
             value={year}
             onChange={(e) => setYear(Number(e.target.value))}
-            className="rounded-2xl border border-[#EBE5DC] bg-white px-4 py-3 text-sm font-medium text-[#201C18] outline-none"
+            className="rounded-2xl border border-[#EFE9DF] bg-white px-4 py-3 text-sm font-medium text-[#201C18] outline-none"
           >
             {[currentYear, currentYear - 1, currentYear - 2].map((y) => (
               <option key={y} value={y}>
@@ -257,7 +257,7 @@ export default function YearEndPage() {
 
         {status && (
           <div className="max-w-3xl space-y-6">
-            <section className="rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm">
+            <section className="rounded-2xl border border-[#EFE9DF] bg-white p-6 shadow-sm">
               <h2 className="font-semibold text-[#201C18]">Kontrollera året först</h2>
 
               <p className="mt-1 text-sm text-[#6B665F]">
@@ -334,7 +334,7 @@ export default function YearEndPage() {
                     <input required placeholder="Vad köptes?" value={assetName} onChange={(e) => setAssetName(e.target.value)} className={inputClass} />
                     <input required type="date" aria-label="Inköpsdatum" value={assetDate} onChange={(e) => setAssetDate(e.target.value)} className={inputClass} />
                     <input required inputMode="decimal" placeholder="Pris utan moms" value={assetCost} onChange={(e) => setAssetCost(e.target.value)} className={inputClass} />
-                    <button disabled={busy} className="rounded-lg border border-[#EBE5DC] px-4 py-2 text-sm font-medium text-[#201C18] hover:bg-[#FAF8F4]">
+                    <button disabled={busy} className="rounded-lg border border-[#EFE9DF] px-4 py-2 text-sm font-medium text-[#201C18] hover:bg-[#FDFBF7]">
                       Lägg till
                     </button>
                   </form>
@@ -452,7 +452,7 @@ export default function YearEndPage() {
               )}
             </Step>
 
-            <section className="rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm">
+            <section className="rounded-2xl border border-[#EFE9DF] bg-white p-6 shadow-sm">
               <h2 className="font-semibold text-[#201C18]">Årsredovisning och deklaration</h2>
 
               <p className="mt-1 text-sm text-[#6B665F]">

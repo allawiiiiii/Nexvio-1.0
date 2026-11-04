@@ -41,7 +41,7 @@ function kr(value: number, currency = "SEK") {
 
 function SectionTitle({ title, hint }: { title: string; hint?: string }) {
   return (
-    <div className="border-b border-[#EBE5DC] px-6 py-5">
+    <div className="border-b border-[#EFE9DF] px-6 py-5">
       <h2
         className="text-2xl text-[#201C18]"
         style={{ fontFamily: "var(--font-serif)" }}
@@ -189,7 +189,7 @@ export default function ReviewPage() {
     inbox.processing.length + inbox.failed.length + inbox.ready.length + inbox.needs_review.length === 0;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAF8F4] lg:flex-row">
+    <div className="flex min-h-screen flex-col bg-[#FDFBF7] lg:flex-row">
       <Sidebar />
 
       <main className="min-w-0 flex-1 px-4 py-6 lg:p-10">
@@ -229,7 +229,7 @@ export default function ReviewPage() {
         )}
 
         {nothingToDo && (
-          <div className="mb-6 flex items-center gap-3 rounded-3xl border border-[#EBE5DC] bg-white p-6 text-[#201C18] shadow-sm">
+          <div className="mb-6 flex items-center gap-3 rounded-2xl border border-[#EFE9DF] bg-white p-6 text-[#201C18] shadow-sm">
             <CheckCircle2 className="text-green-600" size={20} />
             Inget väntar på granskning.
           </div>
@@ -237,14 +237,14 @@ export default function ReviewPage() {
 
         <div className="space-y-6">
           {inbox && inbox.processing.length > 0 && (
-            <div className="flex items-center gap-3 rounded-3xl border border-[#EBE5DC] bg-white p-6 text-[#201C18] shadow-sm">
+            <div className="flex items-center gap-3 rounded-2xl border border-[#EFE9DF] bg-white p-6 text-[#201C18] shadow-sm">
               <Loader2 size={20} className="animate-spin" />
               Nexvio läser {inbox.processing.length} filer. Du kan göra annat så länge.
             </div>
           )}
 
           {inbox && inbox.failed.length > 0 && (
-            <section className="overflow-hidden rounded-3xl border border-red-100 bg-white shadow-sm">
+            <section className="overflow-hidden rounded-2xl border border-red-100 bg-white shadow-sm">
               <SectionTitle title={`Kunde inte läsas (${inbox.failed.length})`} />
 
               {inbox.failed.map((row) => (
@@ -260,7 +260,7 @@ export default function ReviewPage() {
                   <div className="flex gap-2">
                     <button
                       onClick={() => retry(row.id)}
-                      className="rounded-xl border border-[#EBE5DC] px-4 py-2 text-sm font-medium text-[#201C18] hover:bg-[#FAF8F4]"
+                      className="rounded-xl border border-[#EFE9DF] px-4 py-2 text-sm font-medium text-[#201C18] hover:bg-[#FDFBF7]"
                     >
                       Försök igen
                     </button>
@@ -277,7 +277,7 @@ export default function ReviewPage() {
           )}
 
           {inbox && inbox.needs_review.length > 0 && (
-            <section className="overflow-hidden rounded-3xl border border-[#EBE5DC] bg-white shadow-sm">
+            <section className="overflow-hidden rounded-2xl border border-[#EFE9DF] bg-white shadow-sm">
               <SectionTitle
                 title={`Behöver granskas (${inbox.needs_review.length})`}
                 hint="Öppna underlaget, rätta det som behövs och bokför. Rätt konto kommer Nexvio ihåg till nästa gång."
@@ -295,8 +295,8 @@ export default function ReviewPage() {
           )}
 
           {inbox && inbox.ready.length > 0 && (
-            <section className="overflow-hidden rounded-3xl border border-[#EBE5DC] bg-white shadow-sm">
-              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EBE5DC] px-6 py-5">
+            <section className="overflow-hidden rounded-2xl border border-[#EFE9DF] bg-white shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#EFE9DF] px-6 py-5">
                 <div>
                   <h2
                     className="text-2xl text-[#201C18]"
@@ -327,7 +327,7 @@ export default function ReviewPage() {
 
           {inbox && inbox.has_statements && (
             <section className="grid gap-6 xl:grid-cols-2">
-              <div className="overflow-hidden rounded-3xl border border-[#EBE5DC] bg-white shadow-sm">
+              <div className="overflow-hidden rounded-2xl border border-[#EFE9DF] bg-white shadow-sm">
                 <SectionTitle
                   title={`Bankrader utan underlag (${inbox.bank_without_document.length})`}
                   hint="Utbetalningar där det saknas kvitto eller faktura."
@@ -350,7 +350,7 @@ export default function ReviewPage() {
                 )}
               </div>
 
-              <div className="overflow-hidden rounded-3xl border border-[#EBE5DC] bg-white shadow-sm">
+              <div className="overflow-hidden rounded-2xl border border-[#EFE9DF] bg-white shadow-sm">
                 <SectionTitle
                   title={`Kvitton utan bankrad (${inbox.receipts_without_bank.length})`}
                   hint="Hittades inte i kontoutdragen. Kanske betalda privat, eller ännu inte importerade."

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -19,10 +19,11 @@ import {
   CalendarCheck,
   Menu,
   LogOut,
+  Crown,
 } from "lucide-react";
 
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import { logout } from "@/lib/api";
+import { apiFetch, logout } from "@/lib/api";
 
 import NotificationBell from "./NotificationBell";
 
@@ -94,31 +95,80 @@ const items = [
   },
 ];
 
+function Logo({ size = "text-3xl" }: { size?: string }) {
+  return (
+    <span className={`flex items-center gap-2 leading-none text-[#201C18] ${size}`} style={{ fontFamily: "var(--font-serif)" }}>
+      <Sparkles size={24} className="text-[#C8963E]" aria-hidden />
+      Nexvio
+    </span>
+  );
+}
+
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
 
   return (
-    <nav className="space-y-2">
+    <nav className="space-y-1">
       {items.map(({ icon: Icon, label, href }) => {
         const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
 
         return (
-          <Link
-            key={href}
-            href={href}
-            onClick={onNavigate}
-            className={`flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition-all ${
-              active
-                ? "border border-[#EBE5DC] bg-white text-[#201C18] shadow-sm"
-                : "text-[#6B665F] hover:bg-white hover:text-[#201C18]"
-            }`}
-          >
-            <Icon size={18} />
-            <span>{label}</span>
-          </Link>
+          <Fragment key={href}>
+            {href === "/settings" && <hr className="my-3 border-[#EFE9DF]" />}
+
+            <Link
+              href={href}
+              onClick={onNavigate}
+              className={`flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-sm transition-colors ${
+                active
+                  ? "bg-[#F8F0E3] font-medium text-[#201C18]"
+                  : "text-[#201C18] hover:bg-[#FBF6EC]"
+              }`}
+            >
+              <Icon size={18} className={active ? "text-[#8A5A1E]" : "text-[#6B665F]"} />
+              <span>{label}</span>
+            </Link>
+          </Fragment>
         );
       })}
     </nav>
+  );
+}
+
+function PlanCard() {
+  const [usage, setUsage] = useState<{ used: number; limit: number } | null>(null);
+
+  useEffect(() => {
+    apiFetch("/auth/usage")
+      .then((res) => (res?.ok ? res.json() : null))
+      .then(setUsage)
+      .catch((error) => console.error("Usage fetch failed:", error));
+  }, []);
+
+  if (!usage) {
+    return null;
+  }
+
+  const percent = usage.limit > 0 ? Math.min(100, Math.round((usage.used / usage.limit) * 100)) : 0;
+
+  return (
+    <Link href="/settings" className="mt-4 block rounded-xl border border-[#EFE9DF] bg-white p-4 hover:bg-[#FDFBF7] [@media(max-height:820px)]:hidden">
+      <p className="flex items-center gap-2 text-sm font-medium text-[#201C18]">
+        <Crown size={16} className="text-[#C8963E]" />
+        {usage.limit > 0 ? "Betalt paket" : "Inget paket"}
+      </p>
+
+      {usage.limit > 0 ? (
+        <>
+          <p className="mt-1 text-xs text-[#6B665F]">{percent} % av månadens AI använt</p>
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#F4F0E8]">
+            <div className="h-full rounded-full bg-[#C8963E]" style={{ width: `${percent}%` }} />
+          </div>
+        </>
+      ) : (
+        <p className="mt-1 text-xs text-[#6B665F]">AI-funktionerna är låsta.</p>
+      )}
+    </Link>
   );
 }
 
@@ -127,13 +177,9 @@ export default function Sidebar() {
 
   return (
     <>
-      <div className="sticky top-0 z-40 flex items-center justify-between border-b border-[#EBE5DC] bg-[#FAF8F4] px-4 py-2 lg:hidden">
-        <Link
-          href="/"
-          className="text-3xl leading-none text-[#201C18]"
-          style={{ fontFamily: "var(--font-serif)" }}
-        >
-          Nexvio
+      <div className="sticky top-0 z-40 flex items-center justify-between border-b border-[#EFE9DF] bg-[#FDFBF7] px-4 py-2 lg:hidden print:hidden">
+        <Link href="/">
+          <Logo />
         </Link>
 
         <div className="flex items-center gap-2">
@@ -142,7 +188,7 @@ export default function Sidebar() {
           <button
             onClick={() => setMenuOpen(true)}
             aria-label="Öppna menyn"
-            className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#EBE5DC] bg-white"
+            className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#EFE9DF] bg-white"
           >
             <Menu size={20} />
           </button>
@@ -150,52 +196,46 @@ export default function Sidebar() {
       </div>
 
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-        <SheetContent side="left" className="gap-6 overflow-y-auto bg-[#FAF8F4] p-5">
-          <SheetTitle
-            className="text-3xl leading-none font-normal text-[#201C18]"
-            style={{ fontFamily: "var(--font-serif)" }}
-          >
-            Nexvio
+        <SheetContent side="left" className="gap-5 overflow-y-auto bg-[#FDFBF7] p-5">
+          <SheetTitle className="font-normal">
+            <Logo />
           </SheetTitle>
 
           <NavLinks onNavigate={() => setMenuOpen(false)} />
 
           <button
             onClick={logout}
-            className="mt-auto flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-[#6B665F]"
+            className="mt-auto flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-sm text-[#201C18]"
           >
-            <LogOut size={18} />
+            <LogOut size={18} className="text-[#6B665F]" />
             Logga ut
           </button>
         </SheetContent>
       </Sheet>
 
-      <aside className="hidden h-screen w-72 shrink-0 flex-col overflow-y-auto border-r border-[#EBE5DC] bg-[#FAF8F4] px-6 py-8 lg:flex">
-        <div className="mb-8">
-          <h1
-            className="text-4xl leading-none text-[#201C18]"
-            style={{ fontFamily: "var(--font-serif)" }}
-          >
-            Nexvio
-          </h1>
-
-          <p className="mt-2 text-sm text-[#6B665F]">
-            Din AI-drivna ekonomiassistent
-          </p>
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col overflow-y-auto border-r border-[#EFE9DF] bg-[#FDFBF7] lg:flex print:hidden">
+        <div className="border-b border-[#EFE9DF] px-6 py-5">
+          <Link href="/">
+            <Logo />
+          </Link>
         </div>
 
-        <NavLinks />
+        <div className="flex flex-1 flex-col px-4 py-4">
+          <NavLinks />
 
-        <div className="mt-auto hidden rounded-3xl border border-[#EBE5DC] bg-white p-5 [@media(min-height:900px)]:block">
-          <p className="text-xs uppercase tracking-wider text-[#6B665F]">
-            AI-STATUS
-          </p>
+          <div className="mt-auto">
+            <PlanCard />
 
-          <h3 className="mt-2 text-lg font-semibold text-[#201C18]">Redo</h3>
+            <hr className="my-3 border-[#EFE9DF]" />
 
-          <p className="mt-1 text-sm text-[#6B665F]">
-            Din AI-assistent är redo att granska fakturor och föreslå bokföring.
-          </p>
+            <button
+              onClick={logout}
+              className="flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-sm text-[#201C18] hover:bg-[#FBF6EC]"
+            >
+              <LogOut size={18} className="text-[#6B665F]" />
+              Logga ut
+            </button>
+          </div>
         </div>
       </aside>
     </>

@@ -8,6 +8,8 @@ from app.core.security import get_current_user
 from app.database import get_db
 from app.models import InvoiceDB, JournalEntryDB, StatementDB, TransactionDB, UserDB
 from app.schemas import DashboardResponse
+from app.services.closing import vat_deadline
+from app.services.reports import booked_entries
 from app.services.vat import build_vat_report
 
 router = APIRouter(
@@ -26,6 +28,61 @@ def current_quarter(today: date) -> tuple[date, date]:
         end = date.fromordinal(date(today.year, first_month + 3, 1).toordinal() - 1)
 
     return start, end
+
+
+COST_GROUPS = [
+    ("Varor och material", "4000", "4999"),
+    ("Lokal", "5000", "5299"),
+    ("Fordon och resor", "5600", "5899"),
+    ("Personal", "7000", "7699"),
+    ("Övriga kostnader", "3000", "8999"),
+]
+
+
+def month_start(day: date, months_back: int = 0) -> date:
+    index = day.year * 12 + day.month - 1 - months_back
+
+    return date(index // 12, index % 12 + 1, 1)
+
+
+def month_figures(db: Session, user_id: int, today: date) -> dict:
+    """Bokförda verifikationer och kostnader, denna och förra månaden."""
+    this_month, last_month = month_start(today), month_start(today, 1)
+
+    booked = {this_month: 0, last_month: 0}
+    costs = {this_month: 0.0, last_month: 0.0}
+    groups: dict[str, float] = {}
+
+    for entry, day in booked_entries(db, user_id):
+        key = month_start(day)
+
+        if key not in booked:
+            continue
+
+        if entry.kind not in ("correction", "closing"):
+            booked[key] += 1
+
+        for line in entry.lines:
+            if not "4000" <= line.account <= "7999":
+                continue
+
+            amount = line.debit - line.credit
+            costs[key] += amount
+
+            if key == this_month:
+                label = next(g[0] for g in COST_GROUPS if g[1] <= line.account <= g[2])
+                groups[label] = groups.get(label, 0) + amount
+
+    return {
+        "booked_this_month": booked[this_month],
+        "booked_last_month": booked[last_month],
+        "costs_this_month": round(costs[this_month], 2),
+        "costs_last_month": round(costs[last_month], 2),
+        "cost_breakdown": sorted(
+            ({"label": label, "amount": round(amount, 2)} for label, amount in groups.items() if amount > 0),
+            key=lambda row: -row["amount"],
+        ),
+    }
 
 
 @router.get("/", response_model=DashboardResponse)
@@ -164,4 +221,6 @@ def get_dashboard(
         vat_quarter_start=quarter_start.isoformat(),
         vat_quarter_end=quarter_end.isoformat(),
         vat_quarter_net=vat["net_vat"],
+        vat_quarter_due=vat_deadline(quarter_start.year, (quarter_start.month - 1) // 3 + 1).isoformat(),
+        **month_figures(db, current_user.id, date.today()),
     )

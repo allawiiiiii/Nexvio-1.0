@@ -48,7 +48,7 @@ function formatKr(value: number) {
 function Total({ label, amount, strong }: { label: string; amount: number; strong?: boolean }) {
   return (
     <div
-      className={`flex justify-between gap-4 border-t border-[#EBE5DC] py-3 font-semibold text-[#201C18] ${
+      className={`flex justify-between gap-4 border-t border-[#EFE9DF] py-3 font-semibold text-[#201C18] ${
         strong ? "border-t-2 border-[#201C18] text-lg" : ""
       }`}
     >
@@ -131,7 +131,7 @@ export default function ReportsPage() {
   const drafts = (tab === "income" ? income?.drafts_in_period : balance?.drafts_in_period) ?? 0;
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAF8F4] lg:flex-row print:bg-white">
+    <div className="flex min-h-screen flex-col bg-[#FDFBF7] lg:flex-row print:bg-white">
       <div className="contents print:hidden">
         <Sidebar />
       </div>
@@ -177,7 +177,7 @@ export default function ReportsPage() {
                 key={value}
                 onClick={() => setTab(value)}
                 className={`rounded-xl px-4 py-2 text-sm font-medium transition ${
-                  tab === value ? "bg-[#201C18] text-white" : "text-[#6B665F] hover:text-[#201C18]"
+                  tab === value ? "bg-[#3A281B] text-white" : "text-[#6B665F] hover:text-[#201C18]"
                 }`}
               >
                 {label}
@@ -187,7 +187,7 @@ export default function ReportsPage() {
 
           <button
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 rounded-2xl border border-[#EBE5DC] bg-white px-4 py-2 text-sm font-medium text-[#201C18]"
+            className="inline-flex items-center gap-2 rounded-2xl border border-[#EFE9DF] bg-white px-4 py-2 text-sm font-medium text-[#201C18]"
           >
             <Printer size={16} />
             Skriv ut
@@ -207,7 +207,7 @@ export default function ReportsPage() {
         )}
 
         {tab === "income" && income && (
-          <section className="max-w-3xl rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm print:border-0 print:p-0 print:shadow-none">
+          <section className="max-w-3xl rounded-2xl border border-[#EFE9DF] bg-white p-6 shadow-sm print:border-0 print:p-0 print:shadow-none">
             <GroupRows groups={income.groups.slice(0, 7)} />
             <Total label="Rörelseresultat" amount={income.operating_result} />
             <GroupRows groups={income.groups.slice(7, 8)} />
@@ -218,7 +218,7 @@ export default function ReportsPage() {
         )}
 
         {tab === "balance" && balance && (
-          <section className="max-w-3xl rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm print:border-0 print:p-0 print:shadow-none">
+          <section className="max-w-3xl rounded-2xl border border-[#EFE9DF] bg-white p-6 shadow-sm print:border-0 print:p-0 print:shadow-none">
             <h2 className="text-xl font-semibold text-[#201C18]">Tillgångar</h2>
             <GroupRows groups={balance.assets} />
             <Total label="Summa tillgångar" amount={balance.total_assets} strong />

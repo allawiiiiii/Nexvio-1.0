@@ -81,8 +81,8 @@ export default function JournalTable({ journals, year, onYearChange }: JournalTa
   }
 
   return (
-    <div className="overflow-x-auto rounded-3xl border border-[#EBE5DC] bg-white shadow-sm">
-      <div className="flex flex-col gap-4 border-b border-[#EBE5DC] px-6 py-6 lg:flex-row lg:items-center lg:justify-between">
+    <div className="overflow-x-auto rounded-2xl border border-[#EFE9DF] bg-white shadow-sm">
+      <div className="flex flex-col gap-4 border-b border-[#EFE9DF] px-6 py-6 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h2
             className="text-2xl text-[#201C18]"
@@ -102,7 +102,7 @@ export default function JournalTable({ journals, year, onYearChange }: JournalTa
           <select
             value={year}
             onChange={(e) => onYearChange(Number(e.target.value))}
-            className="rounded-2xl border border-[#EBE5DC] bg-white px-4 py-2 text-sm font-medium text-[#201C18] outline-none"
+            className="rounded-2xl border border-[#EFE9DF] bg-white px-4 py-2 text-sm font-medium text-[#201C18] outline-none"
           >
             {Array.from({ length: 6 }, (_, i) => currentYear - i).map((y) => (
               <option key={y} value={y}>
@@ -111,7 +111,7 @@ export default function JournalTable({ journals, year, onYearChange }: JournalTa
             ))}
           </select>
 
-          <div className="flex gap-1 rounded-2xl bg-[#FAF8F4] p-1 md:gap-2">
+          <div className="flex gap-1 rounded-2xl bg-[#FDFBF7] p-1 md:gap-2">
             {filters.map(({ value, label }) => (
               <button
                 key={value}
@@ -131,7 +131,7 @@ export default function JournalTable({ journals, year, onYearChange }: JournalTa
 
       <table className="stack-table w-full">
         <thead>
-          <tr className="border-b border-[#EBE5DC] text-left text-sm text-[#6B665F]">
+          <tr className="border-b border-[#EFE9DF] text-left text-sm text-[#6B665F]">
             <th className="px-6 py-4 font-medium">Ver.nr</th>
             <th className="px-6 py-4 font-medium">Datum</th>
             <th className="px-6 py-4 font-medium">Typ</th>
@@ -203,7 +203,7 @@ export default function JournalTable({ journals, year, onYearChange }: JournalTa
                       {details[journal.id]?.has_file && (
                         <button
                           onClick={() => openFile(`/journals/${journal.id}/file`)}
-                          className="mb-3 inline-flex items-center gap-2 rounded-lg border border-[#EBE5DC] bg-white px-3 py-2 text-sm font-medium text-[#201C18] hover:bg-[#FAF8F4]"
+                          className="mb-3 inline-flex items-center gap-2 rounded-lg border border-[#EFE9DF] bg-white px-3 py-2 text-sm font-medium text-[#201C18] hover:bg-[#FDFBF7]"
                         >
                           <FileText size={16} />
                           Visa underlag
@@ -215,7 +215,7 @@ export default function JournalTable({ journals, year, onYearChange }: JournalTa
                         journal.corrected_by_id === null && (
                           <Link
                             href={`/journals/new?correct=${journal.id}`}
-                            className="mb-3 ml-2 inline-flex items-center rounded-lg border border-[#EBE5DC] bg-white px-3 py-2 text-sm font-medium text-[#201C18] hover:bg-[#FAF8F4]"
+                            className="mb-3 ml-2 inline-flex items-center rounded-lg border border-[#EFE9DF] bg-white px-3 py-2 text-sm font-medium text-[#201C18] hover:bg-[#FDFBF7]"
                           >
                             Rätta
                           </Link>

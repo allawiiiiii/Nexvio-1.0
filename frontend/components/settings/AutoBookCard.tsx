@@ -36,7 +36,7 @@ export default function AutoBookCard() {
   }
 
   return (
-    <section className="mb-6 max-w-3xl rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm">
+    <section className="mb-6 max-w-3xl rounded-2xl border border-[#EFE9DF] bg-white p-6 shadow-sm">
       <label className="flex items-start justify-between gap-4">
         <span>
           <span className="block font-medium text-[#201C18]">Bokför säkra köp automatiskt</span>

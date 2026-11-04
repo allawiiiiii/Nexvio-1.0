@@ -31,7 +31,7 @@ export default function AiUsageCard() {
 
   if (usage.limit <= 0) {
     return (
-      <section className="mb-6 max-w-3xl rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm">
+      <section className="mb-6 max-w-3xl rounded-2xl border border-[#EFE9DF] bg-white p-6 shadow-sm">
         <h2 className="font-medium text-[#201C18]">Inget paket</h2>
 
         <p className="mt-2 text-sm text-[#6B665F]">
@@ -45,7 +45,7 @@ export default function AiUsageCard() {
   const percent = Math.min(100, Math.round((usage.used / usage.limit) * 100));
 
   return (
-    <section className="mb-6 max-w-3xl rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm">
+    <section className="mb-6 max-w-3xl rounded-2xl border border-[#EFE9DF] bg-white p-6 shadow-sm">
       <div className="flex items-baseline justify-between gap-4">
         <h2 className="font-medium text-[#201C18]">Betalt paket</h2>
 
@@ -54,7 +54,7 @@ export default function AiUsageCard() {
 
       <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#F4F1EB]">
         <div
-          className={`h-full rounded-full ${percent >= 100 ? "bg-red-600" : "bg-[#201C18]"}`}
+          className={`h-full rounded-full ${percent >= 100 ? "bg-red-600" : "bg-[#3A281B]"}`}
           style={{ width: `${percent}%` }}
         />
       </div>

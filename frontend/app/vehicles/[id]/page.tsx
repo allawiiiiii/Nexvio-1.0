@@ -167,7 +167,7 @@ export default function VehiclePage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAF8F4] lg:flex-row">
+    <div className="flex min-h-screen flex-col bg-[#FDFBF7] lg:flex-row">
       <Sidebar />
 
       <main className="min-w-0 flex-1 px-4 py-6 lg:p-10">
@@ -196,7 +196,7 @@ export default function VehiclePage() {
               {vehicle.reg_number}
             </h1>
 
-            <section className="rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm">
+            <section className="rounded-2xl border border-[#EFE9DF] bg-white p-6 shadow-sm">
               <Row label="Bil" value={vehicle.make_model} />
               {vehicle.vin && <Row label="Chassinummer" value={vehicle.vin} />}
               <Row label="Säljare" value={vehicle.seller_name} />
@@ -254,7 +254,7 @@ export default function VehiclePage() {
             </section>
 
             {vehicle.status === "sold" ? (
-              <section className="rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm">
+              <section className="rounded-2xl border border-[#EFE9DF] bg-white p-6 shadow-sm">
                 <h2 className="mb-2 font-medium text-[#201C18]">Försäljning</h2>
                 <Row label="Datum" value={vehicle.sale_date ?? ""} />
                 <Row label="Pris" value={formatKr(vehicle.sale_price ?? 0)} />
@@ -271,7 +271,7 @@ export default function VehiclePage() {
                 )}
               </section>
             ) : (
-              <form onSubmit={sell} className="space-y-4 rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm">
+              <form onSubmit={sell} className="space-y-4 rounded-2xl border border-[#EFE9DF] bg-white p-6 shadow-sm">
                 <h2 className="font-medium text-[#201C18]">Sälj bilen</h2>
 
                 <div className="grid gap-4 md:grid-cols-2">
@@ -309,7 +309,7 @@ export default function VehiclePage() {
                 )}
 
                 {price > 0 && (
-                  <div className="rounded-2xl bg-[#FAF8F4] px-4 py-2">
+                  <div className="rounded-2xl bg-[#FDFBF7] px-4 py-2">
                     {isVmb && <Row label="Vinstmarginal" value={formatKr(margin)} />}
                     <Row label="Moms att redovisa" value={formatKr(expectedVat)} />
                     {isVmb && margin <= 0 && (

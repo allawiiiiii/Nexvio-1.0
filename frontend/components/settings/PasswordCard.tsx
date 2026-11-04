@@ -51,7 +51,7 @@ export default function PasswordCard() {
   return (
     <form
       onSubmit={onSubmit}
-      className="mt-6 max-w-3xl rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm"
+      className="mt-6 max-w-3xl rounded-2xl border border-[#EFE9DF] bg-white p-6 shadow-sm"
     >
       <h2 className="mb-4 font-medium text-[#201C18]">Byt lösenord</h2>
 
@@ -89,7 +89,7 @@ export default function PasswordCard() {
       <button
         type="submit"
         disabled={busy}
-        className="mt-4 rounded-xl border border-[#EBE5DC] px-5 py-3 text-sm font-medium text-[#201C18] hover:bg-[#FAF8F4] disabled:opacity-50"
+        className="mt-4 rounded-xl border border-[#EFE9DF] px-5 py-3 text-sm font-medium text-[#201C18] hover:bg-[#FDFBF7] disabled:opacity-50"
       >
         Byt lösenord
       </button>

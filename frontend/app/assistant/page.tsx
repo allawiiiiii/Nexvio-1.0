@@ -160,7 +160,7 @@ export default function AssistantPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAF8F4] lg:flex-row">
+    <div className="flex min-h-screen flex-col bg-[#FDFBF7] lg:flex-row">
       <Sidebar />
 
       <main className="flex min-w-0 flex-1 flex-col px-4 py-6 lg:p-10">
@@ -183,7 +183,7 @@ export default function AssistantPage() {
           {messages.length > 0 && (
             <button
               onClick={() => setMessages([])}
-              className="inline-flex items-center gap-2 rounded-2xl border border-[#EBE5DC] bg-white px-4 py-3 text-sm font-medium text-[#6B665F] transition hover:text-[#201C18]"
+              className="inline-flex items-center gap-2 rounded-2xl border border-[#EFE9DF] bg-white px-4 py-3 text-sm font-medium text-[#6B665F] transition hover:text-[#201C18]"
             >
               <RotateCcw size={16} />
               Ny konversation
@@ -194,7 +194,7 @@ export default function AssistantPage() {
         <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col">
           <div className="flex-1 space-y-6 pb-6">
             {messages.length === 0 && (
-              <div className="rounded-3xl border border-[#EBE5DC] bg-white p-8 shadow-sm">
+              <div className="rounded-2xl border border-[#EFE9DF] bg-white p-8 shadow-sm">
                 <div className="mb-6 flex items-center gap-3">
                   <div className="rounded-2xl bg-[#F4F1EB] p-3">
                     <Sparkles size={20} className="text-[#201C18]" />
@@ -211,7 +211,7 @@ export default function AssistantPage() {
                     <button
                       key={suggestion}
                       onClick={() => send(suggestion)}
-                      className="rounded-2xl border border-[#EBE5DC] bg-[#FCFBF8] px-4 py-2 text-left text-sm text-[#201C18] transition hover:bg-[#F4F1EB]"
+                      className="rounded-2xl border border-[#EFE9DF] bg-[#FCFBF8] px-4 py-2 text-left text-sm text-[#201C18] transition hover:bg-[#F4F1EB]"
                     >
                       {suggestion}
                     </button>
@@ -223,13 +223,13 @@ export default function AssistantPage() {
             {messages.map((message, i) =>
               message.role === "user" ? (
                 <div key={i} className="flex justify-end">
-                  <div className="max-w-[80%] whitespace-pre-wrap rounded-3xl bg-[#201C18] px-5 py-3 text-white">
+                  <div className="max-w-[80%] whitespace-pre-wrap rounded-2xl bg-[#3A281B] px-5 py-3 text-white">
                     {message.content}
                   </div>
                 </div>
               ) : (
                 <div key={i} className="space-y-3">
-                  <div className="max-w-[90%] rounded-3xl border border-[#EBE5DC] bg-white px-5 py-4 text-[#201C18] shadow-sm">
+                  <div className="max-w-[90%] rounded-2xl border border-[#EFE9DF] bg-white px-5 py-4 text-[#201C18] shadow-sm">
                     <MessageText text={message.content} />
                   </div>
 
@@ -246,7 +246,7 @@ export default function AssistantPage() {
             )}
 
             {thinking && (
-              <div className="inline-flex items-center gap-2 rounded-3xl border border-[#EBE5DC] bg-white px-5 py-4 text-sm text-[#6B665F] shadow-sm">
+              <div className="inline-flex items-center gap-2 rounded-2xl border border-[#EFE9DF] bg-white px-5 py-4 text-sm text-[#6B665F] shadow-sm">
                 <Sparkles size={16} className="animate-pulse" />
                 Nexvio tänker...
               </div>
@@ -263,7 +263,7 @@ export default function AssistantPage() {
 
           <form
             onSubmit={onSubmit}
-            className="sticky bottom-6 flex items-end gap-3 rounded-3xl border border-[#EBE5DC] bg-white p-3 shadow-sm"
+            className="sticky bottom-6 flex items-end gap-3 rounded-2xl border border-[#EFE9DF] bg-white p-3 shadow-sm"
           >
             <textarea
               value={input}
@@ -283,7 +283,7 @@ export default function AssistantPage() {
               type="submit"
               disabled={thinking || !input.trim()}
               aria-label="Skicka"
-              className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#201C18] text-white transition hover:opacity-90 disabled:opacity-40"
+              className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#3A281B] text-white transition hover:opacity-90 disabled:opacity-40"
             >
               <ArrowUp size={18} />
             </button>
@@ -306,7 +306,7 @@ function ActionCard({
   const state = action.state ?? "pending";
 
   return (
-    <div className="max-w-[90%] rounded-3xl border border-amber-100 bg-amber-50 px-5 py-4">
+    <div className="max-w-[90%] rounded-2xl border border-amber-100 bg-amber-50 px-5 py-4">
       <p className="text-xs font-medium uppercase tracking-wider text-amber-800">
         Väntar på din bekräftelse
       </p>
@@ -317,7 +317,7 @@ function ActionCard({
         <div className="mt-4 flex gap-2">
           <button
             onClick={onConfirm}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#201C18] px-4 py-2 text-sm font-medium text-white transition hover:opacity-90"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#3A281B] px-4 py-2 text-sm font-medium text-white transition hover:opacity-90"
           >
             <Check size={16} />
             Bekräfta
@@ -325,7 +325,7 @@ function ActionCard({
 
           <button
             onClick={onCancel}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#EBE5DC] bg-white px-4 py-2 text-sm font-medium text-[#6B665F] transition hover:text-[#201C18]"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#EFE9DF] bg-white px-4 py-2 text-sm font-medium text-[#6B665F] transition hover:text-[#201C18]"
           >
             <X size={16} />
             Avbryt

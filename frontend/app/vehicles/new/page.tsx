@@ -88,7 +88,7 @@ export default function NewVehiclePage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAF8F4] lg:flex-row">
+    <div className="flex min-h-screen flex-col bg-[#FDFBF7] lg:flex-row">
       <Sidebar />
 
       <main className="min-w-0 flex-1 px-4 py-6 lg:p-10">
@@ -111,7 +111,7 @@ export default function NewVehiclePage() {
 
         <form
           onSubmit={onSubmit}
-          className="max-w-3xl space-y-5 rounded-3xl border border-[#EBE5DC] bg-white p-6 shadow-sm"
+          className="max-w-3xl space-y-5 rounded-2xl border border-[#EFE9DF] bg-white p-6 shadow-sm"
         >
           <div className="grid gap-5 md:grid-cols-2">
             <label className="block">
@@ -185,7 +185,7 @@ export default function NewVehiclePage() {
             />
           </label>
 
-          <label className="flex items-start gap-3 rounded-2xl bg-[#FAF8F4] p-4">
+          <label className="flex items-start gap-3 rounded-2xl bg-[#FDFBF7] p-4">
             <input
               type="checkbox"
               checked={openingStock}
@@ -204,7 +204,7 @@ export default function NewVehiclePage() {
           <button
             type="submit"
             disabled={busy}
-            className="rounded-lg bg-[#201C18] px-5 py-2.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
+            className="rounded-lg bg-[#3A281B] px-5 py-2.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
           >
             {busy ? "Sparar..." : openingStock ? "Lägg till i lagret" : "Bokför inköpet"}
           </button>

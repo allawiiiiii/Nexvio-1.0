@@ -28,7 +28,7 @@ export function periodRange(year: number, period: string): [string, string] {
 }
 
 const selectClass =
-  "rounded-2xl border border-[#EBE5DC] bg-white px-4 py-3 text-sm font-medium text-[#201C18] outline-none";
+  "rounded-2xl border border-[#EFE9DF] bg-white px-4 py-3 text-sm font-medium text-[#201C18] outline-none";
 
 type PeriodSelectProps = {
   year: number;
