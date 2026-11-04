@@ -8,9 +8,15 @@ from app.services.vat import entry_date
 # Namn på de BAS-konton Nexvio oftast använder. Övriga konton får ett
 # generiskt namn; mottagande program använder ändå sin egen kontoplan.
 BAS_ACCOUNT_NAMES = {
+    "1220": "Inventarier, verktyg och installationer",
+    "1229": "Ackumulerade avskrivningar på inventarier, verktyg och installationer",
     "1460": "Lager av handelsvaror",
     "1465": "Lager av varor VMB",
     "1510": "Kundfordringar",
+    "1790": "Övriga förutbetalda kostnader och upplupna intäkter",
+    "2099": "Årets resultat",
+    "2512": "Beräknad inkomstskatt",
+    "2990": "Övriga upplupna kostnader och förutbetalda intäkter",
     "1930": "Företagskonto",
     "2440": "Leverantörsskulder",
     "2611": "Utgående moms 25 %",
@@ -39,11 +45,15 @@ BAS_ACCOUNT_NAMES = {
     "5410": "Förbrukningsinventarier",
     "5460": "Förbrukningsmaterial",
     "5800": "Resekostnader",
+    "4960": "Förändring av lager av handelsvaror",
     "6110": "Kontorsmateriel",
     "6212": "Mobiltelefon",
     "6230": "Datakommunikation",
     "6540": "IT-tjänster",
     "6570": "Bankkostnader",
+    "7832": "Avskrivningar på inventarier, verktyg och installationer",
+    "8910": "Skatt som belastar årets resultat",
+    "8999": "Årets resultat",
 }
 
 

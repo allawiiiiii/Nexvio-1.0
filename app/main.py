@@ -30,6 +30,7 @@ from app.routers import fortnox
 from app.routers import documents
 from app.routers import reports
 from app.routers import closing
+from app.routers import year_end
 from app.routers import vehicles
 
 # --------- LOAD ENV ---------
@@ -78,6 +79,8 @@ app.include_router(sie.router)
 app.include_router(reports.router)
 
 app.include_router(closing.router)
+
+app.include_router(year_end.router)
 
 app.include_router(vehicles.router)
 

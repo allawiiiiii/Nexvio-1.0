@@ -29,6 +29,7 @@ function kindLabel(journal: JournalListItem) {
   if (journal.kind === "sale") return "Försäljning";
   if (journal.kind === "manual") return "Manuell";
   if (journal.kind === "correction") return "Rättelse";
+  if (journal.kind === "closing") return "Bokslut";
 
   if (journal.kind === "payment") {
     return journal.doc_type === "sales_invoice" ? "Inbetalning" : "Betalning";

@@ -354,7 +354,7 @@ class JournalEntryDB(Base):
         default="draft",
     )
 
-    # "purchase", "payment", "sale", "imported", "manual" eller "correction"
+    # "purchase", "payment", "sale", "imported", "manual", "correction" eller "closing"
     kind: Mapped[str] = mapped_column(
         String,
         default="purchase",
@@ -389,6 +389,11 @@ class JournalEntryDB(Base):
         server_default="false",
         nullable=False,
     )
+
+    # Bokslutsår och steg för verifikationer från bokslutet
+    closing_year: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+    closing_step: Mapped[str | None] = mapped_column(String, nullable=True)
 
     # Verifikationen som den här rättelsen tar ut
     corrects_id: Mapped[int | None] = mapped_column(
@@ -697,6 +702,24 @@ class VehicleDB(Base):
     purchase_invoice: Mapped["InvoiceDB | None"] = relationship(
         foreign_keys=[purchase_invoice_id],
     )
+
+
+class FixedAssetDB(Base):
+    """Anläggningstillgång som skrivs av linjärt i bokslutet."""
+
+    __tablename__ = "fixed_assets"
+
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False, index=True)
+
+    name: Mapped[str] = mapped_column(String, nullable=False)
+
+    acquired_on: Mapped[str] = mapped_column(String, nullable=False)
+
+    cost: Mapped[float] = mapped_column(Float, nullable=False)
+
+    useful_years: Mapped[int] = mapped_column(Integer, default=5, server_default="5", nullable=False)
 
 
 class AiUsageDB(Base):

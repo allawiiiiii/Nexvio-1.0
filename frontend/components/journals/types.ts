@@ -6,7 +6,7 @@ export type JournalLine = {
   credit: number;
 };
 
-type JournalKind = "purchase" | "payment" | "sale" | "imported" | "manual" | "correction";
+type JournalKind = "purchase" | "payment" | "sale" | "imported" | "manual" | "correction" | "closing";
 
 export type JournalEntry = {
   id: number;

@@ -16,6 +16,7 @@ import {
   Sparkles,
   BarChart3,
   ClipboardCheck,
+  CalendarCheck,
   Menu,
   LogOut,
 } from "lucide-react";
@@ -70,6 +71,11 @@ const items = [
     icon: ClipboardCheck,
     label: "Kontroll",
     href: "/closing",
+  },
+  {
+    icon: CalendarCheck,
+    label: "Bokslut",
+    href: "/year-end",
   },
   {
     icon: BarChart3,
