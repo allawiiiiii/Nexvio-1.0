@@ -135,6 +135,16 @@ docker compose exec backend python -m app.manage_user du@example.com --plan paid
 
 API-dokumentationen finns på http://localhost:8000/docs.
 
+## Tester
+
+Testerna i `tests/` kontrollerar bokföring, moms, rapporter, bokslut och kontoutdrag mot handräknade tal. Varje test får en egen tom databas och gör inga riktiga AI-anrop.
+
+```bash
+docker compose exec backend python tests/run_all.py
+```
+
+Kör dem före varje push. Skripten `test_*.py` i projektets rot är äldre och används inte längre.
+
 ## Hantera konton
 
 Kommandona körs med `docker compose exec backend` före, och med produktionsfilerna på servern.

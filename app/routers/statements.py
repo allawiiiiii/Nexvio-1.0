@@ -11,6 +11,7 @@ from app.services.matching import match_transactions
 from app.services.statement_parser import (
     extract_text,
     parse_transactions,
+    remove_known,
     save_transactions,
 )
 
@@ -88,6 +89,16 @@ async def upload_statement(
 
         raise HTTPException(status_code=400, detail=detail)
 
+    transactions, skipped = remove_known(db, current_user.id, transactions)
+
+    if not transactions:
+        filepath.unlink(missing_ok=True)
+
+        raise HTTPException(
+            status_code=409,
+            detail=f"Alla {skipped} transaktioner i filen finns redan sedan tidigare.",
+        )
+
     statement = StatementDB(
         user_id=current_user.id,
         filename=filename,
@@ -110,7 +121,8 @@ async def upload_statement(
         id=int(statement.id),
         filename=filename,
         message=(
-            f"Kontoutdrag uppladdat: {len(transactions)} transaktioner, "
-            f"{matches} matchade mot fakturor."
+            f"Kontoutdrag uppladdat: {len(transactions)} nya transaktioner, "
+            f"{matches} matchade mot underlag."
+            + (f" {skipped} fanns redan och hoppades över." if skipped else "")
         ),
     )

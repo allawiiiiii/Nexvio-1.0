@@ -46,29 +46,26 @@ def check(key: str, status: str, title: str, detail: str | None = None, link: st
 
 def bank_check(db: Session, user_id: int, sheet: dict, start: date, end: date) -> dict:
     """Jämför saldot i bokföringen med sista saldot i kontoutdragen."""
-    transactions = (
+    latest = (
         db.query(TransactionDB)
         .join(StatementDB, TransactionDB.statement_id == StatementDB.id)
         .filter(
             StatementDB.user_id == user_id,
-            TransactionDB.balance.is_not(None),
             TransactionDB.date <= end.isoformat(),
         )
         .order_by(TransactionDB.date.desc(), TransactionDB.id.desc())
-        .all()
+        .first()
     )
 
-    if not transactions:
+    if latest is None:
         return check(
             "bank",
             "warn",
-            "Jämför saldot med din bank",
-            f"Kontoutdraget visar inget saldo. Bokföringen visar {kr(account_balance(sheet, BANK_ACCOUNT))} "
-            f"på konto {BANK_ACCOUNT} den {end}, och det ska stämma med banken.",
+            "Banken kan inte stämmas av",
+            "Ladda upp kontoutdrag för perioden.",
             "/transactions",
         )
 
-    latest = transactions[0]
     latest_date = parse_date_or_none(latest.date)
 
     if latest_date is not None and latest_date < start:
@@ -81,6 +78,18 @@ def bank_check(db: Session, user_id: int, sheet: dict, start: date, end: date) -
         )
 
     booked = account_balance(sheet, BANK_ACCOUNT)
+
+    # Ett utdrag utan saldokolumn kan inte stämmas av automatiskt
+    if latest.balance is None:
+        return check(
+            "bank",
+            "warn",
+            "Jämför saldot med din bank",
+            f"Kontoutdraget visar inget saldo. Bokföringen visar {kr(booked)} på konto "
+            f"{BANK_ACCOUNT} den {end}, och det ska stämma med banken.",
+            "/transactions",
+        )
+
     difference = round(booked - latest.balance, 2)
 
     if abs(difference) <= TOLERANCE:

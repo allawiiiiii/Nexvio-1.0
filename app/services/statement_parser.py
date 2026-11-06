@@ -1,7 +1,9 @@
 import pdfplumber
 import re
+from collections import defaultdict
 from sqlalchemy.orm import Session
-from app.models import TransactionDB
+from app.models import StatementDB, TransactionDB
+from app.services.matching import fold
 
 
 DATE = r"\d{4}-\d{2}-\d{2}"
@@ -88,6 +90,51 @@ def parse_transactions(text: str) -> list[dict]:
         transactions += parse_page(page)
 
     return transactions
+
+
+def remove_known(db: Session, user_id: int, transactions: list[dict]) -> tuple[list[dict], int]:
+    """
+    Tar bort rader som redan finns från ett tidigare kontoutdrag, till exempel
+    när två utdrag överlappar. Banker skriver samma köp olika i olika filer, så
+    datum och belopp avgör. Två lika köp samma dag är vanligt, så det räknas:
+    finns ett sedan tidigare och filen har två, läggs ett till.
+    """
+    known: dict[tuple, list[str]] = defaultdict(list)
+
+    rows = (
+        db.query(TransactionDB.date, TransactionDB.amount, TransactionDB.description)
+        .join(StatementDB, TransactionDB.statement_id == StatementDB.id)
+        .filter(StatementDB.user_id == user_id)
+    )
+
+    for date, amount, description in rows:
+        known[(date, round(amount, 2))].append(fold(description))
+
+    groups: dict[tuple, list[dict]] = defaultdict(list)
+
+    for transaction in transactions:
+        groups[(transaction["date"], round(transaction["amount"], 2))].append(transaction)
+
+    new, skipped = [], 0
+
+    for key, group in groups.items():
+        existing = known.get(key, [])
+
+        # Rader vars text liknar en befintlig hoppas över först
+        def likeness(transaction: dict) -> int:
+            words = set(fold(transaction["description"]).split())
+            return max((len(words & set(old.split())) for old in existing), default=0)
+
+        ordered = sorted(group, key=likeness, reverse=True)
+        duplicates = min(len(existing), len(group))
+
+        skipped += duplicates
+        new += ordered[duplicates:]
+
+    # Filens ordning behålls för de nya raderna
+    order = {id(transaction): index for index, transaction in enumerate(transactions)}
+
+    return sorted(new, key=lambda t: order[id(t)]), skipped
 
 
 def save_transactions(
